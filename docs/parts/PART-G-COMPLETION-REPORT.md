@@ -4,7 +4,7 @@ Capability Catalog & Feasibility Gate · Gate **G-G** · Date: 2026-11-26 (final
 
 | Field | Value |
 |---|---|
-| Status | **Complete; final G-G acceptance review passed (VR-021); awaiting the owner's G-G decision.** Branch `part/g-catalog-feasibility`; not merged into `main`, not tagged, no version change (D-66 (b)) |
+| Status | **Complete and owner-approved at G-G on 2026-12-01 (AP-028; VR-021).** Branch `part/g-catalog-feasibility`; not merged into `main`, not tagged, no version change (D-66 (b)) |
 | Branch | `part/g-catalog-feasibility`, from `part/f-gateway-rag` at `7e9e18f` (Part F approved, AP-025); `main` unchanged at `efa5031` (v0.5.0) |
 | Commits | see §10 |
 | Rulings applied | AP-026: plan revision 1 approved; D-01, D-02, D-60…D-65 (a); D-66 (b). AP-027: DV-034 and DV-037 accepted |
@@ -254,4 +254,4 @@ the same total.
 | Push | normal pushes of `part/g-catalog-feasibility` only (TR-0160, TR-0169); after each, `git fetch` + `git ls-remote` showed the remote equal to local, the Part F branch unchanged at `7e9e18f`, `main` unchanged at `efa5031`, no new tags |
 | Not done (by instruction) | no merge into `main` (`main` stays at `efa5031`), no tag, no release, no version change; the Part F branch is not altered; the spec `.docx` and `PROJECT_EXPLAINED.md` are not staged |
 
-**Part H has not been started.** Waiting for your G-G decision.
+**At the time this report was completed, Part H had not started and G-G awaited the owner.** The owner approved G-G on 2026-12-01 (AP-028) and authorised H, I and J on the continuation branch; no merge, tag or release was authorised.
