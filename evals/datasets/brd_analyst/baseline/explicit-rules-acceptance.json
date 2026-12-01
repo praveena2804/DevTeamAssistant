@@ -1,0 +1,9 @@
+{
+  "case_id": "explicit-rules-acceptance",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] A customer may cancel an order until it is marked dispatched.\n\n[2] Acceptance: when a customer cancels an eligible order, its status becomes cancelled and it no longer appears in the dispatch queue.",
+  "description": "Explicit business rule and testable acceptance criterion"
+}

@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from devteam_api.middleware.body_limit import UploadBodyLimitMiddleware
 from devteam_api.middleware.request_context import RequestContextMiddleware
 from devteam_api.routers import (
+    analysis,
     audit,
     documents,
     feasibility,
@@ -133,4 +134,5 @@ def create_app(
     app.include_router(settings_router.router)  # Part F.6 (read-only, D-55)
     app.include_router(knowledge.router)  # Part F.5/F.6 (status and queue only, D-57)
     app.include_router(feasibility.router)  # Part G (read-only report; decisions via the gate route)
+    app.include_router(analysis.router)  # Part H (read-only, checksum-verified analysis records)
     return app

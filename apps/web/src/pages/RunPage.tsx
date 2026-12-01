@@ -140,6 +140,7 @@ function GatePanel({ projectId, run, onDecided }: { projectId: string; run: RunD
         </>
       )}
       {info.spec_checksum && <p className="muted">Specification fingerprint: {info.spec_checksum.slice(0, 16)}…</p>}
+      <p><Link to={`/projects/${projectId}/runs/${run.id}/analysis`}>Open BRD analysis</Link></p>
       {info.gate === "feasibility_decision" ? (
         <Link to={`/projects/${projectId}/runs/${run.id}/feasibility`}>Open the feasibility report and decide</Link>
       ) : (

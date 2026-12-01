@@ -168,10 +168,8 @@ def test_the_gate_passes_on_the_repository_and_lists_unevaluated_stubs() -> None
     result = _gate(REPO_ROOT)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "eval gate: passed" in result.stdout
-    assert result.stdout.count("not evaluated (stub until its agent part)") == 10
-    assert (
-        "brd_analyst.system v1: not evaluated" in result.stdout and "report present: matches" in result.stdout
-    )
+    assert result.stdout.count("not evaluated (stub until its agent part)") == 9
+    assert "PASS  brd_analyst.system v4: report matches the prompt hash" in result.stdout
 
 
 def test_the_gate_fails_for_a_required_prompt_without_a_report(repo: Path) -> None:
@@ -184,12 +182,12 @@ def test_the_gate_passes_a_required_prompt_with_a_matching_report(repo: Path) ->
     _require(repo, "brd_analyst.system")
     result = _gate(repo)
     assert result.returncode == 0, result.stdout
-    assert "PASS  brd_analyst.system v1" in result.stdout
+    assert "PASS  brd_analyst.system v4" in result.stdout
 
 
 def test_the_gate_fails_a_stale_or_malformed_report(repo: Path) -> None:
     _require(repo, "brd_analyst.system")
-    report = repo / "evals" / "reports" / "brd_analyst-v1.json"
+    report = repo / "evals" / "reports" / "brd_analyst-v4.json"
     data = json.loads(report.read_text(encoding="utf-8"))
     data["prompt_hash"] = "f" * 64
     report.write_text(json.dumps(data), encoding="utf-8")

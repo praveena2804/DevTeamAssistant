@@ -675,6 +675,37 @@ def _samples() -> dict[str, Callable[[], Contract]]:
         "RequirementDraft": lambda: dr.RequirementDraft(
             kind="functional", description="Lend books", evidence=2
         ),
+        "RuleDraft": lambda: dr.RuleDraft(description="Limit to five loans", evidence=1),
+        "RoleDraft": lambda: dr.RoleDraft(name="Librarian", evidence=1),
+        "PermissionDraft": lambda: dr.PermissionDraft(
+            role_index=1, action="manage", resource="books", evidence=1
+        ),
+        "AttributeDraft": lambda: dr.AttributeDraft(name="title"),
+        "RelationshipDraft": lambda: dr.RelationshipDraft(
+            target_entity="Member", kind=r.RelationshipKind.ONE_TO_MANY
+        ),
+        "EntityDraft": lambda: dr.EntityDraft(name="Book", evidence=1),
+        "WorkflowDraft": lambda: dr.WorkflowDraft(
+            name="Borrow", description="Borrow a book", steps=("Select book",), evidence=1
+        ),
+        "IntegrationDraft": lambda: dr.IntegrationDraft(
+            name="Catalogue API", description="Read catalogue", evidence=1
+        ),
+        "TechnologyDraft": lambda: dr.TechnologyDraft(
+            layer=r.TechnologyLayer.BACKEND, name="FastAPI", evidence=1
+        ),
+        "AcceptanceDraft": lambda: dr.AcceptanceDraft(
+            description="A book can be borrowed", requirement_indexes=(1,), evidence=1
+        ),
+        "ConstraintDraft": lambda: dr.ConstraintDraft(
+            category=r.ConstraintCategory.SECURITY, description="Local-only", evidence=1
+        ),
+        "GapDraft": lambda: dr.GapDraft(
+            category=r.GapCategory.RULES,
+            kind=r.GapKind.UNCLEAR,
+            description="Loan duration is unclear",
+            evidence=(1,),
+        ),
         "AnalysisDraft": lambda: dr.AnalysisDraft(
             checklist=(dr.ChecklistFinding(category=r.GapCategory.GOAL, found=False),),
             requirements=(dr.RequirementDraft(kind="non_functional", description="Fast", evidence=1),),

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "agent": "brd_analyst",
+  "prompt_id": "brd_analyst.system",
+  "prompt_version": 3,
+  "prompt_hash": "28f32c1811baed3e5a9051239a8b37f19194fac7118e20c0125f1d8d27b4b393",
+  "model_tag": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "dataset": "baseline",
+  "dataset_sha256": "bee1ba5ba2e7530adbe46801b32eed9e1618e80c3944d02d223f8e7db1fd9667",
+  "created_at": "2026-12-01T08:04:12.133526Z",
+  "cases": [
+    {
+      "case_id": "ambiguous-sql",
+      "valid": true,
+      "error_code": null,
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 0.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0
+      },
+      "duration_ms": 44780
+    },
+    {
+      "case_id": "complete-well-structured",
+      "valid": true,
+      "error_code": null,
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 0.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0
+      },
+      "duration_ms": 44890
+    },
+    {
+      "case_id": "contradictory-requirements",
+      "valid": true,
+      "error_code": null,
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 0.0
+      },
+      "duration_ms": 18077
+    },
+    {
+      "case_id": "explicit-rules-acceptance",
+      "valid": true,
+      "error_code": null,
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 0.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0
+      },
+      "duration_ms": 50484
+    },
+    {
+      "case_id": "missing-roles-data-rules",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "mixed-supported-unsupported",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "power-apps-deployment",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "unsupported-backend-database",
+      "valid": true,
+      "error_code": null,
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 0.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 0.5
+      },
+      "duration_ms": 41843
+    }
+  ],
+  "totals": {
+    "checklist_recall": 0.7,
+    "citation_validity": 1.0,
+    "no_forbidden_terms": 1.0,
+    "schema_valid": 0.625,
+    "term_recall": 0.2,
+    "cases": 8.0
+  }
+}

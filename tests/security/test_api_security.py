@@ -9,8 +9,8 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from devteam_api.deps import audited, authenticate
+from devteam_api.routers import analysis, documents, feasibility, knowledge, projects, runs, sandbox, session
 from devteam_api.routers import audit as audit_router
-from devteam_api.routers import documents, feasibility, knowledge, projects, runs, sandbox, session
 from devteam_api.routers import settings as settings_router
 from devteam_core.config import Settings
 from tests.conftest import UI_ORIGIN, audit_rows, bearer, create_project, upload
@@ -49,6 +49,7 @@ def _api_routes(client: TestClient) -> list[tuple[str, str, APIRoute]]:
         settings_router,
         knowledge,
         feasibility,
+        analysis,
     ):
         for route in module.router.routes:
             assert isinstance(route, APIRoute)

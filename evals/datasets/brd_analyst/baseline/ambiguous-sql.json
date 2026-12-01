@@ -1,0 +1,9 @@
+{
+  "case_id": "ambiguous-sql",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] The reporting component should support SQL for analyst queries.\n\n[2] The request does not specify whether SQL means the query language, a relational database, or a particular database product.",
+  "description": "Ambiguous SQL wording that must remain unresolved"
+}

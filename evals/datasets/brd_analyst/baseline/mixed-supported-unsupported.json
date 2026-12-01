@@ -1,0 +1,9 @@
+{
+  "case_id": "mixed-supported-unsupported",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] Build a browser application where customers can view product availability and place an order.\n\n[2] Use React for the user interface and MongoDB for persistence.\n\n[3] The system must send order confirmation through the AcmeSMS service and deploy to Power Apps.",
+  "description": "Supported and unsupported technology and integration needs together"
+}

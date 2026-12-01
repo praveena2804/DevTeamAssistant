@@ -199,6 +199,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/runs/{run_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run.Analysis */
+        get: operations["run_analysis_api_projects__project_id__runs__run_id__analysis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/runs/{run_id}/analysis/report.md": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run.Analysis Report */
+        get: operations["run_analysis_report_api_projects__project_id__runs__run_id__analysis_report_md_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/runs/{run_id}/cancel": {
         parameters: {
             query?: never;
@@ -650,6 +684,33 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptanceCriterion */
+        AcceptanceCriterion: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Criterion Id */
+            criterion_id: string;
+            /** Description */
+            description: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /** Requirement Ids */
+            requirement_ids: string[];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+        };
         /** AuditEventOut */
         AuditEventOut: {
             /** Action */
@@ -713,6 +774,108 @@ export interface components {
              */
             files: string[];
         };
+        /** BrdAnalystOutput */
+        BrdAnalystOutput: {
+            /**
+             * Acceptance Criteria
+             * @default []
+             */
+            acceptance_criteria: components["schemas"]["AcceptanceCriterion"][];
+            /**
+             * Business Rules
+             * @default []
+             */
+            business_rules: components["schemas"]["BusinessRule"][];
+            /** Checklist */
+            checklist: components["schemas"]["ChecklistItem"][];
+            /**
+             * Constraints
+             * @default []
+             */
+            constraints: components["schemas"]["Constraint"][];
+            /**
+             * Entities
+             * @default []
+             */
+            entities: components["schemas"]["EntityDefinition"][];
+            /**
+             * Gaps
+             * @default []
+             */
+            gaps: components["schemas"]["Gap"][];
+            /**
+             * Integrations
+             * @default []
+             */
+            integrations: components["schemas"]["Integration"][];
+            /**
+             * Permissions
+             * @default []
+             */
+            permissions: components["schemas"]["Permission"][];
+            /** Project Id */
+            project_id: string;
+            /**
+             * Requirements
+             * @default []
+             */
+            requirements: components["schemas"]["Requirement"][];
+            /**
+             * Roles
+             * @default []
+             */
+            roles: components["schemas"]["Role"][];
+            /** Run Id */
+            run_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Technology Needs
+             * @default []
+             */
+            technology_needs: components["schemas"]["TechnologyNeed"][];
+            /**
+             * Workflows
+             * @default []
+             */
+            workflows: components["schemas"]["Workflow"][];
+        };
+        /** BusinessRule */
+        BusinessRule: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Description */
+            description: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Requirement Ids
+             * @default []
+             */
+            requirement_ids: string[];
+            /** Rule Id */
+            rule_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+            /** @default unverified */
+            verification_status: components["schemas"]["RuleVerificationStatus"];
+        };
         /** CatalogEntryOut */
         CatalogEntryOut: {
             /** Available From Part */
@@ -747,6 +910,27 @@ export interface components {
             /** Entries */
             entries: components["schemas"]["CatalogEntryOut"][];
         };
+        /** ChecklistItem */
+        ChecklistItem: {
+            category: components["schemas"]["GapCategory"];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+            status: components["schemas"]["ChecklistStatus"];
+        };
+        /**
+         * ChecklistStatus
+         * @enum {string}
+         */
+        ChecklistStatus: "found" | "missing_or_unclear";
         /** ChunkOut */
         ChunkOut: {
             /** Id */
@@ -791,6 +975,44 @@ export interface components {
              */
             status: "ok" | "error";
         };
+        /** Constraint */
+        Constraint: {
+            /** Answer Id */
+            answer_id?: string | null;
+            category: components["schemas"]["ConstraintCategory"];
+            /** Constraint Id */
+            constraint_id: string;
+            /** Description */
+            description: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+        };
+        /**
+         * ConstraintCategory
+         * @description Spec §6.2: performance, security, privacy, availability and operational constraints.
+         * @enum {string}
+         */
+        ConstraintCategory: "performance" | "security" | "privacy" | "availability" | "operational" | "other";
+        /**
+         * Criticality
+         * @description Spec §5.4.2. Decided by code rules (Requirements Policy Engine), never by model opinion.
+         * @enum {string}
+         */
+        Criticality: "critical" | "minor";
         /** DemotedOut */
         DemotedOut: {
             /** Key */
@@ -886,6 +1108,74 @@ export interface components {
             effect: string;
             /** Requirement Key */
             requirement_key: string;
+        };
+        /** EntityAttribute */
+        EntityAttribute: {
+            /** Data Type */
+            data_type?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Name */
+            name: string;
+            /** Required */
+            required?: boolean | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Unique */
+            unique?: boolean | null;
+        };
+        /** EntityDefinition */
+        EntityDefinition: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /**
+             * Attributes
+             * @default []
+             */
+            attributes: components["schemas"]["EntityAttribute"][];
+            /** Entity Id */
+            entity_id: string;
+            /** Name */
+            name: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Relationships
+             * @default []
+             */
+            relationships: components["schemas"]["EntityRelationship"][];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+        };
+        /** EntityRelationship */
+        EntityRelationship: {
+            /** Description */
+            description?: string | null;
+            kind: components["schemas"]["RelationshipKind"];
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Target Entity */
+            target_entity: string;
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -1009,6 +1299,46 @@ export interface components {
              */
             warnings: components["schemas"]["WarningOut"][];
         };
+        /**
+         * Gap
+         * @description A missing/unclear/conflicting/duplicate item. Criticality is assigned by code rules only.
+         */
+        Gap: {
+            category: components["schemas"]["GapCategory"];
+            criticality: components["schemas"]["Criticality"];
+            /** Description */
+            description: string;
+            /** Gap Id */
+            gap_id: string;
+            kind: components["schemas"]["GapKind"];
+            /** Project Id */
+            project_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+            /** @default open */
+            status: components["schemas"]["GapStatus"];
+        };
+        /**
+         * GapCategory
+         * @description The 13 mandatory completeness-checklist categories (Spec §6.2).
+         * @enum {string}
+         */
+        GapCategory: "goal" | "actors" | "features" | "workflows" | "data" | "rules" | "permissions" | "login" | "technology" | "integrations" | "deployment" | "acceptance_criteria" | "non_functional";
+        /**
+         * GapKind
+         * @description Spec §6.2: conflicting, ambiguous, duplicate and missing statements.
+         * @enum {string}
+         */
+        GapKind: "missing" | "unclear" | "conflicting" | "duplicate";
         /** GapOut */
         GapOut: {
             /** Category */
@@ -1018,6 +1348,12 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /**
+         * GapStatus
+         * @description Spec §5.4: a gap is resolved or explicitly excluded; never silently decided.
+         * @enum {string}
+         */
+        GapStatus: "open" | "resolved" | "excluded";
         /**
          * GateDecisionIn
          * @description v2 (Part G, D-01, D-63): the new fields are optional and apply to the feasibility decision only.
@@ -1158,6 +1494,46 @@ export interface components {
             /** Project Id */
             project_id: string;
         };
+        /**
+         * Integration
+         * @description v2 (Part G, D-60): optional ``requirement_ids``. v1 payloads (without the new field) still validate.
+         *
+         *     ``catalog_key`` is a model-*proposed* key: the Feasibility Gate accepts it only if it is a ``CatalogKey``
+         *     member of the right category, and rejects and audits anything else (never added to the catalog).
+         */
+        Integration: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Catalog Key */
+            catalog_key?: string | null;
+            /** Description */
+            description: string;
+            /** Integration Id */
+            integration_id: string;
+            /** Name */
+            name: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Requirement Ids
+             * @default []
+             */
+            requirement_ids: string[];
+            /**
+             * Schema Version
+             * @default 2
+             * @constant
+             */
+            schema_version: 2;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+        };
         /** LimitsOut */
         LimitsOut: {
             /** Context */
@@ -1295,6 +1671,35 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Permission */
+        Permission: {
+            /** Action */
+            action: string;
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Permission Id */
+            permission_id: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /** Resource */
+            resource: string;
+            /** Role Id */
+            role_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+        };
         /** ProfileOut */
         ProfileOut: {
             /** Max Model Ram Mb */
@@ -1361,6 +1766,11 @@ export interface components {
             /** Report */
             report: string;
         };
+        /**
+         * Provenance
+         * @enum {string}
+         */
+        Provenance: "brd_fact" | "user_answer" | "assumption" | "recommendation";
         /** RecipeOutcomeOut */
         RecipeOutcomeOut: {
             /** Duration Ms */
@@ -1377,6 +1787,94 @@ export interface components {
             status: string;
             tests: components["schemas"]["TestCountsOut"] | null;
         };
+        /**
+         * RelationshipKind
+         * @enum {string}
+         */
+        RelationshipKind: "one_to_one" | "one_to_many" | "many_to_one" | "many_to_many";
+        /** Requirement */
+        Requirement: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Description */
+            description: string;
+            /** @default unspecified */
+            priority: components["schemas"]["RequirementPriority"];
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /** Requirement Id */
+            requirement_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+            /** @default extracted */
+            status: components["schemas"]["RequirementStatus"];
+            type: components["schemas"]["RequirementType"];
+        };
+        /**
+         * RequirementPriority
+         * @description F-1 (MoSCoW). ``unspecified`` unless the BRD or the user states a priority.
+         * @enum {string}
+         */
+        RequirementPriority: "must" | "should" | "could" | "wont" | "unspecified";
+        /**
+         * RequirementStatus
+         * @description F-2: scope, not progress. Progress lives in RequirementEvidence.
+         * @enum {string}
+         */
+        RequirementStatus: "extracted" | "confirmed" | "excluded" | "blocked";
+        /**
+         * RequirementType
+         * @enum {string}
+         */
+        RequirementType: "functional" | "non_functional";
+        /** Role */
+        Role: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Name */
+            name: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Responsibilities
+             * @default []
+             */
+            responsibilities: string[];
+            /** Role Id */
+            role_id: string;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+        };
+        /**
+         * RuleVerificationStatus
+         * @description F-3.
+         * @enum {string}
+         */
+        RuleVerificationStatus: "unverified" | "tested" | "manual_verification" | "blocked";
         /** RunDetail */
         RunDetail: {
             /** Blocker */
@@ -1540,6 +2038,34 @@ export interface components {
             /** Slot */
             slot: string;
         };
+        /**
+         * SourceRef
+         * @description Points at one extracted chunk (Part B). Page/section/paragraph are filled in by code.
+         */
+        SourceRef: {
+            /** Chunk Id */
+            chunk_id: string;
+            /** Document Id */
+            document_id: string;
+            /** Page End */
+            page_end?: number | null;
+            /** Page Start */
+            page_start?: number | null;
+            /** Paragraph End */
+            paragraph_end?: number | null;
+            /** Paragraph Start */
+            paragraph_start?: number | null;
+            /** Quote */
+            quote?: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /** Section */
+            section?: string | null;
+        };
         /** SpanOut */
         SpanOut: {
             /** Attributes */
@@ -1592,6 +2118,50 @@ export interface components {
             status: string;
             /** Task Id */
             task_id: string;
+        };
+        /**
+         * TechnologyLayer
+         * @description Spec §6.2: frontend, backend, language, framework, runtime, database, auth, deployment.
+         * @enum {string}
+         */
+        TechnologyLayer: "frontend" | "backend" | "language" | "framework" | "runtime" | "database" | "authentication" | "deployment" | "other";
+        /**
+         * TechnologyNeed
+         * @description v2 (Part G, D-60): optional ``requirement_ids`` and model-proposed ``catalog_key``.
+         */
+        TechnologyNeed: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Catalog Key */
+            catalog_key?: string | null;
+            layer: components["schemas"]["TechnologyLayer"];
+            /** Name */
+            name: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Requirement Ids
+             * @default []
+             */
+            requirement_ids: string[];
+            /**
+             * Schema Version
+             * @default 2
+             * @constant
+             */
+            schema_version: 2;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+            /** Tech Id */
+            tech_id: string;
+            /** Version Spec */
+            version_spec?: string | null;
         };
         /** TemplateOut */
         TemplateOut: {
@@ -1704,6 +2274,35 @@ export interface components {
             message: string;
             /** Page */
             page?: number | null;
+        };
+        /** Workflow */
+        Workflow: {
+            /** Answer Id */
+            answer_id?: string | null;
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /** Project Id */
+            project_id: string;
+            provenance: components["schemas"]["Provenance"];
+            /** Rationale */
+            rationale?: string | null;
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Source Refs
+             * @default []
+             */
+            source_refs: components["schemas"]["SourceRef"][];
+            /** Steps */
+            steps: string[];
+            /** Workflow Id */
+            workflow_id: string;
         };
     };
     responses: never;
@@ -2742,6 +3341,142 @@ export interface operations {
                 };
             };
             /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_analysis_api_projects__project_id__runs__run_id__analysis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrdAnalystOutput"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Origin or role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No BRD analysis for this run */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_analysis_report_api_projects__project_id__runs__run_id__analysis_report_md_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description BRD_ANALYSIS.md */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": unknown;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Origin or role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No BRD analysis for this run */
             404: {
                 headers: {
                     [name: string]: unknown;

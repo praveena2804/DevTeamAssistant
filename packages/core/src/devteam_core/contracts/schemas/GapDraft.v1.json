@@ -1,0 +1,86 @@
+{
+  "$defs": {
+    "GapCategory": {
+      "description": "The 13 mandatory completeness-checklist categories (Spec §6.2).",
+      "enum": [
+        "goal",
+        "actors",
+        "features",
+        "workflows",
+        "data",
+        "rules",
+        "permissions",
+        "login",
+        "technology",
+        "integrations",
+        "deployment",
+        "acceptance_criteria",
+        "non_functional"
+      ],
+      "title": "GapCategory",
+      "type": "string"
+    },
+    "GapKind": {
+      "description": "Spec §6.2: conflicting, ambiguous, duplicate and missing statements.",
+      "enum": [
+        "missing",
+        "unclear",
+        "conflicting",
+        "duplicate"
+      ],
+      "title": "GapKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "category": {
+      "$ref": "#/$defs/GapCategory"
+    },
+    "description": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "maximum": 500,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "kind": {
+      "$ref": "#/$defs/GapKind"
+    },
+    "quotes": {
+      "default": [],
+      "items": {
+        "maxLength": 400,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Quotes",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "category",
+    "kind",
+    "description",
+    "evidence"
+  ],
+  "title": "GapDraft",
+  "type": "object"
+}

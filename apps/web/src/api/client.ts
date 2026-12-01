@@ -42,6 +42,7 @@ export type LimitsSettings = Schemas["LimitsOut"];
 export type PromptStatus = Schemas["PromptStatusOut"];
 export type CatalogSettings = Schemas["CatalogOut"];
 export type Feasibility = Schemas["FeasibilityOut"];
+export type BrdAnalysis = Schemas["BrdAnalystOutput"];
 export type FeasibilityItem = Schemas["FeasibilityItemOut"];
 export type CatalogEntry = Schemas["CatalogEntryOut"];
 export type IndexStatus = Schemas["IndexStatusOut"];
@@ -186,6 +187,10 @@ export const getFeasibility = (projectId: string, runId: string, signal?: AbortS
   request<Feasibility>(`${runPath(projectId, runId)}/feasibility`, opt(signal));
 export const feasibilityReportUrl = (projectId: string, runId: string) =>
   `${runPath(projectId, runId)}/feasibility/report.md`;
+export const getBrdAnalysis = (projectId: string, runId: string, signal?: AbortSignal) =>
+  request<BrdAnalysis>(`${runPath(projectId, runId)}/analysis`, opt(signal));
+export const brdAnalysisReportUrl = (projectId: string, runId: string) =>
+  `${runPath(projectId, runId)}/analysis/report.md`;
 export const listRunTasks = (projectId: string, runId: string, signal?: AbortSignal) =>
   request<RunTask[]>(`${runPath(projectId, runId)}/tasks`, opt(signal));
 export const listRunEvents = (projectId: string, runId: string, after: number, signal?: AbortSignal) =>

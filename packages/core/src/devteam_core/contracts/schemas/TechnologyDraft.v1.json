@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "TechnologyLayer": {
+      "description": "Spec §6.2: frontend, backend, language, framework, runtime, database, auth, deployment.",
+      "enum": [
+        "frontend",
+        "backend",
+        "language",
+        "framework",
+        "runtime",
+        "database",
+        "authentication",
+        "deployment",
+        "other"
+      ],
+      "title": "TechnologyLayer",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "catalog_key": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Catalog Key"
+    },
+    "evidence": {
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Evidence",
+      "type": "integer"
+    },
+    "layer": {
+      "$ref": "#/$defs/TechnologyLayer"
+    },
+    "name": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "quote": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quote"
+    },
+    "requirement_indexes": {
+      "default": [],
+      "items": {
+        "maximum": 500,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "maxItems": 50,
+      "title": "Requirement Indexes",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "version_spec": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Version Spec"
+    }
+  },
+  "required": [
+    "layer",
+    "name",
+    "evidence"
+  ],
+  "title": "TechnologyDraft",
+  "type": "object"
+}

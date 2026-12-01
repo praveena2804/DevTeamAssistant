@@ -1,19 +1,13 @@
-"""BRD Analyst behaviour (Part D minimal; real local model through the LLM Gateway, D-44).
+"""Map a bounded set of extracted BRD chunks into cited records.
 
-1. Reads the given chunks through the ``read_extracted_document`` tool (project-scoped, audited).
-2. Numbers them ``[1]`` … ``[n]`` and asks the model (operation ``analyse_section``, answer contract
-   ``AnalysisDraft``) for the 13-item completeness checklist and up to ten requirements, each citing
-   the number of the piece it comes from.
-3. Maps the numbers back to the real chunk IDs. A citation outside the given pieces is dropped, so a
-   checklist item without valid evidence stays "missing or unclear" and a requirement without a valid
-   citation is not recorded (Spec §5.4.1: never assume).
-
-An invalid model answer is returned as-is, so the harness rejects it and retries with feedback
-(F-10a). Nothing is invented when the model fails. Part H replaces this with the full analysis.
+The graph owns batching, deterministic reduction, stable IDs, persistence and report rendering. This
+agent only reads the chunks named in its input, asks the configured model for structured candidates,
+and drops any citation that cannot be checked against the supplied source text.
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from devteam_core.contracts.agents import (
@@ -24,12 +18,37 @@ from devteam_core.contracts.agents import (
 )
 from devteam_core.contracts.base import Provenance, SourceRef
 from devteam_core.contracts.drafts import AnalysisDraft
-from devteam_core.contracts.records import GapCategory, Requirement, RequirementType
+from devteam_core.contracts.records import (
+    AcceptanceCriterion,
+    BusinessRule,
+    Constraint,
+    Criticality,
+    EntityAttribute,
+    EntityDefinition,
+    EntityRelationship,
+    Gap,
+    GapCategory,
+    GapStatus,
+    Integration,
+    Permission,
+    Requirement,
+    RequirementPriority,
+    RequirementType,
+    Role,
+    TechnologyNeed,
+    Workflow,
+)
+from devteam_core.ids import new_id
 from devteam_harness.agent_sdk import AgentContext, DataItem
 
 MAX_PIECES = 12
-MAX_PIECE_CHARS = 700
+MAX_PIECE_CHARS = 3_500
 PAGE = 20
+_SPACE = re.compile(r"\s+")
+
+
+def _normalise(value: str) -> str:
+    return _SPACE.sub(" ", value).strip().casefold()
 
 
 def _read_pieces(ctx: AgentContext, given: BrdAnalystInput) -> list[tuple[str, str, str]]:
@@ -44,18 +63,51 @@ def _read_pieces(ctx: AgentContext, given: BrdAnalystInput) -> list[tuple[str, s
             value = answer.value if answer.ok and isinstance(answer.value, dict) else {}
             chunks = value.get("chunks") or []
             for chunk in chunks:
-                if chunk.get("chunk_id") in wanted and len(pieces) < MAX_PIECES:
-                    text = " ".join(str(chunk.get("text", "")).split())[:MAX_PIECE_CHARS]
+                chunk_id = chunk.get("chunk_id")
+                if chunk_id in wanted and len(pieces) < MAX_PIECES:
+                    text = _SPACE.sub(" ", str(chunk.get("text", ""))).strip()[:MAX_PIECE_CHARS]
                     if text:
-                        pieces.append((document_id, str(chunk["chunk_id"]), text))
+                        pieces.append((document_id, str(chunk_id), text))
             offset += len(chunks)
             if not chunks or offset >= int(value.get("total", 0)):
                 break
     return pieces
 
 
+def _citation(
+    number: int,
+    quote: str | None,
+    pieces: list[tuple[str, str, str]],
+) -> SourceRef | None:
+    if not 1 <= number <= len(pieces):
+        return None
+    document_id, chunk_id, text = pieces[number - 1]
+    clean_quote = _SPACE.sub(" ", quote or "").strip()
+    if clean_quote and _normalise(clean_quote) not in _normalise(text):
+        return None
+    return SourceRef(
+        document_id=document_id,
+        chunk_id=chunk_id,
+        quote=clean_quote[:1_000] if clean_quote else None,
+    )
+
+
+def _citations(
+    numbers: tuple[int, ...], quotes: tuple[str, ...], pieces: list[tuple[str, str, str]]
+) -> tuple[SourceRef, ...]:
+    refs: list[SourceRef] = []
+    for index, number in enumerate(numbers):
+        quote = quotes[index] if index < len(quotes) else None
+        ref = _citation(number, quote, pieces)
+        if ref is None:
+            return ()
+        if ref not in refs:
+            refs.append(ref)
+    return tuple(refs)
+
+
 class Behaviour:
-    def run(self, ctx: AgentContext, given: Any) -> dict[str, Any] | str:
+    def run(self, ctx: AgentContext, given: Any) -> dict[str, Any] | str:  # noqa: PLR0912, PLR0915
         assert isinstance(given, BrdAnalystInput)  # noqa: S101 - the executor checked the contract
         pieces = _read_pieces(ctx, given)
         if not pieces:
@@ -66,52 +118,222 @@ class Behaviour:
             return answer.text
         draft = AnalysisDraft.model_validate(dict(answer.parsed))
 
-        def cite(number: int) -> SourceRef | None:
-            if 1 <= number <= len(pieces):
-                document_id, chunk_id, _ = pieces[number - 1]
-                return SourceRef(document_id=document_id, chunk_id=chunk_id)
-            return None
+        def one(number: int, quote: str | None = None) -> SourceRef | None:
+            return _citation(number, quote, pieces)
+
+        reqs: list[Requirement] = []
+        req_index: dict[int, str] = {}
+        for draft_index, requirement_draft in enumerate(draft.requirements, start=1):
+            ref = one(requirement_draft.evidence, requirement_draft.quote)
+            if ref is not None:
+                reqs.append(
+                    Requirement(
+                        requirement_id=(
+                            f"{'FR' if requirement_draft.kind == 'functional' else 'NFR'}-"
+                            f"{sum(r.type.value == requirement_draft.kind for r in reqs) + 1:03d}"
+                        ),
+                        project_id=given.project_id,
+                        type=RequirementType(requirement_draft.kind),
+                        description=requirement_draft.description,
+                        priority=RequirementPriority.UNSPECIFIED,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+                req_index[draft_index] = reqs[-1].requirement_id
+
+        rules: list[BusinessRule] = []
+        for rule_draft in draft.business_rules:
+            ref = one(rule_draft.evidence, rule_draft.quote)
+            if ref is not None:
+                rules.append(
+                    BusinessRule(
+                        rule_id=f"BR-{len(rules) + 1:03d}",
+                        project_id=given.project_id,
+                        description=rule_draft.description,
+                        requirement_ids=tuple(
+                            req_index[index] for index in rule_draft.requirement_indexes if index in req_index
+                        ),
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+
+        roles: list[Role] = []
+        for role_draft in draft.roles:
+            ref = one(role_draft.evidence, role_draft.quote)
+            if ref is not None:
+                roles.append(
+                    Role(
+                        role_id=new_id("rol"),
+                        project_id=given.project_id,
+                        name=role_draft.name,
+                        responsibilities=role_draft.responsibilities,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        role_index = {i + 1: role for i, role in enumerate(roles)}
+        permissions: list[Permission] = []
+        for permission_draft in draft.permissions:
+            ref = one(permission_draft.evidence, permission_draft.quote)
+            role = role_index.get(permission_draft.role_index)
+            if ref is not None and role is not None:
+                permissions.append(
+                    Permission(
+                        permission_id=new_id("prm"),
+                        project_id=given.project_id,
+                        role_id=role.role_id,
+                        action=permission_draft.action,
+                        resource=permission_draft.resource,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+
+        entities: list[EntityDefinition] = []
+        for entity_draft in draft.entities:
+            ref = one(entity_draft.evidence, entity_draft.quote)
+            if ref is not None:
+                entities.append(
+                    EntityDefinition(
+                        entity_id=new_id("ent"),
+                        project_id=given.project_id,
+                        name=entity_draft.name,
+                        attributes=tuple(EntityAttribute(**a.model_dump()) for a in entity_draft.attributes),
+                        relationships=tuple(
+                            EntityRelationship(**rel.model_dump()) for rel in entity_draft.relationships
+                        ),
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        workflows: list[Workflow] = []
+        for workflow_draft in draft.workflows:
+            ref = one(workflow_draft.evidence, workflow_draft.quote)
+            if ref is not None:
+                workflows.append(
+                    Workflow(
+                        workflow_id=new_id("wfl"),
+                        project_id=given.project_id,
+                        name=workflow_draft.name,
+                        description=workflow_draft.description,
+                        steps=workflow_draft.steps,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        integrations: list[Integration] = []
+        for integration_draft in draft.integrations:
+            ref = one(integration_draft.evidence, integration_draft.quote)
+            if ref is not None:
+                integrations.append(
+                    Integration(
+                        integration_id=new_id("itg"),
+                        project_id=given.project_id,
+                        name=integration_draft.name,
+                        description=integration_draft.description,
+                        catalog_key=integration_draft.catalog_key,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        technologies: list[TechnologyNeed] = []
+        for technology_draft in draft.technology_needs:
+            ref = one(technology_draft.evidence, technology_draft.quote)
+            if ref is not None:
+                technologies.append(
+                    TechnologyNeed(
+                        tech_id=new_id("tec"),
+                        project_id=given.project_id,
+                        layer=technology_draft.layer,
+                        name=technology_draft.name,
+                        version_spec=technology_draft.version_spec,
+                        catalog_key=technology_draft.catalog_key,
+                        requirement_ids=tuple(
+                            req_index[index]
+                            for index in technology_draft.requirement_indexes
+                            if index in req_index
+                        ),
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        criteria: list[AcceptanceCriterion] = []
+        for criterion_draft in draft.acceptance_criteria:
+            ref = one(criterion_draft.evidence, criterion_draft.quote)
+            mapped = tuple(
+                req_index[index] for index in criterion_draft.requirement_indexes if index in req_index
+            )
+            if ref is not None and mapped:
+                criteria.append(
+                    AcceptanceCriterion(
+                        criterion_id=new_id("acc"),
+                        project_id=given.project_id,
+                        requirement_ids=mapped,
+                        description=criterion_draft.description,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        constraints: list[Constraint] = []
+        for constraint_draft in draft.constraints:
+            ref = one(constraint_draft.evidence, constraint_draft.quote)
+            if ref is not None:
+                constraints.append(
+                    Constraint(
+                        constraint_id=new_id("con"),
+                        project_id=given.project_id,
+                        category=constraint_draft.category,
+                        description=constraint_draft.description,
+                        provenance=Provenance.BRD_FACT,
+                        source_refs=(ref,),
+                    )
+                )
+        gaps: list[Gap] = []
+        for gap_draft in draft.gaps:
+            refs = _citations(gap_draft.evidence, gap_draft.quotes, pieces)
+            if refs and (gap_draft.kind.value not in {"conflicting", "duplicate"} or len(refs) >= 2):
+                # Criticality is re-evaluated by the deterministic Part I policy engine.
+                gaps.append(
+                    Gap(
+                        gap_id=new_id("gap"),
+                        project_id=given.project_id,
+                        category=gap_draft.category,
+                        kind=gap_draft.kind,
+                        criticality=Criticality.MINOR,
+                        description=gap_draft.description,
+                        source_refs=refs,
+                        status=GapStatus.OPEN,
+                    )
+                )
 
         checklist = []
         for category in GapCategory:
             finding = next((f for f in draft.checklist if f.category is category), None)
-            refs: list[SourceRef] = []
-            for number in finding.evidence if finding is not None else ():
-                ref = cite(number)
-                if ref is not None and ref not in refs:
-                    refs.append(ref)
-            found = finding is not None and finding.found and bool(refs)
+            refs = tuple(dict.fromkeys(filter(None, (one(n) for n in finding.evidence)))) if finding else ()
+            found = bool(finding and finding.found and refs)
             checklist.append(
                 ChecklistItem(
                     category=category,
                     status=ChecklistStatus.FOUND if found else ChecklistStatus.MISSING_OR_UNCLEAR,
-                    source_refs=tuple(refs) if found else (),
+                    source_refs=refs if found else (),
                 )
             )
-
-        requirements = []
-        counters = {"functional": 0, "non_functional": 0}
-        for item in draft.requirements:
-            ref = cite(item.evidence)
-            if ref is None:
-                continue  # an uncited requirement would be an assumption
-            counters[item.kind] += 1
-            prefix = "FR" if item.kind == "functional" else "NFR"
-            requirements.append(
-                Requirement(
-                    requirement_id=f"{prefix}-{counters[item.kind]:03d}",
-                    project_id=given.project_id,
-                    type=RequirementType(item.kind),
-                    description=item.description,
-                    provenance=Provenance.BRD_FACT,
-                    source_refs=(ref,),
-                )
-            )
-
         output = BrdAnalystOutput(
             project_id=given.project_id,
             run_id=given.run_id,
-            requirements=tuple(requirements),
+            requirements=tuple(reqs),
+            business_rules=tuple(rules),
+            roles=tuple(roles),
+            permissions=tuple(permissions),
+            entities=tuple(entities),
+            workflows=tuple(workflows),
+            integrations=tuple(integrations),
+            technology_needs=tuple(technologies),
+            acceptance_criteria=tuple(criteria),
+            constraints=tuple(constraints),
+            gaps=tuple(gaps),
             checklist=tuple(checklist),
         )
         return output.model_dump(mode="json")

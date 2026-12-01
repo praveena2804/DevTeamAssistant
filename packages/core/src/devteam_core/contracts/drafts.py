@@ -17,7 +17,13 @@ from typing import Annotated, Literal
 from pydantic import Field, StringConstraints
 
 from devteam_core.contracts._base import Contract, TraceKey
-from devteam_core.contracts.records import GapCategory
+from devteam_core.contracts.records import (
+    ConstraintCategory,
+    GapCategory,
+    GapKind,
+    RelationshipKind,
+    TechnologyLayer,
+)
 
 DraftText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4_000)]
 DraftLine = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
@@ -34,13 +40,117 @@ class RequirementDraft(Contract):
     kind: Literal["functional", "non_functional"]
     description: DraftLine
     evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class RuleDraft(Contract):
+    description: DraftLine
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+    requirement_indexes: tuple[Annotated[int, Field(ge=1, le=500)], ...] = Field(default=(), max_length=50)
+
+
+class RoleDraft(Contract):
+    name: DraftLine
+    responsibilities: tuple[DraftLine, ...] = Field(default=(), max_length=30)
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class PermissionDraft(Contract):
+    role_index: Annotated[int, Field(ge=1, le=500)]
+    action: DraftLine
+    resource: DraftLine
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class AttributeDraft(Contract):
+    name: DraftLine
+    data_type: DraftLine | None = None
+    required: bool | None = None
+    unique: bool | None = None
+    description: DraftLine | None = None
+
+
+class RelationshipDraft(Contract):
+    target_entity: DraftLine
+    kind: RelationshipKind
+    description: DraftLine | None = None
+
+
+class EntityDraft(Contract):
+    name: DraftLine
+    attributes: tuple[AttributeDraft, ...] = Field(default=(), max_length=100)
+    relationships: tuple[RelationshipDraft, ...] = Field(default=(), max_length=100)
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class WorkflowDraft(Contract):
+    name: DraftLine
+    description: DraftLine
+    steps: tuple[DraftLine, ...] = Field(min_length=1, max_length=50)
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class IntegrationDraft(Contract):
+    name: DraftLine
+    description: DraftLine
+    catalog_key: DraftLine | None = None
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class TechnologyDraft(Contract):
+    layer: TechnologyLayer
+    name: DraftLine
+    version_spec: DraftLine | None = None
+    catalog_key: DraftLine | None = None
+    requirement_indexes: tuple[Annotated[int, Field(ge=1, le=500)], ...] = Field(default=(), max_length=50)
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class AcceptanceDraft(Contract):
+    description: DraftLine
+    requirement_indexes: tuple[Annotated[int, Field(ge=1, le=500)], ...] = Field(min_length=1, max_length=50)
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class ConstraintDraft(Contract):
+    category: ConstraintCategory
+    description: DraftLine
+    evidence: MaterialNumber
+    quote: DraftLine | None = None
+
+
+class GapDraft(Contract):
+    category: GapCategory
+    kind: GapKind
+    description: DraftLine
+    evidence: tuple[MaterialNumber, ...] = Field(min_length=1, max_length=5)
+    quotes: tuple[DraftLine, ...] = Field(default=(), max_length=5)
 
 
 class AnalysisDraft(Contract):
-    """BRD Analyst ``analyse_section``: completeness checklist and requirements, with cited pieces."""
+    """BRD Analyst map result: typed records cite numbered source pieces; IDs are assigned by code."""
 
+    schema_version: Literal[2] = 2  # type: ignore[assignment]  # v2 draft schema
     checklist: tuple[ChecklistFinding, ...] = Field(default=(), max_length=len(GapCategory))
     requirements: tuple[RequirementDraft, ...] = Field(default=(), max_length=10)
+    business_rules: tuple[RuleDraft, ...] = Field(default=(), max_length=30)
+    roles: tuple[RoleDraft, ...] = Field(default=(), max_length=30)
+    permissions: tuple[PermissionDraft, ...] = Field(default=(), max_length=100)
+    entities: tuple[EntityDraft, ...] = Field(default=(), max_length=50)
+    workflows: tuple[WorkflowDraft, ...] = Field(default=(), max_length=50)
+    integrations: tuple[IntegrationDraft, ...] = Field(default=(), max_length=50)
+    technology_needs: tuple[TechnologyDraft, ...] = Field(default=(), max_length=50)
+    acceptance_criteria: tuple[AcceptanceDraft, ...] = Field(default=(), max_length=100)
+    constraints: tuple[ConstraintDraft, ...] = Field(default=(), max_length=100)
+    gaps: tuple[GapDraft, ...] = Field(default=(), max_length=100)
 
 
 class ScopeDraft(Contract):
@@ -79,6 +189,18 @@ class RepairDraft(Contract):
 DRAFT_MODELS: tuple[type[Contract], ...] = (
     ChecklistFinding,
     RequirementDraft,
+    RuleDraft,
+    RoleDraft,
+    PermissionDraft,
+    AttributeDraft,
+    RelationshipDraft,
+    EntityDraft,
+    WorkflowDraft,
+    IntegrationDraft,
+    TechnologyDraft,
+    AcceptanceDraft,
+    ConstraintDraft,
+    GapDraft,
     AnalysisDraft,
     ScopeDraft,
     QuestionsDraft,

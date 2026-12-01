@@ -4,7 +4,26 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 **Versioning:** SemVer, pre-1.0. Each approved part bumps the minor version (Part A = 0.1.0, B = 0.2.0, …, R = 0.18.0); fixes to an approved part bump the patch version. The accepted MVP is `1.0.0-mvp`. Git tags: `vX.Y.Z` plus `part-<letter>-approved` (roadmap §16.2).
 
-## Unreleased — Part G: Capability Catalog & Feasibility Gate (awaiting G-G)
+## Unreleased — Part H: BRD Analyst (G-H evaluation/owner approval pending)
+
+### Added
+
+- Typed, source-grounded BRD analysis for requirements, business rules, roles and permissions, entities,
+  workflows, technology needs, integrations, acceptance criteria, constraints and gaps, with a completeness
+  checklist; deterministic IDs are scoped to one analysis version (D-14)
+- Deterministic reduction and merge of extracted records, append-only analysis storage/checksums, and a
+  deterministic `generated/docs/BRD_ANALYSIS.md` renderer from authoritative stored records (D-25)
+- Read-only, project-scoped analysis/report API and Analysis page; prompt v2–v4 and a complete eight-case
+  evaluation dataset/report under `docs/evals/` (D-12)
+
+### Validation status
+
+- The v4 eight-case baseline is complete. Aggregate: schema validity 1.0000, citation validity 1.0000,
+  forbidden terms 1.0000, term recall 0.9688, checklist recall 0.0000; runtimes 13.0–32.9 seconds
+  (mean 19.5 s). Thresholds have not been approved, so G-H is not passed. See `docs/evals/brd_analyst-v4.md`.
+- Parts I and J remain unstarted pending the G-H owner threshold gate.
+
+## Unreleased — Part G: Capability Catalog & Feasibility Gate (G-G approved 2026-12-01)
 
 ### Added
 

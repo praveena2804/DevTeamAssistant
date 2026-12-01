@@ -21,6 +21,20 @@
       "title": "Kind",
       "type": "string"
     },
+    "quote": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quote"
+    },
     "schema_version": {
       "const": 1,
       "default": 1,

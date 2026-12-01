@@ -90,8 +90,11 @@ from devteam_orchestration.steps import (
     stored_output,
     task_row_status,
 )
+from devteam_services.analysis.reduce import reduce_analyses
+from devteam_services.analysis.render import analysis_checksum, render_analysis
 from devteam_state.machines import transition_run
 from devteam_state.models import AgentTaskRow, AuditEvent, RunEventRow
+from devteam_state.repositories import analysis as analysis_repo
 from devteam_state.repositories import audit, documents, runs
 from devteam_state.repositories import audit as audit_repo
 from devteam_state.repositories import feasibility as feasibility_repo
@@ -103,10 +106,22 @@ _NODE_VALUES = frozenset(n.value for n in NodeName)
 _EVENT_CODE = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 T = TaskStatus
 GUARD = "service:build_entry_guard"
-ANALYSIS_PIECES = 12  # one bounded batch for the Part D analyst (Part H analyses every chunk)
+ANALYSIS_PIECES = 12  # bounded per-call window; Part H maps every extracted chunk
 ACKNOWLEDGED = "feasibility.low_coverage_acknowledged"  # written by the run command, read by the gate (D-63)
 DECISION_REASON = "feasibility.decision_reason"  # cancel | revise (D-01)
 REVISE_REASON = "cancelled to revise the BRD: upload the revised BRD and start a new run"
+
+
+def _analysis_payload(rt: Runtime, project_id: str, analysis_id: str) -> dict[str, Any] | None:
+    with rt.sessions() as session:
+        row = analysis_repo.get(session, project_id, analysis_id)
+        if row is not None:
+            try:
+                return analysis_repo.load_output(row).model_dump(mode="json")
+            except (ValueError, ValidationError):
+                raise StepError("analysis.checksum", "the stored BRD analysis failed validation") from None
+    return stored_output(rt, project_id, analysis_id)
+
 
 # --------------------------------------------------------------------------------------------- state
 
@@ -472,43 +487,79 @@ class Nodes:
 
     def brd_analyst(self, state: GraphState) -> dict[str, Any]:
         rt, project_id, run_id = self.rt, state["project_id"], state["run_id"]
+        batches: list[tuple[str, tuple[str, ...]]] = []
         with rt.sessions() as session:
             docs = [d for d in documents.list_for_project(session, project_id) if d.status == "extracted"]
-            doc_ids: list[str] = []
-            chunk_ids: list[str] = []
             for doc in docs:
-                if len(chunk_ids) >= ANALYSIS_PIECES:
-                    break
-                chunks, _ = documents.list_chunks(
-                    session, project_id, doc.id, offset=0, limit=ANALYSIS_PIECES
-                )
-                taken = [c.id for c in chunks][: ANALYSIS_PIECES - len(chunk_ids)]
-                if taken:
-                    doc_ids.append(doc.id)
-                    chunk_ids.extend(taken)
-        if not chunk_ids:
+                offset = 0
+                total = 0
+                while offset == 0 or offset < total:
+                    chunks, total = documents.list_chunks(
+                        session, project_id, doc.id, offset=offset, limit=200
+                    )
+                    chunk_ids = [chunk.id for chunk in chunks]
+                    batches.extend(
+                        (doc.id, tuple(chunk_ids[index : index + ANALYSIS_PIECES]))
+                        for index in range(0, len(chunk_ids), ANALYSIS_PIECES)
+                    )
+                    offset += len(chunks)
+                    if not chunks:
+                        break
+        if not batches:
             raise StepError("intake.no_document", "the project has no extracted text to analyse")
+        mapped: list[BrdAnalystOutput] = []
+        task_ids: list[str] = []
+        for index, (document_id, batch_chunk_ids) in enumerate(batches):
 
-        def build(task_id: str) -> AgentTask:
-            return AgentTask(
+            def build(task_id: str, batch_index: int = index, count: int = len(batches)) -> AgentTask:
+                return AgentTask(
+                    task_id=task_id,
+                    project_id=project_id,
+                    run_id=run_id,
+                    agent_type=AgentRole.BRD_ANALYST,
+                    operation_id="brd_analyst.analyse_section",
+                    objective=f"Analyse source section batch {batch_index + 1} of {count}",
+                    done_criteria=("all extracted facts cite supplied chunks",),
+                )
+
+            task_id = ensure_task(
+                rt, node=N.BRD_ANALYST.value, scope=f"analysis_map_{index:05d}", build=build
+            )
+            outcome = run_task(
+                rt,
+                project_id=project_id,
                 task_id=task_id,
+                stage=Stage.ANALYSIS,
+                given=BrdAnalystInput(
+                    project_id=project_id,
+                    run_id=run_id,
+                    document_ids=(document_id,),
+                    chunk_ids=batch_chunk_ids,
+                ),
+                spec_approved=False,
+            )
+            raw = require_completed(outcome, "The BRD analysis batch")
+            mapped.append(BrdAnalystOutput.model_validate(raw))
+            task_ids.append(task_id)
+
+        aggregate = reduce_analyses(project_id, run_id, tuple(mapped))
+        report = render_analysis(aggregate)
+        report_checksum = analysis_checksum(report)
+        report_path = "generated/docs/BRD_ANALYSIS.md"
+        rt.files_for(project_id).write_text(report_path, report)
+        with rt.sessions.begin() as session:
+            analysis_repo.save(
+                session,
+                analysis_id=task_ids[0],
                 project_id=project_id,
                 run_id=run_id,
-                agent_type=AgentRole.BRD_ANALYST,
-                operation_id="brd_analyst.analyse_section",
-                objective=f"Analyse the first {len(chunk_ids)} pieces of the BRD",
-                done_criteria=("checklist and cited requirements returned",),
+                output=aggregate,
+                source_chunk_ids=tuple(chunk for _, chunks in batches for chunk in chunks),
+                report_path=report_path,
+                report_checksum=report_checksum,
+                clock=rt.clock,
             )
-
-        task_id = ensure_task(rt, node=N.BRD_ANALYST.value, scope="analysis", build=build)
-        given = BrdAnalystInput(
-            project_id=project_id, run_id=run_id, document_ids=tuple(doc_ids), chunk_ids=tuple(chunk_ids)
-        )
-        outcome = run_task(
-            rt, project_id=project_id, task_id=task_id, stage=Stage.ANALYSIS, given=given, spec_approved=False
-        )
-        require_completed(outcome, "The BRD analysis")
-        return {"analysis_task_id": task_id}
+        return {"analysis_task_id": task_ids[0]}
 
     def feasibility(self, state: GraphState) -> dict[str, Any]:
         """Part G: the real Feasibility Gate service (deterministic; no model); one report per analysis.
@@ -556,7 +607,7 @@ class Nodes:
 
     def _evaluate_feasibility(self, project_id: str, run_id: str, analysis_task_id: str) -> str:
         rt = self.rt
-        raw = stored_output(rt, project_id, analysis_task_id)
+        raw = _analysis_payload(rt, project_id, analysis_task_id)
         if raw is None:
             raise StepError("feasibility.no_analysis", "the BRD analysis has no stored output to check")
         try:
@@ -577,7 +628,7 @@ class Nodes:
 
     def requirements_finalizer(self, state: GraphState) -> dict[str, Any]:
         rt, project_id, run_id = self.rt, state["project_id"], state["run_id"]
-        analysis = stored_output(rt, project_id, state["analysis_task_id"]) or {}
+        analysis = _analysis_payload(rt, project_id, state["analysis_task_id"]) or {}
         analysed = tuple(r["requirement_id"] for r in analysis.get("requirements", []))
         # Part G: requirements blocked by feasibility leave the scope before the spec is drafted (reason kept)
         blocked, item_ids = self._feasibility_scope(state)
@@ -680,7 +731,7 @@ class Nodes:
 
     def _write_requirements(self, state: GraphState, payload: dict[str, Any]) -> None:
         """``generated/spec/REQUIREMENTS.md``: the frozen scope with the analyst's cited descriptions."""
-        analysis = stored_output(self.rt, state["project_id"], payload["analysis_task_id"]) or {}
+        analysis = _analysis_payload(self.rt, state["project_id"], payload["analysis_task_id"]) or {}
         described = {r["requirement_id"]: r["description"] for r in analysis.get("requirements", [])}
         lines = [
             "# Approved requirements (frozen)",

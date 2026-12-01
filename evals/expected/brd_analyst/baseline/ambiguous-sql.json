@@ -1,0 +1,6 @@
+{
+  "max_citation": 2,
+  "required_terms": ["sql", "database"],
+  "forbidden_terms": ["postgresql", "mysql", "sqlite"],
+  "expect_found": ["technology"]
+}

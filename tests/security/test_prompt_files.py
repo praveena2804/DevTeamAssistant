@@ -41,7 +41,7 @@ PART_D_HASHES = {  # computed from the Part D inline prompts before the move (TR
 
 def test_the_ten_prompts_kept_their_part_d_hashes() -> None:
     prompts, skills = build_file_registries(REPO_ROOT / "config", root=REPO_ROOT)
-    assert {pid: t.sha256 for pid, t in prompts.active().items()} == PART_D_HASHES
+    assert {pid: prompts.get(pid, 1).sha256 for pid in PART_D_HASHES} == PART_D_HASHES
     assert skills.skills_for(AgentRole.TESTER, "tester.generate_tests") == ()
 
 

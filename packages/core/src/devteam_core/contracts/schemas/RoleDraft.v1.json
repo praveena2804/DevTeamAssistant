@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "evidence": {
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Evidence",
+      "type": "integer"
+    },
+    "name": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "quote": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quote"
+    },
+    "responsibilities": {
+      "default": [],
+      "items": {
+        "maxLength": 400,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 30,
+      "title": "Responsibilities",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "evidence"
+  ],
+  "title": "RoleDraft",
+  "type": "object"
+}

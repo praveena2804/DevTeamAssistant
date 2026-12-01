@@ -1,0 +1,6 @@
+{
+  "max_citation": 2,
+  "required_terms": ["power apps", "manager", "approve"],
+  "forbidden_terms": ["React", "FastAPI"],
+  "expect_found": ["technology", "deployment", "actors", "features"]
+}

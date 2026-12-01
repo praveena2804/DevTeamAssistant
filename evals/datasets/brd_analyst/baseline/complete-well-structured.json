@@ -1,0 +1,9 @@
+{
+  "case_id": "complete-well-structured",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] A community library needs a web system for members to search books, borrow available copies, renew a loan once, and return books. Librarians manage the catalogue and member records.\n\n[2] Each loan has one member, one copy, a checkout date, and a due date. A member may have at most five active loans.\n\n[3] Members sign in with email and password. The system must respond to a book search within two seconds for 95% of requests.",
+  "description": "Complete and well-structured requirements baseline"
+}

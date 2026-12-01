@@ -6,9 +6,13 @@
 schema_version: 1
 prompts:
   brd_analyst.system:
-    active: 1
-    eval_required: false
-    released: {1: b76bde95ce7564cf01ca0bcb878f819254b6ae5b5821c45c39731e125eb2523a}
+    active: 4
+    eval_required: true
+    released:
+      1: b76bde95ce7564cf01ca0bcb878f819254b6ae5b5821c45c39731e125eb2523a
+      2: 11db10e7fca6a3a02f85b3908a926fbe17069396b35a153d93d582e384e8e28b
+      3: 28f32c1811baed3e5a9051239a8b37f19194fac7118e20c0125f1d8d27b4b393
+      4: c3bb11ce719c42088f327bb1f0b18e10c058a1bcb9336ac109ebd7de9f27c83b
   requirements_finalizer.system:
     active: 1
     eval_required: false

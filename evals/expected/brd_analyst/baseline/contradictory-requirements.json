@@ -1,0 +1,6 @@
+{
+  "max_citation": 2,
+  "required_terms": ["booking", "confirmed"],
+  "forbidden_terms": ["automatically resolve", "choose the first"],
+  "expect_found": ["rules"]
+}

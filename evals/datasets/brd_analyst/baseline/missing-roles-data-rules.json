@@ -1,0 +1,9 @@
+{
+  "case_id": "missing-roles-data-rules",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] Build a small application that lets customers submit a service request and see whether it is open or closed.\n\n[2] Keep the request form short and make the status page easy to read.",
+  "description": "BRD deliberately omits role detail, data rules, and business rules"
+}

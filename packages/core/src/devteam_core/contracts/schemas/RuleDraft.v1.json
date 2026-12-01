@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "evidence": {
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Evidence",
+      "type": "integer"
+    },
+    "quote": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Quote"
+    },
+    "requirement_indexes": {
+      "default": [],
+      "items": {
+        "maximum": 500,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "maxItems": 50,
+      "title": "Requirement Indexes",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "description",
+    "evidence"
+  ],
+  "title": "RuleDraft",
+  "type": "object"
+}

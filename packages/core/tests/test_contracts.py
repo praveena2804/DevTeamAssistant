@@ -50,7 +50,13 @@ ABSTRACT_BASES = {
     _RunEvent,
 }
 # Contracts whose schema_version has been bumped (tracker records every bump).
-BUMPED = {"RunState": 2, "FeasibilityItem": 2, "TechnologyNeed": 2, "Integration": 2}  # Part G: D-60, D-61
+BUMPED = {
+    "RunState": 2,
+    "FeasibilityItem": 2,
+    "TechnologyNeed": 2,
+    "Integration": 2,
+    "AnalysisDraft": 2,
+}  # Parts G/H: D-60, D-61; richer cited analyst map result
 
 CANONICAL_AGENTS = (
     "brd_analyst",

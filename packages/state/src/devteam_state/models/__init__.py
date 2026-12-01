@@ -635,6 +635,22 @@ class FeasibilityEffectRow(Base):
     cause_item_ids: Mapped[list[str]] = mapped_column(JSON)
 
 
+class BrdAnalysisRow(Base):
+    """A completed, source-grounded Part H analysis and its deterministic report, append-only."""
+
+    __tablename__ = "brd_analyses"
+
+    id: Mapped[str] = mapped_column(ForeignKey("agent_tasks.id"), primary_key=True)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id"), index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON)
+    source_chunk_ids: Mapped[list[str]] = mapped_column(JSON)
+    report_path: Mapped[str] = mapped_column(String(240))
+    report_checksum: Mapped[str] = mapped_column(String(64))
+    payload_checksum: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
 __all__ = [
     "NAMING_CONVENTION",
     "AgentOutputRow",
@@ -643,6 +659,7 @@ __all__ = [
     "AuditChainHead",
     "AuditEvent",
     "Base",
+    "BrdAnalysisRow",
     "DocumentChunk",
     "EmbeddingCacheRow",
     "FeasibilityEffectRow",

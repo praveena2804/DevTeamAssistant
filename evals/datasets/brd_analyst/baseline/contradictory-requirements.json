@@ -1,0 +1,9 @@
+{
+  "case_id": "contradictory-requirements",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] A booking is confirmed immediately when a customer submits it.\n\n[2] A booking must remain unconfirmed until a staff member reviews and approves it.",
+  "description": "Contradictory booking confirmation rules requiring evidence from both statements"
+}

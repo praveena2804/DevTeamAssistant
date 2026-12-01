@@ -1,0 +1,9 @@
+{
+  "case_id": "unsupported-backend-database",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] The application backend must use the Rust language and the CockroachDB database.\n\n[2] It stores warehouse inventory and records stock adjustments made by supervisors.",
+  "description": "Explicit backend language and database requirements"
+}

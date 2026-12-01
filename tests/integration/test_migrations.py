@@ -41,11 +41,11 @@ def test_upgrade_then_downgrade_round_trip(tmp_path: Path) -> None:
     db = tmp_path / "state.db"
     assert needs_upgrade(db)
     upgrade(db)
-    assert _revision(db) == head_revision() == "0010_feasibility"
+    assert _revision(db) == head_revision() == "0011_brd_analysis"
     assert not needs_upgrade(db)
     engine = create_sqlite_engine(db)
     try:
-        assert set(inspect(engine).get_table_names()) >= {"alembic_version", *PART_B_TABLES}
+        assert set(inspect(engine).get_table_names()) >= {"alembic_version", *PART_B_TABLES, "brd_analyses"}
     finally:
         engine.dispose()
     downgrade(db, "0001_baseline")

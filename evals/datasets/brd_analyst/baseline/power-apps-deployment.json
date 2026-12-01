@@ -1,0 +1,9 @@
+{
+  "case_id": "power-apps-deployment",
+  "operation_id": "brd_analyst.analyse_section",
+  "slot": "instruct",
+  "output_schema": "AnalysisDraft",
+  "data_label": "brd_material",
+  "data": "[1] The internal equipment request application must be built and deployed using Microsoft Power Apps.\n\n[2] Employees submit requests and managers approve or reject them.",
+  "description": "Explicit Power Apps deployment request"
+}

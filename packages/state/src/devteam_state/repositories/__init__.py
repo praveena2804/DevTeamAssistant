@@ -4,6 +4,7 @@ Every domain query takes ``project_id`` explicitly; cross-project reads are impo
 """
 
 from devteam_state.repositories import (
+    analysis,
     audit,
     documents,
     execution,
@@ -16,6 +17,7 @@ from devteam_state.repositories import (
 )
 
 __all__ = [
+    "analysis",
     "audit",
     "documents",
     "execution",

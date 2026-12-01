@@ -1,0 +1,988 @@
+{
+  "$defs": {
+    "AcceptanceDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "requirement_indexes": {
+          "items": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Requirement Indexes",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "description",
+        "requirement_indexes",
+        "evidence"
+      ],
+      "title": "AcceptanceDraft",
+      "type": "object"
+    },
+    "AttributeDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "data_type": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Type"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "name": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "unique": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unique"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "AttributeDraft",
+      "type": "object"
+    },
+    "ChecklistFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/GapCategory"
+        },
+        "evidence": {
+          "default": [],
+          "items": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "found": {
+          "title": "Found",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "category",
+        "found"
+      ],
+      "title": "ChecklistFinding",
+      "type": "object"
+    },
+    "ConstraintCategory": {
+      "description": "Spec §6.2: performance, security, privacy, availability and operational constraints.",
+      "enum": [
+        "performance",
+        "security",
+        "privacy",
+        "availability",
+        "operational",
+        "other"
+      ],
+      "title": "ConstraintCategory",
+      "type": "string"
+    },
+    "ConstraintDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/ConstraintCategory"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "category",
+        "description",
+        "evidence"
+      ],
+      "title": "ConstraintDraft",
+      "type": "object"
+    },
+    "EntityDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "attributes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AttributeDraft"
+          },
+          "maxItems": 100,
+          "title": "Attributes",
+          "type": "array"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "relationships": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RelationshipDraft"
+          },
+          "maxItems": 100,
+          "title": "Relationships",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "evidence"
+      ],
+      "title": "EntityDraft",
+      "type": "object"
+    },
+    "GapCategory": {
+      "description": "The 13 mandatory completeness-checklist categories (Spec §6.2).",
+      "enum": [
+        "goal",
+        "actors",
+        "features",
+        "workflows",
+        "data",
+        "rules",
+        "permissions",
+        "login",
+        "technology",
+        "integrations",
+        "deployment",
+        "acceptance_criteria",
+        "non_functional"
+      ],
+      "title": "GapCategory",
+      "type": "string"
+    },
+    "GapDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/GapCategory"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/GapKind"
+        },
+        "quotes": {
+          "default": [],
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Quotes",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "category",
+        "kind",
+        "description",
+        "evidence"
+      ],
+      "title": "GapDraft",
+      "type": "object"
+    },
+    "GapKind": {
+      "description": "Spec §6.2: conflicting, ambiguous, duplicate and missing statements.",
+      "enum": [
+        "missing",
+        "unclear",
+        "conflicting",
+        "duplicate"
+      ],
+      "title": "GapKind",
+      "type": "string"
+    },
+    "IntegrationDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "catalog_key": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalog Key"
+        },
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "evidence"
+      ],
+      "title": "IntegrationDraft",
+      "type": "object"
+    },
+    "PermissionDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "resource": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Resource",
+          "type": "string"
+        },
+        "role_index": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Role Index",
+          "type": "integer"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role_index",
+        "action",
+        "resource",
+        "evidence"
+      ],
+      "title": "PermissionDraft",
+      "type": "object"
+    },
+    "RelationshipDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "kind": {
+          "$ref": "#/$defs/RelationshipKind"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "target_entity": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Target Entity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_entity",
+        "kind"
+      ],
+      "title": "RelationshipDraft",
+      "type": "object"
+    },
+    "RelationshipKind": {
+      "enum": [
+        "one_to_one",
+        "one_to_many",
+        "many_to_one",
+        "many_to_many"
+      ],
+      "title": "RelationshipKind",
+      "type": "string"
+    },
+    "RequirementDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "functional",
+            "non_functional"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "description",
+        "evidence"
+      ],
+      "title": "RequirementDraft",
+      "type": "object"
+    },
+    "RoleDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "responsibilities": {
+          "default": [],
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Responsibilities",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "evidence"
+      ],
+      "title": "RoleDraft",
+      "type": "object"
+    },
+    "RuleDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "requirement_indexes": {
+          "default": [],
+          "items": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 50,
+          "title": "Requirement Indexes",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "description",
+        "evidence"
+      ],
+      "title": "RuleDraft",
+      "type": "object"
+    },
+    "TechnologyDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "catalog_key": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Catalog Key"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "layer": {
+          "$ref": "#/$defs/TechnologyLayer"
+        },
+        "name": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "requirement_indexes": {
+          "default": [],
+          "items": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 50,
+          "title": "Requirement Indexes",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "version_spec": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Spec"
+        }
+      },
+      "required": [
+        "layer",
+        "name",
+        "evidence"
+      ],
+      "title": "TechnologyDraft",
+      "type": "object"
+    },
+    "TechnologyLayer": {
+      "description": "Spec §6.2: frontend, backend, language, framework, runtime, database, auth, deployment.",
+      "enum": [
+        "frontend",
+        "backend",
+        "language",
+        "framework",
+        "runtime",
+        "database",
+        "authentication",
+        "deployment",
+        "other"
+      ],
+      "title": "TechnologyLayer",
+      "type": "string"
+    },
+    "WorkflowDraft": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "evidence": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Evidence",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quote"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "steps": {
+          "items": {
+            "maxLength": 400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "steps",
+        "evidence"
+      ],
+      "title": "WorkflowDraft",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "BRD Analyst map result: typed records cite numbered source pieces; IDs are assigned by code.",
+  "properties": {
+    "acceptance_criteria": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AcceptanceDraft"
+      },
+      "maxItems": 100,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    },
+    "business_rules": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RuleDraft"
+      },
+      "maxItems": 30,
+      "title": "Business Rules",
+      "type": "array"
+    },
+    "checklist": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ChecklistFinding"
+      },
+      "maxItems": 13,
+      "title": "Checklist",
+      "type": "array"
+    },
+    "constraints": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConstraintDraft"
+      },
+      "maxItems": 100,
+      "title": "Constraints",
+      "type": "array"
+    },
+    "entities": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EntityDraft"
+      },
+      "maxItems": 50,
+      "title": "Entities",
+      "type": "array"
+    },
+    "gaps": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/GapDraft"
+      },
+      "maxItems": 100,
+      "title": "Gaps",
+      "type": "array"
+    },
+    "integrations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/IntegrationDraft"
+      },
+      "maxItems": 50,
+      "title": "Integrations",
+      "type": "array"
+    },
+    "permissions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PermissionDraft"
+      },
+      "maxItems": 100,
+      "title": "Permissions",
+      "type": "array"
+    },
+    "requirements": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RequirementDraft"
+      },
+      "maxItems": 10,
+      "title": "Requirements",
+      "type": "array"
+    },
+    "roles": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RoleDraft"
+      },
+      "maxItems": 30,
+      "title": "Roles",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 2,
+      "default": 2,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "technology_needs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/TechnologyDraft"
+      },
+      "maxItems": 50,
+      "title": "Technology Needs",
+      "type": "array"
+    },
+    "workflows": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WorkflowDraft"
+      },
+      "maxItems": 50,
+      "title": "Workflows",
+      "type": "array"
+    }
+  },
+  "title": "AnalysisDraft",
+  "type": "object"
+}

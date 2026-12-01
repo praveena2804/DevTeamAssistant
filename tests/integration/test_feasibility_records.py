@@ -78,7 +78,7 @@ def make_records(stack: Stack) -> tuple[FeasibilityReport, list[FeasibilityItem]
 
 def test_0010_upgrades_and_downgrades_cleanly(tmp_path: Path) -> None:
     db = tmp_path / "state.db"
-    upgrade(db)
+    upgrade(db, "0010_feasibility")
     engine = create_sqlite_engine(db)
     try:
         assert current_revision(engine) == "0010_feasibility"
@@ -96,7 +96,7 @@ def test_0010_upgrades_and_downgrades_cleanly(tmp_path: Path) -> None:
         assert {"approvals_no_update", "approvals_no_delete"} <= names
     finally:
         engine.dispose()
-    upgrade(db)
+    upgrade(db, "0010_feasibility")
     engine = create_sqlite_engine(db)
     try:
         assert current_revision(engine) == "0010_feasibility"
