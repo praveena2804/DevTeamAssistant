@@ -5,7 +5,7 @@
 | Document | `docs/IMPLEMENTATION_TRACKER.md`. The permanent record of **what has actually happened** |
 | Scope reference | `docs/IMPLEMENTATION_ROADMAP.md` (what and when) · `docs/DETAILED_WORKING_PLAN.md` (how) |
 | Time zone | All timestamps are local time, IST (UTC+05:30) |
-| Last updated | 2026-12-01 11:45 IST |
+| Last updated | 2026-12-01 15:20 IST |
 
 > **Mandatory rule.** Every time a project file is created, modified or deleted during authorised development, this tracker is updated **in the same session**:
 > - Planned work is never recorded as completed.
@@ -19,15 +19,15 @@
 | Item | Value |
 |---|---|
 | Current milestone | **M2 Discovery / M3 Build**: G-G approved; Parts H, I and J authorised as one continuous implementation cycle |
-| Current part | **Parts H–J in progress** on `part/h-i-j-requirements-architecture`, created from the approved Part G branch. Part G remains on `part/g-catalog-feasibility`; no merge, tag or release. Parts F and G remain unmerged/unreleased per owner instruction |
+| Current part | **Part H implemented; G-H gate pending owner D-12 threshold approval** on `part/h-i-j-requirements-architecture`. Parts I/J are not started because the approved D-12 gate requires stopping here. Part G remains on `part/g-catalog-feasibility`; no merge, tag or release. Parts F and G remain unmerged/unreleased per owner instruction |
 | Overall status | Parts A–E approved and released (v0.1.0–v0.5.0); Part F approved (AP-025), merge/version/tag pending an explicit owner instruction. AC-F-01…AC-F-05 met (`docs/parts/PART-F-COMPLETION-REPORT.md`) |
-| Last completed activity | Owner approved G-G and ruled D-03, D-05, D-12 process, D-14 and D-25 (AP-028, 2026-12-01); Part H–J baseline fast suite passed 2,670, skipped 1 (symlink permission), 102 deselected (TR-0170) |
+| Last completed activity | Part H source-grounded analysis, deterministic reduction, stored records, report rendering, read-only API and UI implemented; 8-case v4 baseline complete. H-focused regression 507 passed; one real local-model graph E2E passed. G-H remains unapproved pending numeric thresholds and checklist quality (TR-0171 onward) |
 | Code written | Parts A–D plus Part E: `devteam_harness.sandbox` (engine, TLS, spec, runner, guard, images, licences, recipes, results, service, tools), `budgets/resource_lease.py`, migration `0007_sandbox`, services `integration_builder`, `migration_runner`, `test_runner`, `templates`, `sandbox/images/**`, `templates/target_apps/**`, sandbox API and UI |
 | Dependencies installed | Python (uv, `uv.lock`), npm (`package-lock.json`), Gitleaks; Ollama 0.40.16 with `qwen2.5:3b`, `qwen2.5-coder:3b`, `qwen2.5:1.5b` (and others, unused) |
 | Git / GitHub operations | Pushed to `origin` (AP-022, TR-0132): `main` (Part E merged, final record), `part/b-intake`, `part/c-harness-core`, `part/d-orchestration`, `part/e-sandbox`; tags `v0.1.0`…`v0.5.0` and `part-a-approved`…`part-e-approved` identical locally and on GitHub. No force-push. The spec `.docx` is not committed (D-34); **Part G:** `part/g-catalog-feasibility` pushed (TR-0160; not merged, not tagged) |
-| Tests executed | TR-0001…TR-0170 |
-| Blocking items | None for Part E. Open owner items: model selection (Part A, pending), D-21 (platform licence; D-52 depends on it) |
-| Next authorised action | Continue Parts H, I and J sequentially on the continuation branch. Do not claim G-H passed until the full eight-case baseline, proposed metric thresholds and results have owner approval. Do not implement K onward, merge to `main`, tag or release |
+| Tests executed | TR-0001…TR-0178 |
+| Blocking items | **G-H is blocked pending owner approval of D-12 proposed thresholds;** the v4 evaluation checklist recall is 0/1 across all eight cases and requires a quality decision/fix. Open unrelated owner items: model selection (Part A, pending), D-21 (platform licence; D-52 depends on it) |
+| Next authorised action | Present measured eight-case evaluation and threshold recommendations for owner ruling. After approval, address any requested evaluation changes and then continue I and J on this branch. No K onward, merge to `main`, tag or release |
 
 ---
 
@@ -55,9 +55,9 @@
 | E | Isolated Execution Sandbox & Target-App Templates | M1 | **Approved** | G-E | 2026-11-23 (AP-021) | 2026-11-24 (AP-022) | `v0.5.0`, `part-e-approved` |
 | F | LLM Gateway, Model Routing, Context & Memory, and RAG | M1 | **Approved** (not merged/tagged: owner instruction) | G-F | 2026-11-25 (AP-023) | 2026-11-26 (AP-025) | branch `part/f-gateway-rag` (pushed, `b0db053`) |
 | G | Capability Catalog & Feasibility Gate | M2 | **Approved** (VR-021) | G-G | 2026-11-26 (AP-026) | 2026-12-01 (AP-028) | branch `part/g-catalog-feasibility` (pushed; unmerged/unreleased) |
-| H | BRD Analyst | M2 | **In progress** | G-H | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
-| I | Requirements Finalizer, Clarification, Approval & Spec Freeze | M2 | **In progress** (after H) | G-I | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
-| J | Head Agent Planner & Architecture Agent | M3 | **In progress** (after I) | G-J | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
+| H | BRD Analyst | M2 | **In validation; G-H awaiting owner D-12 approval** | G-H | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
+| I | Requirements Finalizer, Clarification, Approval & Spec Freeze | M2 | **Not started; waits for G-H** | G-I | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
+| J | Head Agent Planner & Architecture Agent | M3 | **Not started; waits for G-H and I** | G-J | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
 | K | Database Developer & Backend Developer | M3 | Not started | G-K | — | — | — |
 | L | Frontend Developer & Integration/Build Service | M3 | Not started | G-L | — | — | — |
 | M | Testing & Validation Agent & Evidence Capture | M4 | Not started | G-M | — | — | — |
@@ -71,10 +71,10 @@
 
 | Agent | Stub (D) | Real implementation |
 |---|---|---|
-| BRD Analyst | — | — (H) |
-| Requirements Finalizer | — | — (I) |
-| Head Agent | — | Core — (D); LLM planner — (J) |
-| Architecture Agent | — | — (J) |
+| BRD Analyst | — | Implemented, G-H pending owner approval |
+| Requirements Finalizer | — | Not started (I gated by G-H) |
+| Head Agent | — | Core — (D); LLM planner — (J, not started) |
+| Architecture Agent | — | Not started (J gated by I) |
 | Database Developer | — | — (K) |
 | Backend Developer | — | — (K) |
 | Frontend Developer | — | — (L) |
@@ -342,6 +342,9 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 | CH-0136 | 2026-11-26 | G-G completion | `docs/IMPLEMENTATION_TRACKER.md` (§1, §3 AP-027, §5–§11), `docs/parts/PART-G-COMPLETION-REPORT.md` (final review), `docs/PROJECT_PROGRESS_TRACKER.md` (Run 33), `CHANGELOG.md` (Part G "Fixed") | Gate procedure | AP-027 | — | Done |
 | CH-0137 | 2026-12-01 | H–J authorization | `docs/IMPLEMENTATION_TRACKER.md` (§1–§4, §5–§8, §11–§12); `docs/parts/PART-G-COMPLETION-REPORT.md` (approval status) | Record G-G approval, five owner rulings and H–J authorization; keep numeric D-12 thresholds pending owner review | AP-028 | TR-0170, VR-022 | Done |
 | CH-0138 | 2026-12-01 | H–J baseline | `docs/IMPLEMENTATION_TRACKER.md` (§7) | Record the fast regression baseline before implementation | AP-028 | TR-0170 | Done |
+| CH-0139 | 2026-12-01 | H | BRD Analyst contracts, prompt versions, reducer, repository, migration, orchestration, read-only API and UI | Implement complete source-grounded analysis and deterministic stored report per approved D-14/D-25 | AP-028; Working Plan §20 H; Spec §9.6 | TR-0171, TR-0172; commit `35241be` | Implemented; gate pending |
+| CH-0140 | 2026-12-01 | H evaluation/security | Eight-case dataset and v2-v4 reports; `apps/web/package-lock.json` | Measure actual quality and repair discovered critical cross-spawn advisory using a compatible lock update | D-12; Spec §9.6 | TR-0173–TR-0177; commit `35241be` | Done; owner threshold approval pending |
+| CH-0141 | 2026-12-01 | H gate pause | `CHANGELOG.md`, `docs/IMPLEMENTATION_TRACKER.md`, `docs/PROJECT_PROGRESS_TRACKER.md` | Record Part H evidence and stop before G-H pending numeric thresholds and zero checklist recall | AP-028; D-12 | TR-0171–TR-0178; VR-023 | Done |
 | CH-0044 | 2026-11-20 | C | `docs/parts/PART-C-PLAN.md` (status table; §2 rewritten as §2.0 rulings + §2.1 full F-1…F-11 table with values, defaults, min/max, rationale, dependents; new §10 checkpoint breakdown; confirmation line); `CLAUDE.md` §11 (stale "Git not authorised" sentence aligned with AP-005); this tracker (§1, §3 AP-007, §4 D-18/D-26/D-30/D-32, §11) | Record AP-007; owner asked for the full F table. First-draft error corrected: context 8,000 tokens exceeded the benchmarked 4,096 window | AP-007 | — | Done (plan awaiting F approval) |
 | CH-0043 | 2026-11-19 | C | `docs/parts/PART-C-PLAN.md` (created, on branch `part/c-harness-core`, uncommitted until approval) | Part C plan: scope C.1–C.4, decisions D-18/D-18a/D-26/D-30/D-32, flagged field values F-1…F-11, design, tests, demo, risks | Roadmap §13 C; Plan §20 C | — | Awaiting owner approval |
 | CH-0042 | 2026-11-19 | B | Version 0.1.0 → 0.2.0 in all `pyproject.toml` files, `apps/web/package.json`, lock files; `CHANGELOG.md` (0.2.0 section); `README.md`; this tracker; `docs/PROJECT_PROGRESS_TRACKER.md` (Run 10); local Git: release commit on `part/b-intake`, merged into `main` (`--no-ff`), tags `v0.2.0` + `part-b-approved` | Part B release after G-B | AP-006 | TR-0035 | Done |
@@ -497,6 +500,9 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 | CH-0136 | Modified | see §5 CH-0136 | tracker sections, report §2–§10, Run 33 | G-G | AP-027 |
 | CH-0137 | Modified | `docs/IMPLEMENTATION_TRACKER.md`; `docs/parts/PART-G-COMPLETION-REPORT.md` | tracker approval/decision/status/pending sections; Part G report status | Record G-G approved and D-03/05/12 process/14/25 rulings under AP-028 | AC-G; D-03, D-05, D-12, D-14, D-25 |
 | CH-0138 | Modified | `docs/IMPLEMENTATION_TRACKER.md` | §7 TR-0170 | Record baseline suite result and symlink skip reason | AP-028; regression baseline |
+| CH-0139 | Modified/Created | `packages/core/src/devteam_core/contracts/drafts.py`; `packages/core/src/devteam_core/contracts/schemas/**`; `agents/brd_analyst/**`; `prompts/brd_analyst/**`; `config/prompts.yaml`; `packages/services/src/devteam_services/analysis/**`; `packages/state/src/devteam_state/migrations/versions/0011_brd_analysis.py`; `packages/state/src/devteam_state/models/__init__.py`; `packages/state/src/devteam_state/repositories/{__init__.py,analysis.py}`; `packages/orchestration/src/devteam_orchestration/graph.py` | Draft v2 and schema set; BRD Analyst behaviour/spec; reducer/renderer; `BrdAnalysisRow`; `analysis` repository; workflow node | Source-grounded typed analysis, deterministic IDs within version, stored authoritative records, report rendering and graph integration | D-14, D-25; Working Plan §20 H |
+| CH-0140 | Modified/Created | `apps/api/src/devteam_api/routers/analysis.py`; `apps/api/src/devteam_api/main.py`; `apps/api/openapi.json`; `apps/web/src/App.tsx`; `apps/web/src/api/client.ts`; `apps/web/src/api/schema.d.ts`; `apps/web/src/pages/{RunPage.tsx,AnalysisPage.tsx}`; `apps/web/package-lock.json`; `evals/datasets/brd_analyst/baseline/**`; `evals/expected/brd_analyst/baseline/**`; `evals/reports/brd_analyst-v{2,3,4}.json`; `docs/evals/brd_analyst-v{2,3,4}.md` | Analysis endpoints and page; API schemas; eight evaluation cases/results; lockfile | Read-only source-backed analysis/report API and UI; full evaluation record; security advisory fixed without adding dependencies | D-05, D-12, D-25 |
+| CH-0141 | Modified/Created | `tests/agents/test_brd_analyst.py`; `packages/services/tests/test_analysis_records.py`; `tests/integration/test_migrations.py`; `tests/integration/test_feasibility_records.py`; `tests/security/test_api_security.py`; `tests/security/test_evaluation.py`; `tests/security/test_prompt_files.py`; `apps/api/tests/test_system.py`; `packages/core/tests/test_contracts.py`; `tests/fixtures/contract_samples.py`; `CHANGELOG.md`; `docs/IMPLEMENTATION_TRACKER.md`; `docs/PROJECT_PROGRESS_TRACKER.md` | Regression tests, gate checks, changelog and trackers | Tests and records show H implementation, owner gate state and no I/J work started | AP-028, D-12 |
 | CH-0051 | Modified | `settings.py`; `config/defaults.yaml`; `config/profiles/test.yaml` | `SecretsSettings`, `Settings.secrets`, `_memory_secrets_only_in_tests`; `secrets:` sections | D-18 | AP-007 |
 | CH-0052 | Created | `config/guardrails/*.yaml` (4) | Whole files | HC-01 | HS-08 |
 | CH-0053 | Created / Modified | `iam/principals.py`; `iam/__init__.py` | Whole file; exports | HC-15 | HS-07 |
@@ -694,6 +700,14 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 | TR-0168 | 2026-11-27 | G-G | Isolated rerun of the TR-0166 failure (keep-awake script): `uv run pytest packages/orchestration/tests/test_gateway_live.py -m llm` | 1 | 0 | 0 | 7.8 s; free RAM at start 5,900 MB (≥ 1,720 MB needed by `qwen2.5:1.5b`). The failed run's temporary database (`pytest-454`) holds no model call: the refusal happened before any call, as designed |
 | TR-0169 | 2026-11-27 | G-G push | `git push` of `part/g-catalog-feasibility` (normal push, AP-027; no force), then `git fetch origin` and `git ls-remote` | verified: remote `part/g-catalog-feasibility` = local `a0201ea` (final docs commit); `part/f-gateway-rag` unchanged at `7e9e18f`; `main` unchanged at `efa5031`; new Part F/G tags on the remote: 0 | 0 | 0 | This record is pushed in a follow-up commit, verified the same way |
 | TR-0170 | 2026-12-01 11:29–11:40 IST | H–J baseline | `uv run pytest -m "not llm and not docker and not slow and not acceptance"` | 2670 | 0 | 1 (symlink creation not permitted by this machine; 102 deselected by marker expression) | Console; 2671 selected; 615.66 s |
+| TR-0171 | 2026-12-01 | H | Focused suite: BRD Analyst, contracts, analysis records, feasibility compatibility, graph, API, migrations, security, prompt files and evaluation | 507 | 0 | 2 deselected | `-m "not llm and not slow" -q --tb=short`; final rerun after fixes: 109.10 s |
+| TR-0172 | 2026-12-01 | H | `uv run pytest packages/orchestration/tests/test_graph.py::test_a_full_run_with_the_real_local_model_completes_unverified -q --tb=short` | 1 | 0 | 0 | Real local-model graph E2E passed; 290.68 s |
+| TR-0173 | 2026-12-01 | H / D-12 | Complete `baseline` evaluation using active BRD Analyst v4 (`c3bb11ce…`), 8 cases | 8 valid | 0 | 0 | `docs/evals/brd_analyst-v4.md`; scores in the consolidated session report below; mean 19.513 s, median 15.827 s, max 32.890 s |
+| TR-0174 | 2026-12-01 | H | `npm --prefix apps/web test`; `npm --prefix apps/web audit --audit-level=high`; web API check/lint/typecheck | 28 tests passed; 0 npm vulnerabilities; all checks passed | 0 | 0 | Critical cross-spawn advisory fixed by compatible npm lockfile update |
+| TR-0175 | 2026-12-01 | H | Ruff check/format, mypy, lint-imports, agent count/rules, schema export check, evaluation gate | Passed: 428 files formatted; 231 mypy files; 20 import contracts; 122 schemas; eval prompt hash matched | 0 | 0 | Console |
+| TR-0176 | 2026-12-01 | H | `gitleaks dir .` and `gitleaks detect`; locked Python export + configured pip-audit; npm audit; third-party licence test | No secrets in tree/history; Python no known vulnerabilities (5 accepted KI-045 advisories ignored); npm 0; licence test 6 passed | 0 | 0 | Python audit used the CI-generated temporary requirements export |
+| TR-0177 | 2026-12-01 | H | Analysis service coverage: `uv run pytest packages/services/tests/test_analysis_records.py tests/agents/test_brd_analyst.py --cov=devteam_services.analysis --cov-report=term-missing -q --tb=short` | 5 | 0 | 0 | 76% combined services analysis coverage (`reduce.py` 70%, `render.py` 92%); API/repository paths not included. A broader attempt with API system tests caused coverage-instrumented SQLAlchemy migration `InternalTraversal` errors and is excluded as invalid measurement |
+| TR-0178 | 2026-12-01 | H | Requested web build after lockfile fix | Not run | — | — | Tool execution request rejected; prior build had passed before the lockfile-only dependency fix |
 | TR-0167 | 2026-11-26 | G-G | Audits on the final tree: `uvx pip-audit --strict` (CI command, 4 accepted IDs) → "No known vulnerabilities found, 5 ignored" (160 packages); without ignores → only chromadb 1.5.9 PYSEC-2026-311 (×2), -3813, -3814, -3815, no fixed version (KI-045 unchanged); `npm audit` → 0 vulnerabilities; `gitleaks detect` + `gitleaks dir .` → no leaks; licences: `tests/contract/test_third_party_licences.py` and the sandbox licence-policy tests (in TR-0166), web lockfile licences (293 packages: MIT 228, Apache-2.0 19, ISC 13, MPL-2.0 12 = `lightningcss` family (KI-037), others permissive; no GPL/AGPL/SSPL/BUSL/non-commercial; none missing) | all passed | 0 | 0 | Lockfiles unchanged since Part F |
 
 ---
@@ -724,6 +738,7 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 | VR-020 | 2026-11-26 | G-G | AC-G-01…AC-G-04 (PART-G-COMPLETION-REPORT §2) | AC-G-01 Power Apps fixture through the real graph and gate (blocked requirements, proceed refused) + labelled script; AC-G-02 start-up validation and every demotion cause; AC-G-03 formula in the report and UI; AC-G-04 forged/missing/other-item/other-run/hand-written approvals never apply | **Pass — awaiting owner approval** | TR-0149…TR-0159 |
 | VR-021 | 2026-11-26 | G-G (final) | Final G-G acceptance review (AP-027): AC-G-01…04, DV-034/DV-037 conditions, KI-046…048, Parts A–F intact | AC-G-01…04 re-verified on the final code (TR-0166); DV-034 pinned by tests with a negative control (TR-0164); DV-037 reviewed item by item — aliases scoped to the layer's category (stricter), version prefixes (a stricter subset of the planned syntax; unversioned entries are either version-less or demoted), YAML list form (validated against the enum), criticality-free gaps (criticality stays with Part I's policy engine), acknowledgement/reason as append-only hash-chained audit events re-checked by the gate (`test_the_gate_rechecks_the_rules_when_the_command_was_bypassed`, `…_refuses_low_coverage_without_a_recorded_acknowledgement`), Catalog as a Settings section (UI only), validated `payload` with checksum on read — none weakens a requirement or a control; KI-046/047/048 closed with root causes; Parts A–F intact: final regression 2771 passed, 1 failed — the Part F live-gateway test refused by the per-model RAM check (`model.ram`) at a low-memory moment, passing when rerun alone (TR-0168); environmental, not a defect (KI-047) | **Pass — ready for the owner's G-G decision** | TR-0161…TR-0167 |
 | VR-022 | 2026-12-01 | G-G owner decision | Owner explicitly approved Gate G-G and authorised continuation through H, I and J; D-03 (a), D-05 (b), D-12 evaluation process, D-14 (a), D-25 ruled | Reviewed explicit owner message; numeric D-12 thresholds remain pending actual H baseline results and owner approval | **Approved** | AP-028 |
+| VR-023 | 2026-12-01 | H validation | Eight-case evaluation, H-focused regression, real local-model graph run, static checks, audits and license suite | v4 complete; focused suite 507 passed, graph E2E passed, static checks passed, audits clean after lockfile fix; checklist recall is 0.00 | **H implemented; G-H awaits owner thresholds** | TR-0171–TR-0177 |
 
 ---
 
@@ -779,6 +794,7 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 | KI-048 | 2026-11-26 | In this environment `npm --prefix apps/web test` launched from Git Bash fails with vitest "failed to find the current suite" (the `/c/` path casing); from PowerShell it passes | Tooling only; web tests are run from PowerShell | **Root cause corrected:** not Git Bash but a working directory spelled with a lower-case drive letter (`c:\…`): reproduced with `cmd /c "cd /d c:\… && npm --prefix apps/web test"` (7 files failed, "failed to find the current suite"), while `C:\…` passed; pinning Vite's `root` did not help. Fixed with `apps/web/scripts/vitest.mjs` (runs Vitest with a normalised working directory; DV-038): 28 passed from `c:\…`, `C:\…` and Git Bash; a planted failing test still fails with exit 1 (TR-0163) | Closed 2026-11-26 (commit `b7a022e`) |
 | KI-049 | 2026-11-26 | Found while resolving KI-046: the Part B audit **listing** (`devteam_state/repositories/audit.py`, the paged query ordered by `ts DESC, id DESC`) can show two events of the same clock tick in swapped order. No decision or check uses this order (they use `seq`); the hash chain is unaffected | Display order only | Owner (Part B code, outside Part G scope: not changed) | Open |
 | KI-050 | 2026-12-01 | Numeric BRD Analyst evaluation thresholds are intentionally unset; D-12 process is approved, but thresholds must be proposed from the complete eight-case baseline and approved before G-H passes | Blocks G-H approval and dependent Part I until owner rules on measured results | Owner | Open (awaiting H evaluation results) |
+| KI-051 | 2026-12-01 | Active BRD Analyst v4 has 0.00 checklist recall on all eight baseline cases, despite 1.00 schema/citation validity | Baseline does not demonstrate completeness-checklist quality; owner must rule on proposed threshold and any follow-up before G-H | Owner | Open |
 | KI-002 | 2026-11-18 | Any earlier AI Agent Harness discussion outside this session was not accessible. The roadmap uses only the 21-item harness list from owner instruction #2 | Possible gap if earlier discussion had additional requirements | Owner to confirm nothing is missing | Open |
 | KI-003 | 2026-11-18 | Repository template files were intentionally not provided. Structure and conventions were derived from the stated conventions only | None expected | — | Accepted by design |
 
@@ -831,9 +847,9 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 2. Owner items (never assumed): model selection (Part A, pending); KI-037 review of tier-3 MPL-2.0 packages (`lightningcss`, `certifi`); KI-039 `autoMemoryReclaim=gradual` in `%USERPROFILE%\.wslconfig` (owner-managed, D-45); D-21 (platform licence; D-52 depends on it); D-26/D-33 confirmation; D-31 final ruling; D-34 (commit the spec .docx; until ruled it is **not** committed).
 3. KI-034: the real `data/state.db` is at 0004 and is backed up and migrated to 0007 at the next API start.
 4. KI-042: type errors in older test files (`mypy tests`, not a gate).
-5. Numeric D-12 thresholds remain pending: complete eight-case H baseline, present measured scores/runtime and proposed thresholds, and obtain owner approval before G-H can pass.
+5. Numeric D-12 thresholds remain pending owner approval. Measured v4: schema 1.00; citations 1.00; forbidden-term metric 1.00; term recall 0.9688; checklist recall 0.00; mean runtime 19.513 s, median 15.827 s, maximum 32.890 s. Proposal for owner review: schema ≥1.00, citations ≥1.00, forbidden terms ≥1.00, term recall ≥0.95, checklist recall ≥0.70, maximum case runtime ≤35 s on the same environment. These proposed values are not approved. v4 fails the proposed checklist threshold, so G-H is not ready to pass.
 
-**Next authorised action:** Continue H, I and J in order on `part/h-i-j-requirements-architecture` under AP-028. Stop at G-H after presenting the actual eight-case results and recommended D-12 thresholds for owner approval; do not declare G-H passed before approval. No Part K onward, merge, tag or release is authorised.
+**Next authorised action:** Present the measured eight-case results and proposed D-12 thresholds for owner approval; address the 0.00 checklist recall as directed. Stop at G-H until approved. I and J are authorised but not started because G-H is their dependency. No Part K onward, merge, tag or release is authorised.
 
 ---
 
@@ -843,8 +859,8 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 |---|---|---|---|---|
 | M0 Foundation | A, B | **Complete** (A and B approved) | 2026-11-19 | `docs/parts/PART-A-COMPLETION-REPORT.md`, `docs/parts/PART-B-COMPLETION-REPORT.md` |
 | M1 Harness & Orchestration | C, D, E, F | **Complete** (C, D, E, F approved; Part F merge/tag pending owner instruction) | 2026-11-26 | `docs/parts/PART-C-COMPLETION-REPORT.md`, `docs/parts/PART-D-COMPLETION-REPORT.md`, `docs/parts/PART-E-COMPLETION-REPORT.md`, `docs/parts/PART-F-COMPLETION-REPORT.md` |
-| M2 Discovery | G, H, I | In progress (Part G implemented, awaiting G-G) | — | — |
-| M3 Build | J, K, L | Not started | — | — |
+| M2 Discovery | G, H, I | G approved; H awaits G-H owner threshold approval; I not started | 2026-12-01 (G-G) | `docs/evals/brd_analyst-v4.md` |
+| M3 Build | J, K, L | J not started pending G-H and I | — | — |
 | M4 Verify & Deliver | M, N, O, P | Not started | — | — |
 | M5 Evolve & Harden | Q, R | Not started | — | — |
 
