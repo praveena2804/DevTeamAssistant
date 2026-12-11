@@ -15,7 +15,10 @@ import pytest
 import yaml
 
 from devteam_core.contracts import CONTRACT_MODELS
+from devteam_core.contracts.llm import ModelParams
+from devteam_core.contracts.records import GapCategory
 from devteam_core.contracts.statuses import AgentRole
+from devteam_harness.budgets import load_budgets
 from devteam_harness.budgets.jobs import JobBudget, JobLimits
 from devteam_harness.errors import HarnessError, ResourceUnavailableError
 from devteam_harness.evaluation import (
@@ -30,6 +33,7 @@ from devteam_harness.evaluation import (
 from devteam_harness.guardrails import load_guardrails
 from devteam_harness.guardrails.input import InputGuard
 from devteam_harness.prompts.files import build_file_registries
+from scripts.run_evals import evaluation_job_limits, params_for_profile
 from tests.fixtures.harness import REPO_ROOT
 
 pytestmark = pytest.mark.security
@@ -57,8 +61,32 @@ def test_scores_detect_bad_citations_missing_terms_and_invented_technology() -> 
         "term_recall": 0.5,
         "no_forbidden_terms": 0.0,
         "checklist_recall": 0.5,
+        "checklist_precision": 1.0,
     }
+    mapped_checklist = {
+        "checklist": {"actors": {"found": True, "evidence": [1]}, "rules": {"found": False, "evidence": []}}
+    }
+    assert (
+        score(mapped_checklist, json.dumps(mapped_checklist), Expected(expect_found=("actors", "rules")))[
+            "checklist_recall"
+        ]
+        == 0.5
+    )
+    assert (
+        score(mapped_checklist, json.dumps(mapped_checklist), Expected(expect_found=("actors", "rules")))[
+            "checklist_precision"
+        ]
+        == 1.0
+    )
     assert score(None, "not json", Expected(max_citation=3)) == {"schema_valid": 0.0}
+
+
+def test_checklist_precision_penalizes_unsupported_found_categories() -> None:
+    checklist = {category.value: {"found": True, "evidence": [1]} for category in GapCategory}
+    parsed = {"checklist": checklist}
+    scores = score(parsed, json.dumps(parsed), Expected(expect_found=("actors", "rules")))
+    assert scores["checklist_recall"] == 1.0
+    assert scores["checklist_precision"] == pytest.approx(2 / 13)
 
 
 def test_the_dataset_loads_and_its_hash_covers_cases_and_expectations(tmp_path: Path) -> None:
@@ -102,7 +130,7 @@ class _Gateway:
         return "a" * 64
 
 
-def _runner(gateway: _Gateway) -> Runner:
+def _runner(gateway: _Gateway, *, monotonic: Any = None) -> Runner:
     prompts, _ = build_file_registries(REPO_ROOT / "config", root=REPO_ROOT)
     return Runner(
         gateway,
@@ -120,21 +148,87 @@ def _runner(gateway: _Gateway) -> Runner:
             project_id=None,
         ),
         now=lambda: datetime(2026, 11, 25, tzinfo=UTC),
+        **({"monotonic": monotonic} if monotonic is not None else {}),
     )
 
 
 def test_the_runner_uses_the_gateway_as_the_evaluator_with_untrusted_data() -> None:
-    good = {"checklist": [{"category": "goal", "found": True, "evidence": [1]}], "requirements": []}
+    checklist = {
+        category.value: {
+            "found": category is GapCategory.GOAL,
+            "evidence": [1] if category is GapCategory.GOAL else [],
+        }
+        for category in GapCategory
+    }
+    good = {
+        "schema_version": 2,
+        "checklist": checklist,
+        "business_rules": [],
+        "roles": [],
+        "permissions": [],
+        "entities": [],
+        "workflows": [],
+        "integrations": [],
+        "technology_needs": [],
+        "acceptance_criteria": [],
+        "constraints": [],
+        "gaps": [],
+        "requirements": [],
+    }
     gateway = _Gateway([good, good, ResourceUnavailableError("model.exhausted", "x")])
     card = _runner(gateway).run(AgentRole.BRD_ANALYST, "brd_analyst.system", 1, "smoke", REPO_ROOT / "evals")
     assert [p for _r, p, _b in gateway.requests] == ["service:evaluator"] * 3
     request = gateway.requests[0][0]
     assert request.messages[0].role.value == "system" and request.messages[1].trust.value == "untrusted"
     assert request.prompt_hash == card.prompt_hash and request.task_id is None
+    assert card.cases[0].model_tag == "qwen2.5:3b"
     assert [c.error_code for c in card.cases].count(
         "model.exhausted"
     ) == 1  # a failed case is recorded, not hidden
     assert card.totals["cases"] == 3.0 and card.model_digest == "a" * 64
+
+
+def test_runner_records_elapsed_time_for_a_model_error() -> None:
+    checklist = {category.value: {"found": False, "evidence": []} for category in GapCategory}
+    good = {
+        "schema_version": 2,
+        "checklist": checklist,
+        "business_rules": [],
+        "roles": [],
+        "permissions": [],
+        "entities": [],
+        "workflows": [],
+        "integrations": [],
+        "technology_needs": [],
+        "acceptance_criteria": [],
+        "constraints": [],
+        "gaps": [],
+        "requirements": [],
+    }
+    gateway = _Gateway([good, good, ResourceUnavailableError("model.timeout", "timed out")])
+    times = iter((1.0, 1.1, 1.2, 1.3, 1.4, 3.9))
+    card = _runner(gateway, monotonic=lambda: next(times)).run(
+        AgentRole.BRD_ANALYST, "brd_analyst.system", 1, "smoke", REPO_ROOT / "evals"
+    )
+    assert card.cases[2].duration_ms == 2500
+
+
+def test_evaluation_job_enforces_approved_case_timeout_and_ram_floor() -> None:
+    limits = evaluation_job_limits()
+    assert limits.model_call_timeout_s == 150
+    assert limits.min_free_ram_mb == 1_933
+
+
+def test_eval_params_follow_the_agent_budget_profile() -> None:
+    profile = load_budgets(REPO_ROOT / "config").profile("brd_analyst")
+    assert params_for_profile(profile) == ModelParams(
+        max_output_tokens=2304,
+        context_window=5632,
+        num_threads=10,
+        frequency_penalty=0.3,
+        temperature=0.0,
+        seed=7,
+    )
 
 
 # ---------------------------------------------------------------------------------------- CI gate
@@ -164,12 +258,35 @@ def _require(root: Path, prompt_id: str) -> None:
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
 
 
-def test_the_gate_passes_on_the_repository_and_lists_unevaluated_stubs() -> None:
-    result = _gate(REPO_ROOT)
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "eval gate: passed" in result.stdout
+def _active_brd_report(root: Path) -> Path:
+    """Seed an active-version report from v9 for offline gate tests; no model call is made."""
+    config = yaml.safe_load((root / "config" / "prompts.yaml").read_text(encoding="utf-8"))
+    entry = config["prompts"]["brd_analyst.system"]
+    version = entry["active"]
+    report = root / "evals" / "reports" / f"brd_analyst-v{version}.json"
+    if report.is_file():
+        return report
+    source = root / "evals" / "reports" / "brd_analyst-v9.json"
+    data = json.loads(source.read_text(encoding="utf-8"))
+    data["prompt_version"] = version
+    data["prompt_hash"] = entry["released"][version]
+    report.write_text(json.dumps(data), encoding="utf-8")
+    return report
+
+
+def test_the_gate_rejects_an_incomplete_evaluation_and_lists_unevaluated_stubs(tmp_path: Path) -> None:
+    root = tmp_path / "eval-gate-invalid"
+    shutil.copytree(REPO_ROOT / "config", root / "config")
+    shutil.copytree(REPO_ROOT / "evals", root / "evals")
+    report = _active_brd_report(root)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    data["cases"][0]["valid"] = False
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = _gate(root)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "eval gate: FAILED" in result.stdout
     assert result.stdout.count("not evaluated (stub until its agent part)") == 9
-    assert "PASS  brd_analyst.system v4: report matches the prompt hash" in result.stdout
+    assert "report contains invalid cases" in result.stdout
 
 
 def test_the_gate_fails_for_a_required_prompt_without_a_report(repo: Path) -> None:
@@ -180,14 +297,50 @@ def test_the_gate_fails_for_a_required_prompt_without_a_report(repo: Path) -> No
 
 def test_the_gate_passes_a_required_prompt_with_a_matching_report(repo: Path) -> None:
     _require(repo, "brd_analyst.system")
+    report = _active_brd_report(repo)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    for case in data["cases"]:
+        case["valid"] = True
+        case["model_tag"] = data["model_tag"]
+        case["duration_ms"] = 20_000
+        case["scores"] = {
+            "schema_valid": 1.0,
+            "citation_validity": 1.0,
+            "no_forbidden_terms": 1.0,
+            "term_recall": 1.0,
+        }
+    data["totals"].update(
+        schema_valid=1.0,
+        citation_validity=1.0,
+        no_forbidden_terms=1.0,
+        term_recall=1.0,
+        checklist_recall=0.70,  # AP-030: retained minimum, inclusive
+    )
+    report.write_text(json.dumps(data), encoding="utf-8")
     result = _gate(repo)
     assert result.returncode == 0, result.stdout
-    assert "PASS  brd_analyst.system v4" in result.stdout
+    active_version = yaml.safe_load((repo / "config" / "prompts.yaml").read_text(encoding="utf-8"))[
+        "prompts"
+    ]["brd_analyst.system"]["active"]
+    assert f"PASS  brd_analyst.system v{active_version}" in result.stdout
+
+
+def test_check_report_rejects_invalid_evaluation_cases(repo: Path) -> None:
+    report = _active_brd_report(repo)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    data["cases"][0]["valid"] = False  # independent of whether the committed scorecard is fully valid
+    data["cases"][0]["scores"] = {"schema_valid": 0.0}
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = check_report(
+        report,
+        prompt_hash=json.loads(report.read_text(encoding="utf-8"))["prompt_hash"],
+    )
+    assert result is not None and "invalid cases" in result
 
 
 def test_the_gate_fails_a_stale_or_malformed_report(repo: Path) -> None:
     _require(repo, "brd_analyst.system")
-    report = repo / "evals" / "reports" / "brd_analyst-v4.json"
+    report = _active_brd_report(repo)
     data = json.loads(report.read_text(encoding="utf-8"))
     data["prompt_hash"] = "f" * 64
     report.write_text(json.dumps(data), encoding="utf-8")
@@ -196,10 +349,75 @@ def test_the_gate_fails_a_stale_or_malformed_report(repo: Path) -> None:
     assert "not a valid scorecard" in _gate(repo).stdout
 
 
-def test_written_reports_round_trip(tmp_path: Path) -> None:
-    card = Scorecard.model_validate_json(
-        (REPO_ROOT / "evals" / "reports" / "brd_analyst-v1.json").read_text()
+def test_the_gate_fails_when_expected_checklist_data_changes(repo: Path) -> None:
+    report = _active_brd_report(repo)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    for case in data["cases"]:
+        case["valid"] = True
+    report.write_text(json.dumps(data), encoding="utf-8")
+    expected = repo / "evals" / "expected" / "brd_analyst" / "baseline" / "ambiguous-sql.json"
+    expected.write_text(expected.read_text().replace('"technology"', '"deployment"'))
+    result = _gate(repo)
+    assert result.returncode == 1
+    assert "another dataset or expected results" in result.stdout
+
+
+def test_the_gate_rejects_another_model_digest(repo: Path) -> None:
+    _require(repo, "brd_analyst.system")
+    report = _active_brd_report(repo)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    data["model_digest"] = "f" * 64
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = _gate(repo)
+    assert result.returncode == 1
+    assert "approved Qwen2.5:1.5b model digest" in result.stdout
+
+
+def test_the_gate_rejects_a_case_over_the_150_second_cap(repo: Path) -> None:
+    _require(repo, "brd_analyst.system")
+    report = _active_brd_report(repo)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    for case in data["cases"]:
+        case["valid"] = True
+        case["duration_ms"] = 150_001
+        case["scores"] = {
+            "schema_valid": 1.0,
+            "citation_validity": 1.0,
+            "no_forbidden_terms": 1.0,
+            "term_recall": 1.0,
+        }
+    data["totals"].update(schema_valid=1.0, citation_validity=1.0, no_forbidden_terms=1.0, term_recall=1.0)
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = _gate(repo)
+    assert result.returncode == 1 and "runtime exceeds 150000ms" in result.stdout
+
+
+def test_the_gate_rejects_checklist_recall_below_the_retained_minimum(repo: Path) -> None:
+    """AP-030: the owner retained checklist recall >= 0.70; it is enforced, never silently lowered."""
+    _require(repo, "brd_analyst.system")
+    report = _active_brd_report(repo)
+    data = json.loads(report.read_text(encoding="utf-8"))
+    for case in data["cases"]:
+        case["valid"] = True
+        case["model_tag"] = data["model_tag"]
+        case["duration_ms"] = 20_000
+    data["totals"].update(
+        schema_valid=1.0,
+        citation_validity=1.0,
+        no_forbidden_terms=1.0,
+        term_recall=1.0,
+        checklist_recall=0.69,
     )
+    report.write_text(json.dumps(data), encoding="utf-8")
+    result = _gate(repo)
+    assert result.returncode == 1 and "checklist_recall 0.69 < 0.70" in result.stdout
+
+
+def test_written_reports_round_trip(tmp_path: Path) -> None:
+    raw = json.loads((REPO_ROOT / "evals" / "reports" / "brd_analyst-v9.json").read_text())
+    for case in raw["cases"]:
+        case["valid"] = True
+    card = Scorecard.model_validate_json(json.dumps(raw))
     json_path, md_path = write_report(card, tmp_path)
     assert check_report(json_path, prompt_hash=card.prompt_hash) is None
     assert card.prompt_hash in md_path.read_text(encoding="utf-8")

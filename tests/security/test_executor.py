@@ -565,3 +565,20 @@ def test_executor_refuses_an_unsealed_registry(stack: Stack) -> None:
     services = stack.executor._s
     with pytest.raises(ConfigError, match="sealed"):
         AgentExecutor(HarnessServices(**{**services.__dict__, "registry": AgentRegistry()}))
+
+
+def test_profile_decoding_settings_reach_the_model_request(tmp_path: Path) -> None:
+    """Part H: the per-agent CPU thread count and anti-repetition penalty are sent on real runs too."""
+    tuned = make_stack(
+        tmp_path / "tuned",
+        budgets=budgets_yaml(num_threads=10, frequency_penalty=0.3),  # type: ignore[arg-type]
+        script=("{}",),
+    )
+    tuned.run(tuned.add_task(), _model_loop(tuned, 1))
+    params = tuned.provider.requests[0].params
+    assert (params.num_threads, params.frequency_penalty) == (10, 0.3)
+
+    plain = make_stack(tmp_path / "plain", budgets=budgets_yaml(), script=("{}",))
+    plain.run(plain.add_task(), _model_loop(plain, 1))
+    params = plain.provider.requests[0].params
+    assert (params.num_threads, params.frequency_penalty) == (None, None)

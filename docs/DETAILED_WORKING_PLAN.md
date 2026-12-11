@@ -846,31 +846,35 @@ Acceptance-criteria IDs refer to roadmap §13.
 ### Part H: BRD Analyst
 
 **Before starting:**
-- [ ] G-G approved.
-- [ ] D-12 (thresholds to be proposed in plan), D-14, D-25 confirmed.
+- [x] G-G approved (AP-028).
+- [x] D-12, D-14, D-25 confirmed. AP-029 supersedes the former 35-second per-case runtime maximum with **150 seconds for CPU-only local evaluation**; schema validity ≥1.00, citation validity ≥1.00, no forbidden terms ≥1.00, and term recall ≥0.95 are unchanged. Checklist recall ≥0.70 was retained by the owner and is enforced by the gate (AP-030, 2026-12-11).
 
 **[ARCH]**
-- [ ] `PART-H-PLAN.md`: map/reduce design, ID scheme, source-validation thresholds, checklist definitions, eval dataset list (8 BRDs per Spec §9.6), proposed eval thresholds after a baseline run.
+- [x] Per DV-039/AP-028, no separate `PART-H-PLAN.md` is created; this H–J checklist is the consolidated plan. The eight-case baseline, source-derived expectations and D-12 thresholds are tracked in `docs/IMPLEMENTATION_TRACKER.md` and the evaluation reports.
+
+- Current status (2026-12-03): the owner-approved budget is output 2,304, input 3,072, context 5,632. RAM qualification passed with 4,457.4 MB minimum sampled free RAM; the full eight-case CPU run had 4,110.6 MB minimum. Seven cases were valid, but `complete-well-structured` timed out at 151.094s and returned no response; schema_valid is 0.875. G-H remains blocked on schema validity >=1.00 and runtime <=150 seconds. Do not start I/J before G-H approval.
+
+- Current status (2026-12-11): **G-H passed and owner-approved (AP-030, VR-031).** Prompt v12 with `frequency_penalty` 0.3 and `slow_after_s` 135; final eight-case CPU run 8/8 valid, max 104.3 s, checklist recall 0.75. Unchecked items below have no separate evidence recorded in this cycle and are carried as open plan items, not gate criteria.
 
 **[IMPL]**
 - [ ] Standard agent recipe (§6.2) steps 3–5, 8, 11.
-- [ ] DB tables for analysis records.
-- [ ] `BRD_ANALYSIS.md` renderer.
-- [ ] BRD Analysis UI.
+- [x] DB tables for analysis records (migration 0011 `brd_analyses`).
+- [x] `BRD_ANALYSIS.md` renderer (`devteam_services.analysis.render`).
+- [x] BRD Analysis UI (`apps/web/src/pages/AnalysisPage.tsx`).
 - [ ] Input guardrail wiring for BRD text.
 
 **[TEST]**
 - [ ] Recipe steps 6, 7, 9, 12.
-- [ ] Hallucinated-reference rejection.
+- [x] Hallucinated-reference rejection (`tests/agents/test_brd_analyst.py`).
 - [ ] Mid-analysis crash resume.
 - [ ] E2E-4.
 
 **[VAL]**
-- [ ] AC-H-01…04.
-- [ ] Eval scorecard vs thresholds.
-- [ ] Runtime measurements.
+- [x] AC-H-01…04 (VR-031).
+- [x] Eval scorecard vs D-12: all approved quality minimums and ≤150 seconds per BRD on the approved CPU-only local route; exact model digest and prompt/dataset/expectation hashes match (v12, TR-0195). Checklist recall ≥0.70 retained (AP-030).
+- [x] Runtime measurements (TR-0195).
 - [ ] Regression A–G.
-- [ ] Tracker + completion report.
+- [x] Tracker + completion report (`docs/parts/PART-H-COMPLETION-REPORT.md`).
 
 **[APPR]**
 - [ ] Owner accepts the eval thresholds/results.

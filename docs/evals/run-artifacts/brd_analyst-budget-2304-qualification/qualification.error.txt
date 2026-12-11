@@ -1,0 +1,8 @@
+Unable to find type [RamProbeQual].
+At line:2 char:461
++ ... start=[DateTime]::UtcNow.ToString('o');$before=[RamProbeQual]::FreeMb ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (RamProbeQual:TypeName) [], RuntimeException
+    + FullyQualifiedErrorId : TypeNotFound
+ 
+

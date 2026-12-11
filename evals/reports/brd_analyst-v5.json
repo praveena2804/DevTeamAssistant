@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "agent": "brd_analyst",
+  "prompt_id": "brd_analyst.system",
+  "prompt_version": 5,
+  "prompt_hash": "4c12382beae850932312730bda39ffbf6ba86e2f3d70ceb450e3eb7bdfbe1dbc",
+  "model_tag": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "dataset": "baseline",
+  "dataset_sha256": "bee1ba5ba2e7530adbe46801b32eed9e1618e80c3944d02d223f8e7db1fd9667",
+  "created_at": "2026-12-01T11:30:15.674292Z",
+  "cases": [
+    {
+      "case_id": "ambiguous-sql",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:3b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 0.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0
+      },
+      "duration_ms": 47483
+    },
+    {
+      "case_id": "complete-well-structured",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:3b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 0.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0
+      },
+      "duration_ms": 52343
+    },
+    {
+      "case_id": "contradictory-requirements",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "model_tag": null,
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "explicit-rules-acceptance",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "model_tag": null,
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "missing-roles-data-rules",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "model_tag": null,
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "mixed-supported-unsupported",
+      "valid": false,
+      "error_code": null,
+      "model_tag": "qwen2.5:3b",
+      "validation_errors": [
+        "<root>: Value error, the completeness checklist must contain each category exactly once"
+      ],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 57015
+    },
+    {
+      "case_id": "power-apps-deployment",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "model_tag": null,
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "unsupported-backend-database",
+      "valid": false,
+      "error_code": "model.exhausted",
+      "model_tag": null,
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 0
+    }
+  ],
+  "totals": {
+    "checklist_recall": 1.0,
+    "citation_validity": 1.0,
+    "no_forbidden_terms": 1.0,
+    "schema_valid": 0.25,
+    "term_recall": 0.0,
+    "cases": 8.0
+  }
+}

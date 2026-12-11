@@ -18,6 +18,17 @@ profiles:
     max_task_minutes: 30         # F-9g wall-clock per task
     max_tool_calls: 200          # F-9h per task
     # F-9i (one file write) and F-9j (bytes per task) live in config/defaults.yaml `files:`
+  brd_analyst:
+    max_output_tokens: 2304
+    max_input_tokens: 3072
+    context_window: 5632
+    num_threads: 10              # CPU qualification on i5-1334U: 10 physical cores, 12 logical processors
+    frequency_penalty: 0.3       # Part H: stops greedy repetition loops (v12 diagnostics, 2026-12-11)
+    model_call_timeout_s: 180
+    max_model_calls: 8
+    max_task_tokens: 32768
+    max_task_minutes: 30
+    max_tool_calls: 200
 
 run:
   max_active_hours: 12           # F-9k active time per run (waiting/paused time is not counted)

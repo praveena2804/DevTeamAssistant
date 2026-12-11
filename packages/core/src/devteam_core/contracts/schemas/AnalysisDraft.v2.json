@@ -129,14 +129,78 @@
       "title": "AttributeDraft",
       "type": "object"
     },
+    "ChecklistDraft": {
+      "additionalProperties": false,
+      "description": "Fixed-key checklist shape: schema-required keys prevent omissions and duplicate categories.",
+      "properties": {
+        "acceptance_criteria": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "actors": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "data": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "deployment": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "features": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "goal": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "integrations": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "login": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "non_functional": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "permissions": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "rules": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "technology": {
+          "$ref": "#/$defs/ChecklistFinding"
+        },
+        "workflows": {
+          "$ref": "#/$defs/ChecklistFinding"
+        }
+      },
+      "required": [
+        "goal",
+        "actors",
+        "features",
+        "workflows",
+        "data",
+        "rules",
+        "permissions",
+        "login",
+        "technology",
+        "integrations",
+        "deployment",
+        "acceptance_criteria",
+        "non_functional"
+      ],
+      "title": "ChecklistDraft",
+      "type": "object"
+    },
     "ChecklistFinding": {
       "additionalProperties": false,
       "properties": {
-        "category": {
-          "$ref": "#/$defs/GapCategory"
-        },
         "evidence": {
-          "default": [],
           "items": {
             "maximum": 500,
             "minimum": 1,
@@ -158,8 +222,8 @@
         }
       },
       "required": [
-        "category",
-        "found"
+        "found",
+        "evidence"
       ],
       "title": "ChecklistFinding",
       "type": "object"
@@ -869,7 +933,6 @@
   "description": "BRD Analyst map result: typed records cite numbered source pieces; IDs are assigned by code.",
   "properties": {
     "acceptance_criteria": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/AcceptanceDraft"
       },
@@ -878,7 +941,6 @@
       "type": "array"
     },
     "business_rules": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/RuleDraft"
       },
@@ -887,16 +949,9 @@
       "type": "array"
     },
     "checklist": {
-      "default": [],
-      "items": {
-        "$ref": "#/$defs/ChecklistFinding"
-      },
-      "maxItems": 13,
-      "title": "Checklist",
-      "type": "array"
+      "$ref": "#/$defs/ChecklistDraft"
     },
     "constraints": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/ConstraintDraft"
       },
@@ -905,7 +960,6 @@
       "type": "array"
     },
     "entities": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/EntityDraft"
       },
@@ -914,7 +968,6 @@
       "type": "array"
     },
     "gaps": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/GapDraft"
       },
@@ -923,7 +976,6 @@
       "type": "array"
     },
     "integrations": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/IntegrationDraft"
       },
@@ -932,7 +984,6 @@
       "type": "array"
     },
     "permissions": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/PermissionDraft"
       },
@@ -941,7 +992,6 @@
       "type": "array"
     },
     "requirements": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/RequirementDraft"
       },
@@ -950,7 +1000,6 @@
       "type": "array"
     },
     "roles": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/RoleDraft"
       },
@@ -965,7 +1014,6 @@
       "type": "integer"
     },
     "technology_needs": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/TechnologyDraft"
       },
@@ -974,7 +1022,6 @@
       "type": "array"
     },
     "workflows": {
-      "default": [],
       "items": {
         "$ref": "#/$defs/WorkflowDraft"
       },
@@ -983,6 +1030,20 @@
       "type": "array"
     }
   },
+  "required": [
+    "checklist",
+    "requirements",
+    "business_rules",
+    "roles",
+    "permissions",
+    "entities",
+    "workflows",
+    "integrations",
+    "technology_needs",
+    "acceptance_criteria",
+    "constraints",
+    "gaps"
+  ],
   "title": "AnalysisDraft",
   "type": "object"
 }

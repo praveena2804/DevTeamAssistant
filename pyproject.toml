@@ -91,7 +91,7 @@ dev = [
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["apps/web", "data", "workspaces", "templates"]  # templates: generated-app code, checked in the sandbox
+extend-exclude = ["apps/web", "data", "workspaces", "templates", ".tmp-task", "docs/evals/run-artifacts"]  # templates: generated-app code, checked in the sandbox; .tmp-task: local scratch; run-artifacts: recorded evidence scripts
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF", "TID", "PTH", "C4", "PL"]

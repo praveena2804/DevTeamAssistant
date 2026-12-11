@@ -301,7 +301,7 @@ def budgets_yaml(
 ) -> str:
     """The repository budgets with selected ``default`` profile, run or retry values replaced."""
     loaded = load_budgets(REPO_CONFIG)
-    base = loaded.profiles["default"].model_dump()
+    base = loaded.profiles["default"].model_dump(exclude_none=True)
     base.update(profile)
     run_values = {**loaded.run.model_dump(), **(run or {})}
     retry_values = {**loaded.retries.model_dump(), **(retries or {})}

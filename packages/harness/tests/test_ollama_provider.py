@@ -113,15 +113,34 @@ def test_the_chat_body_carries_limits_and_the_inlined_answer_schema() -> None:
     assert body["options"] == {"temperature": 0.0, "num_ctx": 2048, "num_predict": 200, "seed": 7}
     assert [m["role"] for m in body["messages"]] == ["system", "user"]
     assert body["format"]["properties"]["summary"]["type"] == "string"
+
+
+def test_chat_body_passes_through_an_explicit_cpu_thread_count() -> None:
+    request = _request().model_copy(
+        update={"params": ModelParams(max_output_tokens=200, context_window=2048, num_threads=10)}
+    )
+    body = build_chat_body(request, "qwen2.5:3b", keep_alive="1m", schema=_schemas("SummaryDraft"))
+    assert body["options"]["num_thread"] == 10
     assert "$defs" not in str(body["format"])
+
+
+def test_chat_body_passes_through_an_explicit_frequency_penalty() -> None:
+    request = _request().model_copy(
+        update={"params": ModelParams(max_output_tokens=200, context_window=2048, frequency_penalty=0.3)}
+    )
+    body = build_chat_body(request, "qwen2.5:3b", keep_alive="1m", schema=_schemas("SummaryDraft"))
+    assert body["options"]["frequency_penalty"] == 0.3
+    plain = build_chat_body(_request(), "qwen2.5:3b", keep_alive="1m", schema=None)
+    assert "frequency_penalty" not in plain["options"]  # never sent unless configured
 
 
 def test_inline_refs_resolves_nested_definitions() -> None:
     schema = inline_refs(CONTRACT_MODELS["AnalysisDraft"].model_json_schema())
     text = str(schema)
     assert "$ref" not in text and "$defs" not in text
-    item = schema["properties"]["checklist"]["items"]
-    assert "goal" in item["properties"]["category"]["enum"]
+    checklist = schema["properties"]["checklist"]["properties"]
+    assert "goal" in checklist and "non_functional" in checklist
+    assert checklist["goal"]["properties"]["found"]["type"] == "boolean"
 
 
 def test_no_schema_means_free_text() -> None:

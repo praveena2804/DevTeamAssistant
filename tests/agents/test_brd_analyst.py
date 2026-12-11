@@ -2,8 +2,14 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+from pydantic import ValidationError
+
 from devteam_agents.brd_analyst.behaviour import Behaviour
+from devteam_agents.brd_analyst.spec import SPEC
 from devteam_core.contracts.agents import BrdAnalystInput, BrdAnalystOutput, check_output_against_input
+from devteam_core.contracts.drafts import AnalysisDraft
+from devteam_core.contracts.records import GapCategory
 from devteam_core.contracts.statuses import AgentRole
 from devteam_core.ids import new_id
 from devteam_harness.agent_sdk import AgentContext, ModelAnswer, ToolAnswer
@@ -14,6 +20,10 @@ RUN = new_id("run")
 DOCUMENT = new_id("doc")
 CHUNK = "chk_0123456789abcdef0123456789"
 SOURCE = "The application shall let a librarian register a loan."
+
+
+def test_brd_analyst_uses_its_scoped_generation_budget() -> None:
+    assert SPEC.budget_profile == "brd_analyst"
 
 
 def _context(parsed: dict[str, Any]) -> AgentContext:
@@ -42,7 +52,23 @@ def _context(parsed: dict[str, Any]) -> AgentContext:
 def _draft(*, quote: str | None = "librarian register a loan", evidence: int = 1) -> dict[str, Any]:
     return {
         "schema_version": 2,
-        "checklist": [{"category": "features", "found": True, "evidence": [1]}],
+        "checklist": {
+            category.value: {
+                "found": category is GapCategory.FEATURES,
+                "evidence": [1] if category is GapCategory.FEATURES else [],
+            }
+            for category in GapCategory
+        },
+        "business_rules": [],
+        "roles": [],
+        "permissions": [],
+        "entities": [],
+        "workflows": [],
+        "integrations": [],
+        "technology_needs": [],
+        "acceptance_criteria": [],
+        "constraints": [],
+        "gaps": [],
         "requirements": [
             {
                 "kind": "functional",
@@ -78,7 +104,13 @@ def test_analyst_drops_invented_quotes_and_out_of_range_citations() -> None:
 def test_analyst_does_not_mark_checklist_found_without_valid_evidence() -> None:
     parsed = {
         **_draft(),
-        "checklist": [{"category": "goal", "found": True, "evidence": [9]}],
+        "checklist": {
+            category.value: {
+                "found": category is GapCategory.GOAL,
+                "evidence": [9] if category is GapCategory.GOAL else [],
+            }
+            for category in GapCategory
+        },
     }
     ctx = _context(parsed)
     output = Behaviour().run(ctx, ctx.input)
@@ -86,3 +118,40 @@ def test_analyst_does_not_mark_checklist_found_without_valid_evidence() -> None:
     goal = next(item for item in output["checklist"] if item["category"] == "goal")
     assert goal["status"] == "missing_or_unclear"
     assert goal["source_refs"] == []
+
+
+def test_analysis_draft_requires_every_checklist_category() -> None:
+    entries = {category.value: {"found": False, "evidence": []} for category in GapCategory}
+    base = {
+        "schema_version": 2,
+        "checklist": entries,
+        "requirements": [],
+        "business_rules": [],
+        "roles": [],
+        "permissions": [],
+        "entities": [],
+        "workflows": [],
+        "integrations": [],
+        "technology_needs": [],
+        "acceptance_criteria": [],
+        "constraints": [],
+        "gaps": [],
+    }
+    AnalysisDraft.model_validate(base)
+    assert len(GapCategory) == 13
+
+    with pytest.raises(ValidationError, match="checklist"):
+        AnalysisDraft.model_validate(
+            {"schema_version": 2, **{k: v for k, v in base.items() if k != "checklist"}}
+        )
+    with pytest.raises(ValidationError, match="business_rules"):
+        AnalysisDraft.model_validate({k: v for k, v in base.items() if k != "business_rules"})
+    with pytest.raises(ValidationError, match="Field required"):
+        AnalysisDraft.model_validate(
+            {"schema_version": 2, "checklist": {k: v for k, v in entries.items() if k != "goal"}}
+        )
+
+    schema = AnalysisDraft.model_json_schema()
+    assert "checklist" in schema["required"]
+    checklist_schema = schema["$defs"]["ChecklistDraft"]
+    assert set(checklist_schema["required"]) == {category.value for category in GapCategory}

@@ -596,6 +596,8 @@ class AgentExecutor:
                 params=ModelParams(
                     max_output_tokens=budget.profile.max_output_tokens,
                     context_window=budget.profile.context_window,
+                    num_threads=budget.profile.num_threads,
+                    frequency_penalty=budget.profile.frequency_penalty,
                 ),
                 prompt_id=spec.prompt_id,
                 prompt_version=spec.prompt_version,

@@ -1,0 +1,7 @@
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+post_inference_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+min_sampled_free_ram_mb=4164.0
+ram_guard_mb=1933
+num_thread_10_confirmed=True
+route=CPU cpu_avx2; Vulkan=0; iGPU=0
+server_pid=25368

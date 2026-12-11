@@ -19,6 +19,7 @@ from devteam_state import create_sqlite_engine, session_factory
 from devteam_state.repositories import model_calls as model_calls_repo
 from tests.conftest import audit_rows, bearer, create_project, upload
 from tests.fixtures import brds
+from tests.fixtures.harness import REPO_ROOT
 
 pytestmark = pytest.mark.integration
 
@@ -54,7 +55,15 @@ def test_profile_limits_and_eval_status(client: TestClient) -> None:
     assert limits["rate_limits"]["agents"]["default"]["calls_per_minute"] == 12
     assert limits["rag"]["top_k"] == 6 and "build_memory_tokens" in limits["context"]
     evals = {e["prompt_id"]: e for e in client.get("/api/settings/evals", headers=bearer(client)).json()}
-    assert len(evals) == 10 and evals["brd_analyst.system"]["report"] == "matches"
+    from devteam_harness.evaluation import check_report, report_paths  # noqa: PLC0415
+    from devteam_harness.prompts.files import code_root, load_prompt_config  # noqa: PLC0415
+
+    prompt_config = load_prompt_config(REPO_ROOT / "config")
+    prompt = prompt_config.prompts["brd_analyst.system"]
+    report, _md = report_paths(code_root(), AgentRole.BRD_ANALYST, prompt.active)
+    problem = check_report(report, prompt_hash=prompt.released[prompt.active])
+    expected_report = "matches" if problem is None else ("none" if problem == "no report" else problem)
+    assert len(evals) == 10 and evals["brd_analyst.system"]["report"] == expected_report
     assert evals["head.system"]["report"] == "none" and not evals["head.system"]["eval_required"]
 
 

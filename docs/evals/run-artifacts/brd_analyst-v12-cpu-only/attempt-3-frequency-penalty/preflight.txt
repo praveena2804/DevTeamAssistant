@@ -1,0 +1,8 @@
+preflight_free_ram_mb=5329.5
+model_tag=qwen2.5:1.5b
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+digest_matches=True
+loaded_models_before=[]
+ollama_version=0.40.21
+route=isolated Ollama 127.0.0.1:11435 OLLAMA_LLM_LIBRARY=cpu_avx2, OLLAMA_VULKAN=false, OLLAMA_IGPU_ENABLE=0
+ram_guard_mb=1933

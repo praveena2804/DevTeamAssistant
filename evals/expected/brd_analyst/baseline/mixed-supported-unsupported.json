@@ -2,5 +2,5 @@
   "max_citation": 3,
   "required_terms": ["react", "mongodb", "acmesms", "power apps"],
   "forbidden_terms": ["supported", "approved substitution"],
-  "expect_found": ["features", "technology", "integrations", "deployment"]
+  "expect_found": ["goal", "actors", "features", "workflows", "data", "technology", "integrations", "deployment"]
 }

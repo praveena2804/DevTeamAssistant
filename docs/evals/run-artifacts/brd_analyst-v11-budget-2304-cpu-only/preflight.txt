@@ -1,0 +1,10 @@
+preflight_free_ram_mb=5713.3
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+model_tag=qwen2.5:1.5b
+route=isolated Ollama cpu_avx2, OLLAMA_VULKAN=0, OLLAMA_IGPU_ENABLE=0
+budget_output=2304
+budget_input=3072
+context_window=5632
+case_runtime_cap_seconds=150
+minimum_free_ram_mb=1933
+server_pid=32800

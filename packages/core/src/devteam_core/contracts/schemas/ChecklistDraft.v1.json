@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "ChecklistFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "items": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 5,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "found": {
+          "title": "Found",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "found",
+        "evidence"
+      ],
+      "title": "ChecklistFinding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Fixed-key checklist shape: schema-required keys prevent omissions and duplicate categories.",
+  "properties": {
+    "acceptance_criteria": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "actors": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "data": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "deployment": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "features": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "goal": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "integrations": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "login": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "non_functional": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "permissions": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "rules": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "technology": {
+      "$ref": "#/$defs/ChecklistFinding"
+    },
+    "workflows": {
+      "$ref": "#/$defs/ChecklistFinding"
+    }
+  },
+  "required": [
+    "goal",
+    "actors",
+    "features",
+    "workflows",
+    "data",
+    "rules",
+    "permissions",
+    "login",
+    "technology",
+    "integrations",
+    "deployment",
+    "acceptance_criteria",
+    "non_functional"
+  ],
+  "title": "ChecklistDraft",
+  "type": "object"
+}

@@ -45,6 +45,23 @@ def test_the_ten_prompts_kept_their_part_d_hashes() -> None:
     assert skills.skills_for(AgentRole.TESTER, "tester.generate_tests") == ()
 
 
+def test_active_brd_prompt_requires_single_line_json() -> None:
+    prompts, _skills = build_file_registries(REPO_ROOT / "config", root=REPO_ROOT)
+    version = prompts.config.prompts["brd_analyst.system"].active
+    body = prompts.get("brd_analyst.system", version).text
+    assert "one minified JSON object on one line with no indentation or pretty-print whitespace" in body
+
+
+def test_active_brd_prompt_uses_short_exact_quotes_without_dropping_evidence() -> None:
+    prompts, _skills = build_file_registries(REPO_ROOT / "config", root=REPO_ROOT)
+    version = prompts.config.prompts["brd_analyst.system"].active
+    body = prompts.get("brd_analyst.system", version).text
+    assert "each exact quote to at most 5 words" in body
+    assert "Never merge distinct facts" in body
+    assert "supported record" in body
+    assert "Keep each required quote and evidence reference" in body
+
+
 @pytest.fixture
 def copy(tmp_path: Path) -> tuple[Path, Path]:
     shutil.copytree(REPO_ROOT / "prompts", tmp_path / "prompts")

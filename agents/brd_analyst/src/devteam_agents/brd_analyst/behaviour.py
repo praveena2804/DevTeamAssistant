@@ -309,10 +309,24 @@ class Behaviour:
                 )
 
         checklist = []
-        for category in GapCategory:
-            finding = next((f for f in draft.checklist if f.category is category), None)
-            refs = tuple(dict.fromkeys(filter(None, (one(n) for n in finding.evidence)))) if finding else ()
-            found = bool(finding and finding.found and refs)
+        findings = (
+            (GapCategory.GOAL, draft.checklist.goal),
+            (GapCategory.ACTORS, draft.checklist.actors),
+            (GapCategory.FEATURES, draft.checklist.features),
+            (GapCategory.WORKFLOWS, draft.checklist.workflows),
+            (GapCategory.DATA, draft.checklist.data),
+            (GapCategory.RULES, draft.checklist.rules),
+            (GapCategory.PERMISSIONS, draft.checklist.permissions),
+            (GapCategory.LOGIN, draft.checklist.login),
+            (GapCategory.TECHNOLOGY, draft.checklist.technology),
+            (GapCategory.INTEGRATIONS, draft.checklist.integrations),
+            (GapCategory.DEPLOYMENT, draft.checklist.deployment),
+            (GapCategory.ACCEPTANCE_CRITERIA, draft.checklist.acceptance_criteria),
+            (GapCategory.NON_FUNCTIONAL, draft.checklist.non_functional),
+        )
+        for category, finding in findings:
+            refs = tuple(dict.fromkeys(filter(None, (one(n) for n in finding.evidence))))
+            found = bool(finding.found and refs)
             checklist.append(
                 ChecklistItem(
                     category=category,

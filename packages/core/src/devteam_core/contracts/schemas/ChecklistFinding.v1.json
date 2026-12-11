@@ -1,33 +1,7 @@
 {
-  "$defs": {
-    "GapCategory": {
-      "description": "The 13 mandatory completeness-checklist categories (Spec §6.2).",
-      "enum": [
-        "goal",
-        "actors",
-        "features",
-        "workflows",
-        "data",
-        "rules",
-        "permissions",
-        "login",
-        "technology",
-        "integrations",
-        "deployment",
-        "acceptance_criteria",
-        "non_functional"
-      ],
-      "title": "GapCategory",
-      "type": "string"
-    }
-  },
   "additionalProperties": false,
   "properties": {
-    "category": {
-      "$ref": "#/$defs/GapCategory"
-    },
     "evidence": {
-      "default": [],
       "items": {
         "maximum": 500,
         "minimum": 1,
@@ -49,8 +23,8 @@
     }
   },
   "required": [
-    "category",
-    "found"
+    "found",
+    "evidence"
   ],
   "title": "ChecklistFinding",
   "type": "object"

@@ -1,0 +1,105 @@
+{
+  "checklist": {
+    "goal": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "actors": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "features": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "workflows": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "data": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "rules": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "permissions": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "login": {
+      "found": false,
+      "evidence": []
+    },
+    "technology": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "integrations": {
+      "found": false,
+      "evidence": []
+    },
+    "deployment": {
+      "found": false,
+      "evidence": []
+    },
+    "acceptance_criteria": {
+      "found": false,
+      "evidence": []
+    },
+    "non_functional": {
+      "found": false,
+      "evidence": []
+    }
+  },
+  "requirements": [
+    {
+      "kind": "functional",
+      "description": "The application backend must use the Rust language and the CockroachDB database.",
+      "evidence": 1
+    }
+  ],
+  "business_rules": [
+    {
+      "description": "It stores warehouse inventory and records stock adjustments made by supervisors.",
+      "evidence": 1
+    }
+  ],
+  "roles": [],
+  "permissions": [],
+  "entities": [],
+  "workflows": [],
+  "integrations": [],
+  "technology_needs": [
+    {
+      "layer": "backend",
+      "name": "Rust",
+      "evidence": 1
+    },
+    {
+      "layer": "database",
+      "name": "CockroachDB",
+      "evidence": 1
+    }
+  ],
+  "acceptance_criteria": [],
+  "constraints": [],
+  "gaps": []
+}

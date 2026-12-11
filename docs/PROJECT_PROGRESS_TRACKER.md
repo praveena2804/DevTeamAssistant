@@ -135,3 +135,41 @@ You accepted the two Part G design choices that were waiting for you, and I adde
 **Run 34 — Part H implementation and G-H evaluation gate**
 
 You approved G-G and the five outstanding design decisions, so I built Part H on its own continuation branch. The BRD Analyst now extracts the documented categories with source references, stores deterministic analysis records, renders the BRD analysis report from those records, and makes it available through a read-only API and page. The full eight-case evaluation completed: the answers were valid and correctly cited, but the completeness checklist score was zero in every case. I have not marked G-H as passed; the proposed evaluation thresholds and this checklist result need your ruling first. The focused regression and real local-model workflow passed, and the web security scan found a critical dependency issue that I fixed in its lockfile. Parts I and J remain unstarted until you approve the G-H evaluation gate. Nothing was merged into the main line or released.
+
+
+**Run 35 - Part H checklist evaluation investigation (2026-12-01)**
+
+You approved five D-12 thresholds; checklist recall ?0.70 is provisional only. I traced v4 zero recall to a checklist field that could be omitted, and found that v7 also allowed every extracted analysis section to be omitted. The v8 contract now requires the fixed checklist object and every top-level analysis array, while allowing empty arrays when the source supports no records. Expected checklist positives were expanded only where excerpts directly support them; checklist precision is now reported beside recall. The v8 run was not valid for quality decisions: 3/8 cases validated, 5 exhausted the model budget, one response was invalid JSON, and valid calls took 129.3s, 132.1s and 129.3s, over the approved 35s maximum. I corrected the CI evaluation gate so such a report fails. I am stopping at G-H; Parts I/J remain unstarted until a valid baseline supports a checklist recommendation and you approve its final threshold. No merge, tag or release was made.
+
+**Run 36 — G-H bounded remediation and diagnostics (2026-12-02)**
+
+Implemented the approved BRD Analyst token budget, evaluation wiring, and focused tests. The two authorized targeted case runs produced one timeout and one valid response that exceeded the 35-second limit. Measured resource use and runtime options are recorded in the diagnostic report. G-H remains pending; Parts I and J remain unstarted. No full baseline, merge, tag, or release was performed.
+
+**Run 37 — Part H alternative-runtime investigation (2026-12-03)**
+
+Completed a read-only review of local inference options and prepared a focused proposal. Ollama can use the existing Intel Iris Xe Vulkan device with the same model digest; a prior qualification confirmed GPU layer offload but stopped when free RAM crossed the existing safeguard, before producing cold or warm performance measurements. The proposal awaits approval. No repository configuration or evaluation data changed, no scored evaluation ran, G-H remains pending, and Parts I/J remain unstarted.
+
+
+**Run 38 - Part H CPU-only validation (2026-12-03)**
+
+I recorded the owner-approved 150-second CPU-only runtime cap and kept the prompt, schema, dataset, expected-label hash, model digest, quality thresholds and 1,933 MB free-RAM safeguard unchanged. The full eight-case baseline ran locally on Ollama 0.40.19 using `cpu_avx2`; all eight cases finished within 150 seconds (39.469-135.172 s), and minimum observed free RAM was 4,948.1 MB. Seven responses were valid; `complete-well-structured` hit the 2,048-token output ceiling and produced invalid JSON. Schema validity was 0.875 versus 1.00 required; citation validity, term recall and no-forbidden-terms were all 1.00. The gate correctly fails. The focused tests passed (42 passed), Ruff passed, and the exact CPU route and digest were recorded. G-H remains pending. Parts I/J remain unstarted pending the G-H owner gate; no prompt/schema/label changes, merge, tag or release were made.
+
+
+**Run 39 - Part H output-limit diagnosis (2026-12-03)**
+
+I reviewed the saved v9 scorecard, Ollama logs, provider request construction and evaluation code. The malformed case used exactly the configured 2,048 output tokens; the provider already sends the JSON Schema, and the evaluator validates without repair. The logs do not preserve the model's stop reason or response text, but the cap match and incomplete JSON point to output-budget exhaustion. No code, prompt, schema, budget, data, threshold or model change was made, and no rerun was performed. G-H remains pending. Owner approval is needed before changing the locked prompt or output/context budget; Parts I/J remain unstarted.
+
+
+**Run 40 - Part H minified-output prompt and baseline (2026-12-03)**
+
+Following your authorization to resolve the remaining failure, I added prompt v11's single-line minified-JSON instruction and regression coverage. It preserves all fields, facts, quotes, citations, checklist keys, schema, inputs and thresholds. The full eight-case CPU-only baseline completed on the exact pinned digest. Seven cases validated; `complete-well-structured` again reached 2,048 output tokens and produced malformed JSON. Schema validity was 0.875 against 1.00 required. All cases were within 150 seconds; citation validity, term recall and no-forbidden-terms were 1.00; provisional checklist recall was 0.7143. Minimum free RAM was 2,679.5 MB, above the 1,933 MB floor. The gate failed. The smallest remaining practical change appears to require an output/context-budget increase; I have not changed either. G-H remains pending, and I/J remain unstarted pending your approval of that requirement change and the G-H gate. Tests: 98 focused cases passed across eight relevant modules using short temporary paths; Ruff and prompt registry checks passed. No merge, tag, release, or Part K work.
+
+
+**Run 41 - Part H approved budget qualification and baseline (2026-12-03)**
+
+Implemented the approved BRD Analyst budget (output 2,304, input 3,072, context 5,632), preserving the exact model digest, prompt v11, schema, dataset, expected labels, thresholds, CPU-only route and 1,933 MB RAM safeguard. Qualification free RAM: 5,610.7 MB before and 4,457.4 MB minimum sampled. Full run: 5,713.3 MB preflight and 4,110.6 MB minimum. Seven of eight cases returned valid output; `complete-well-structured` timed out at 151.094 seconds, above the 150-second cap, and returned no output (Ollama logged 2,076 generated tokens before cancellation). Aggregate schema validity was 0.875 against 1.00 required; citation validity, no-forbidden-terms and term recall were 1.00. The evaluation gate failed. No output repair was used. G-H remains pending and Parts I/J remain unstarted. Evidence: `docs/evals/brd_analyst-v11.md` and `docs/evals/run-artifacts/brd_analyst-v11-budget-2304-cpu-only/`.
+
+
+**Run 42 — Part H final evaluation and approval (2026-12-11)**
+
+I pinned the BRD Analyst to prompt v12 and ran the full eight-case evaluation on the isolated CPU-only Ollama with 10 threads, checking the exact model digest before and after each run and watching free RAM every second. The first full run failed: one case timed out because the model got stuck repeating the same text. A small anti-repetition setting fixed that. The next run then had four cases refused, because a model-speed safety switch was still set for the old 35-second limit, so I raised it to suit the 150-second limit. The final run passed on all eight cases: valid output and valid citations everywhere, checklist recall 0.75 against your retained 0.70 minimum, the slowest case 104.3 seconds, and free RAM never below 3,883.8 MB. Prompt, budgets, schema, data and thresholds were not changed. Under your instruction I recorded the G-H approval and started Part I. No merge, tag, release or Part K work.

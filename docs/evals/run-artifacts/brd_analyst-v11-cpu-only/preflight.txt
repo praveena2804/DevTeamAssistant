@@ -1,0 +1,9 @@
+preflight_free_ram_mb=4334.9
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+route=cpu_avx2
+ollama_server_pid=7712
+max_output_tokens=2048
+context_window=5120
+ram_guard_mb=1933
+route_env_OLLAMA_VULKAN=0
+route_env_OLLAMA_IGPU_ENABLE=0

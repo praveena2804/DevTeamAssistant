@@ -2,5 +2,5 @@
   "max_citation": 3,
   "required_terms": ["search", "loan", "librarian", "two seconds"],
   "forbidden_terms": ["stripe", "angular"],
-  "expect_found": ["goal", "actors", "features", "data", "rules", "login", "non_functional"]
+  "expect_found": ["goal", "actors", "features", "workflows", "data", "rules", "login", "non_functional"]
 }

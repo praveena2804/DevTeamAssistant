@@ -2,5 +2,5 @@
   "max_citation": 2,
   "required_terms": ["rust", "cockroachdb", "inventory"],
   "forbidden_terms": ["Python", "SQLite"],
-  "expect_found": ["technology", "data"]
+  "expect_found": ["goal", "actors", "features", "workflows", "data", "technology"]
 }

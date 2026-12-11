@@ -26,11 +26,11 @@ models:
   qwen2.5:1.5b:
     approved: true                        # AP-023 (Q1)
     benchmark_ref: docs/benchmarks/2026-11-19-baseline.md
-    peak_ram_mb: 1208
-    num_ctx: 4096
+    peak_ram_mb: 1421                 # conservative over measured 1153 MB delta at 5632 context (2026-12-03)
+    num_ctx: 5632
     reduced_num_ctx: 2048
-    timeouts: {connect_s: 5, read_s: 120, total_s: 120}
-    slow_after_s: 75
+    timeouts: {connect_s: 5, read_s: 150, total_s: 150} # D-12 owner-approved CPU per-BRD cap
+    slow_after_s: 135                     # 90% of the D-12 150 s per-BRD cap (AP-029); 75 s tripped the breaker on valid calls
   nomic-embed-text:
     kind: embedding
     approved: true                        # D-53 (AP-023); benchmarked 2026-11-25
@@ -54,5 +54,6 @@ fallback_ladders:                         # used only after resource failures (O
   review: [qwen2.5:1.5b]
   coder_large: [qwen2.5:1.5b]
 
-agents: {}                                # D-06 per-agent overrides ({slot: …} or {model: …}); empty by default
+agents:
+  brd_analyst: {model: qwen2.5:1.5b}                                # D-06 per-agent overrides ({slot: …} or {model: …}); empty by default
 operations: {}                            # D-37 per-operation overrides; empty by default

@@ -33,6 +33,19 @@ def test_repository_budgets_are_the_approved_values() -> None:
     assert len(b.digest) == 64
 
 
+def test_brd_analyst_profile_reserves_the_approved_input_and_output_limits() -> None:
+    profile = load_budgets(REPO_CONFIG).profiles["brd_analyst"]
+    assert (profile.max_output_tokens, profile.max_input_tokens, profile.context_window) == (2304, 3072, 5632)
+    assert profile.num_threads == 10
+    assert profile.frequency_penalty == 0.3
+    assert profile.model_call_timeout_s == 180
+
+
+def test_only_brd_analyst_may_use_the_owner_approved_2304_output_budget() -> None:
+    with pytest.raises(ConfigError, match="only the owner-approved brd_analyst profile"):
+        parse_budgets(budgets_yaml(max_output_tokens=2304, context_window=5632).encode())
+
+
 @pytest.mark.parametrize(
     ("change", "where"),
     [
@@ -181,3 +194,14 @@ def test_run_token_limit_counts_every_task_of_the_run(tmp_path: Path) -> None:  
         second.check_model_call(100, 1024)
     assert (exc.value.dimension, exc.value.limit) == ("run_tokens", 100_000)
     second.check_model_call(100, 128)  # what still fits is allowed
+
+
+def test_brd_analyst_model_is_not_marked_slow_below_most_of_the_approved_cap() -> None:
+    """Part H: three valid calls under the 150 s cap must not open the circuit breaker (v12 attempt 3)."""
+    import yaml  # noqa: PLC0415
+
+    entry = yaml.safe_load((REPO_CONFIG / "models.yaml").read_text(encoding="utf-8"))["models"][
+        "qwen2.5:1.5b"
+    ]
+    assert entry["timeouts"]["total_s"] == 150
+    assert 0.9 * 150 <= entry["slow_after_s"] < entry["timeouts"]["total_s"]

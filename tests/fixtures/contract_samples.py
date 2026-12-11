@@ -669,8 +669,15 @@ def _samples() -> dict[str, Callable[[], Contract]]:
             model_calls=9,
             stand_in_steps=7,
         ),
-        "ChecklistFinding": lambda: dr.ChecklistFinding(
-            category=r.GapCategory.GOAL, found=True, evidence=(1,)
+        "ChecklistFinding": lambda: dr.ChecklistFinding(found=True, evidence=(1,)),
+        "ChecklistDraft": lambda: dr.ChecklistDraft(
+            **{
+                category.value: dr.ChecklistFinding(
+                    found=category is r.GapCategory.GOAL,
+                    evidence=(1,) if category is r.GapCategory.GOAL else (),
+                )
+                for category in r.GapCategory
+            }
         ),
         "RequirementDraft": lambda: dr.RequirementDraft(
             kind="functional", description="Lend books", evidence=2
@@ -707,8 +714,23 @@ def _samples() -> dict[str, Callable[[], Contract]]:
             evidence=(1,),
         ),
         "AnalysisDraft": lambda: dr.AnalysisDraft(
-            checklist=(dr.ChecklistFinding(category=r.GapCategory.GOAL, found=False),),
+            checklist=dr.ChecklistDraft(
+                **{
+                    category.value: dr.ChecklistFinding(found=False, evidence=())
+                    for category in r.GapCategory
+                }
+            ),
             requirements=(dr.RequirementDraft(kind="non_functional", description="Fast", evidence=1),),
+            business_rules=(),
+            roles=(),
+            permissions=(),
+            entities=(),
+            workflows=(),
+            integrations=(),
+            technology_needs=(),
+            acceptance_criteria=(),
+            constraints=(),
+            gaps=(),
         ),
         "ScopeDraft": lambda: dr.ScopeDraft(note="All accepted keys stay in scope."),
         "QuestionsDraft": lambda: dr.QuestionsDraft(questions=("Who may borrow books?",)),

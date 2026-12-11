@@ -1,0 +1,84 @@
+{
+  "checklist": {
+    "goal": {
+      "found": false,
+      "evidence": []
+    },
+    "actors": {
+      "found": false,
+      "evidence": []
+    },
+    "features": {
+      "found": false,
+      "evidence": []
+    },
+    "workflows": {
+      "found": false,
+      "evidence": []
+    },
+    "data": {
+      "found": false,
+      "evidence": []
+    },
+    "rules": {
+      "found": false,
+      "evidence": []
+    },
+    "permissions": {
+      "found": false,
+      "evidence": []
+    },
+    "login": {
+      "found": false,
+      "evidence": []
+    },
+    "technology": {
+      "found": false,
+      "evidence": []
+    },
+    "integrations": {
+      "found": false,
+      "evidence": []
+    },
+    "deployment": {
+      "found": false,
+      "evidence": []
+    },
+    "acceptance_criteria": {
+      "found": false,
+      "evidence": []
+    },
+    "non_functional": {
+      "found": false,
+      "evidence": []
+    }
+  },
+  "requirements": [
+    {
+      "kind": "functional",
+      "description": "The reporting component should support SQL for analyst queries.",
+      "evidence": 1
+    }
+  ],
+  "business_rules": [
+    {
+      "description": "[1] The reporting component should support SQL for analyst queries.",
+      "evidence": 1
+    }
+  ],
+  "roles": [],
+  "permissions": [],
+  "entities": [],
+  "workflows": [],
+  "integrations": [],
+  "technology_needs": [],
+  "acceptance_criteria": [
+    {
+      "description": "[2] The request does not specify whether SQL means the query language, a relational database, or a particular database product.",
+      "requirement_indexes": [2],
+      "evidence": 2
+    }
+  ],
+  "constraints": [],
+  "gaps": []
+}

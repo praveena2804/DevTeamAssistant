@@ -90,6 +90,10 @@ def build_chat_body(
         "num_ctx": request.params.context_window,
         "num_predict": request.params.max_output_tokens,
     }
+    if request.params.num_threads is not None:
+        options["num_thread"] = request.params.num_threads
+    if request.params.frequency_penalty is not None:
+        options["frequency_penalty"] = request.params.frequency_penalty
     if request.params.seed is not None:
         options["seed"] = request.params.seed
     body: dict[str, Any] = {

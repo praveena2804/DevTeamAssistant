@@ -1,0 +1,12 @@
+{"event": "Context impl SQLiteImpl.", "logger": "alembic.runtime.migration", "level": "info", "ts": "2026-12-11T07:46:26.294099Z", "trace_id": null, "span_id": null, "correlation_id": null, "project_id": null, "run_id": null, "task_id": null, "principal": null}
+{"event": "Will assume non-transactional DDL.", "logger": "alembic.runtime.migration", "level": "info", "ts": "2026-12-11T07:46:26.296101Z", "trace_id": null, "span_id": null, "correlation_id": null, "project_id": null, "run_id": null, "task_id": null, "principal": null}
+Traceback (most recent call last):
+  File "C:\Praveena\ROR\PersonalProject\AIDev\scripts\run_evals.py", line 106, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Praveena\ROR\PersonalProject\AIDev\scripts\run_evals.py", line 74, in main
+    runtime = build_runtime(settings, session_factory(engine))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Praveena\ROR\PersonalProject\AIDev\packages\orchestration\src\devteam_orchestration\runtime.py", line 215, in build_runtime
+    raise RuntimeConfigError(str(exc)) from None
+devteam_orchestration.runtime.RuntimeConfigError: prompt versions: brd_analyst.system: agent pins v11, active is v12

@@ -2,10 +2,10 @@
 API call."
 
 A real runtime and graph run against a respx-mocked local Ollama whose every answer is an out-of-memory
-error. The gateway walks the recovery ladder (reduced context, then the smaller model), then the task waits
-for resources: the run is ``waiting_for_resources`` with its checkpoint saved and a ``resume`` job queued,
-nothing was invented, and no request left for any host other than the local Ollama. A resume re-enters the
-same step from the checkpoint.
+error. The BRD Analyst's approved 1.5B route tries reduced context and then waits for resources: the run is
+``waiting_for_resources`` with its checkpoint saved and a ``resume`` job queued, nothing was invented, and
+no request left for any host other than the local Ollama. A resume re-enters the same step from the
+checkpoint.
 """
 
 from __future__ import annotations
@@ -69,7 +69,7 @@ def test_simulated_oom_checkpoints_and_pauses_without_any_external_call(
         (json.loads(c.request.content)["model"], json.loads(c.request.content)["options"]["num_ctx"])
         for c in chat
     ]
-    assert tried[:3] == [("qwen2.5:3b", 4096), ("qwen2.5:3b", 2048), ("qwen2.5:1.5b", 4096)]  # the ladder
+    assert tried == [("qwen2.5:1.5b", 4096), ("qwen2.5:1.5b", 2048)]  # route, then reduced context
     assert {c.request.url.host for c in mock.calls} == {"127.0.0.1"}  # nothing left this machine
 
     with built.sessions() as session:

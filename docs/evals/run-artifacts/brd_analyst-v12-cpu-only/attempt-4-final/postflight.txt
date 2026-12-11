@@ -1,0 +1,6 @@
+post_inference_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+digest_matches=True
+min_sampled_free_ram_mb=3883.8
+ram_guard_mb=1933
+ram_guard_tripped=False
+evaluation_exit_code=0

@@ -2,5 +2,5 @@
   "max_citation": 2,
   "required_terms": ["service request", "status"],
   "forbidden_terms": ["administrator", "payment"],
-  "expect_found": ["features"]
+  "expect_found": ["goal", "actors", "features", "workflows", "data", "non_functional"]
 }

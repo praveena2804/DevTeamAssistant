@@ -1,0 +1,2 @@
+brd_analyst.system v11 on qwen2.5:1.5b: {'checklist_precision': 0.6016, 'checklist_recall': 0.5714, 'citation_validity': 1.0, 'no_forbidden_terms': 1.0, 'schema_valid': 0.875, 'term_recall': 1.0, 'cases': 8.0}
+wrote evals/reports/brd_analyst-v11.json and docs/evals/brd_analyst-v11.md

@@ -1,0 +1,190 @@
+{
+  "checklist": {
+    "goal": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "actors": {
+      "found": true,
+      "evidence": [
+        2
+      ]
+    },
+    "features": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "workflows": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "data": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "rules": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "permissions": {
+      "found": true,
+      "evidence": [
+        2
+      ]
+    },
+    "login": {
+      "found": true,
+      "evidence": [
+        2
+      ]
+    },
+    "technology": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "integrations": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "deployment": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "acceptance_criteria": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "non_functional": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    }
+  },
+  "requirements": [
+    {
+      "kind": "functional",
+      "description": "The internal equipment request application must be built and deployed using Microsoft Power Apps.",
+      "evidence": 1
+    },
+    {
+      "kind": "non_functional",
+      "description": "Employees submit requests and managers approve or reject them.",
+      "evidence": 2
+    }
+  ],
+  "business_rules": [
+    {
+      "description": "The internal equipment request application must be built and deployed using Microsoft Power Apps.",
+      "evidence": 1
+    }
+  ],
+  "roles": [
+    {
+      "name": "Employee",
+      "evidence": 2
+    },
+    {
+      "name": "Manager",
+      "evidence": 2
+    }
+  ],
+  "permissions": [
+    {
+      "role_index": 1,
+      "action": "submit requests",
+      "resource": "internal equipment request application",
+      "evidence": 2
+    },
+    {
+      "role_index": 2,
+      "action": "approve or reject requests",
+      "resource": "internal equipment request application",
+      "evidence": 2
+    }
+  ],
+  "entities": [
+    {
+      "name": "Internal Equipment Request Application",
+      "evidence": 1
+    },
+    {
+      "name": "Microsoft Power Apps",
+      "evidence": 1
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Submit Request",
+      "description": "Employees submit requests.",
+      "steps": [
+        "submit request"
+      ],
+      "evidence": 1
+    },
+    {
+      "name": "Approve or Reject Request",
+      "description": "Managers approve or reject requests.",
+      "steps": [
+        "approve or reject request"
+      ],
+      "evidence": 1
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Microsoft Power Apps",
+      "description": "The internal equipment request application must be built and deployed using Microsoft Power Apps.",
+      "evidence": 1
+    }
+  ],
+  "technology_needs": [
+    {
+      "layer": "frontend",
+      "name": "Microsoft Power Apps",
+      "evidence": 1
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "description": "Employees submit requests and managers approve or reject them.",
+      "requirement_indexes": [1],
+      "evidence": 2
+    }
+  ],
+  "constraints": [
+    {
+      "category": "performance",
+      "description": "The internal equipment request application must be built and deployed using Microsoft Power Apps.",
+      "evidence": 1
+    }
+  ],
+  "gaps": [
+    {
+      "category": "non_functional",
+      "kind": "missing",
+      "description": "The internal equipment request application must be built and deployed using Microsoft Power Apps.",
+      "evidence": [
+        1
+      ]
+    }
+  ]
+}

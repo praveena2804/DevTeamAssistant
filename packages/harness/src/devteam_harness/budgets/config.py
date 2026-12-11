@@ -31,9 +31,11 @@ class _Strict(BaseModel):
 class BudgetProfile(_Strict):
     """Per-task limits (one profile per ``AgentTask.budget_profile``, F-11d)."""
 
-    max_output_tokens: int = Field(ge=128, le=2_048)  # F-9a
+    max_output_tokens: int = Field(ge=128, le=2_304)  # F-9a; Part H owner-approved exception
     max_input_tokens: int = Field(ge=1_024, le=8_064)  # F-9b (also bounded by the window below)
     context_window: int = Field(ge=2_048, le=8_192)  # F-9c
+    num_threads: int | None = Field(default=None, ge=1, le=128)
+    frequency_penalty: float | None = Field(default=None, ge=0.0, le=1.0)  # Part H greedy-loop guard
     model_call_timeout_s: int = Field(ge=30, le=900)  # F-9d
     max_model_calls: int = Field(ge=1, le=50)  # F-9e
     max_task_tokens: int = Field(ge=4_096, le=200_000)  # F-9f
@@ -83,6 +85,8 @@ class _BudgetFile(_Strict):
         if "default" not in self.profiles:
             raise ValueError("a 'default' budget profile is required")
         for name, profile in self.profiles.items():
+            if name != "brd_analyst" and profile.max_output_tokens > 2_048:
+                raise ValueError("only the owner-approved brd_analyst profile may exceed 2048 output tokens")
             if profile.max_task_tokens > self.run.max_tokens:
                 raise ValueError(f"profile '{name}' allows more tokens per task than the whole run")
             if profile.max_model_calls > self.run.max_model_calls:

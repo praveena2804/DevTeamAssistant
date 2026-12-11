@@ -31,9 +31,26 @@ MaterialNumber = Annotated[int, Field(ge=1, le=500)]
 
 
 class ChecklistFinding(Contract):
-    category: GapCategory
     found: bool
-    evidence: tuple[MaterialNumber, ...] = Field(default=(), max_length=5)  # numbers of the cited pieces
+    evidence: tuple[MaterialNumber, ...] = Field(max_length=5)  # numbers of the cited pieces
+
+
+class ChecklistDraft(Contract):
+    """Fixed-key checklist shape: schema-required keys prevent omissions and duplicate categories."""
+
+    goal: ChecklistFinding
+    actors: ChecklistFinding
+    features: ChecklistFinding
+    workflows: ChecklistFinding
+    data: ChecklistFinding
+    rules: ChecklistFinding
+    permissions: ChecklistFinding
+    login: ChecklistFinding
+    technology: ChecklistFinding
+    integrations: ChecklistFinding
+    deployment: ChecklistFinding
+    acceptance_criteria: ChecklistFinding
+    non_functional: ChecklistFinding
 
 
 class RequirementDraft(Contract):
@@ -139,18 +156,18 @@ class AnalysisDraft(Contract):
     """BRD Analyst map result: typed records cite numbered source pieces; IDs are assigned by code."""
 
     schema_version: Literal[2] = 2  # type: ignore[assignment]  # v2 draft schema
-    checklist: tuple[ChecklistFinding, ...] = Field(default=(), max_length=len(GapCategory))
-    requirements: tuple[RequirementDraft, ...] = Field(default=(), max_length=10)
-    business_rules: tuple[RuleDraft, ...] = Field(default=(), max_length=30)
-    roles: tuple[RoleDraft, ...] = Field(default=(), max_length=30)
-    permissions: tuple[PermissionDraft, ...] = Field(default=(), max_length=100)
-    entities: tuple[EntityDraft, ...] = Field(default=(), max_length=50)
-    workflows: tuple[WorkflowDraft, ...] = Field(default=(), max_length=50)
-    integrations: tuple[IntegrationDraft, ...] = Field(default=(), max_length=50)
-    technology_needs: tuple[TechnologyDraft, ...] = Field(default=(), max_length=50)
-    acceptance_criteria: tuple[AcceptanceDraft, ...] = Field(default=(), max_length=100)
-    constraints: tuple[ConstraintDraft, ...] = Field(default=(), max_length=100)
-    gaps: tuple[GapDraft, ...] = Field(default=(), max_length=100)
+    checklist: ChecklistDraft
+    requirements: tuple[RequirementDraft, ...] = Field(max_length=10)
+    business_rules: tuple[RuleDraft, ...] = Field(max_length=30)
+    roles: tuple[RoleDraft, ...] = Field(max_length=30)
+    permissions: tuple[PermissionDraft, ...] = Field(max_length=100)
+    entities: tuple[EntityDraft, ...] = Field(max_length=50)
+    workflows: tuple[WorkflowDraft, ...] = Field(max_length=50)
+    integrations: tuple[IntegrationDraft, ...] = Field(max_length=50)
+    technology_needs: tuple[TechnologyDraft, ...] = Field(max_length=50)
+    acceptance_criteria: tuple[AcceptanceDraft, ...] = Field(max_length=100)
+    constraints: tuple[ConstraintDraft, ...] = Field(max_length=100)
+    gaps: tuple[GapDraft, ...] = Field(max_length=100)
 
 
 class ScopeDraft(Contract):
@@ -188,6 +205,7 @@ class RepairDraft(Contract):
 
 DRAFT_MODELS: tuple[type[Contract], ...] = (
     ChecklistFinding,
+    ChecklistDraft,
     RequirementDraft,
     RuleDraft,
     RoleDraft,

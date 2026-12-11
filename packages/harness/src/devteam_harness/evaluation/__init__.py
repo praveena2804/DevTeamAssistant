@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from collections.abc import Callable, Iterator
 from datetime import datetime
 from pathlib import Path
@@ -61,6 +62,8 @@ class CaseResult(_Strict):
     case_id: str
     valid: bool
     error_code: str | None = None
+    model_tag: str | None = None
+    validation_errors: tuple[str, ...] = ()
     scores: dict[str, float]
     duration_ms: int = Field(ge=0)
 
@@ -75,6 +78,7 @@ class Scorecard(_Strict):
     model_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     dataset: str
     dataset_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expectation_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     created_at: datetime
     cases: tuple[CaseResult, ...] = Field(min_length=1)
     totals: dict[str, float]
@@ -114,14 +118,24 @@ def score(parsed: dict[str, Any] | None, text: str, expected: Expected) -> dict[
             0.0 if any(t.lower() in lowered for t in expected.forbidden_terms) else 1.0
         )
     if expected.expect_found:
-        found = {
-            str(item.get("category"))
-            for item in parsed.get("checklist", [])
-            if isinstance(item, dict) and item.get("found") is True
-        }
-        scores["checklist_recall"] = sum(c in found for c in expected.expect_found) / len(
-            expected.expect_found
-        )
+        raw_checklist = parsed.get("checklist", [])
+        if isinstance(raw_checklist, dict):
+            found = {
+                str(category)
+                for category, item in raw_checklist.items()
+                if isinstance(item, dict) and item.get("found") is True
+            }
+        elif isinstance(raw_checklist, list):
+            found = {
+                str(item.get("category"))
+                for item in raw_checklist
+                if isinstance(item, dict) and item.get("found") is True
+            }
+        else:
+            found = set()
+        true_positives = len(found.intersection(expected.expect_found))
+        scores["checklist_recall"] = true_positives / len(expected.expect_found)
+        scores["checklist_precision"] = true_positives / len(found) if found else 1.0
     return scores
 
 
@@ -151,6 +165,18 @@ def load_dataset(
     return out, digest.hexdigest()
 
 
+def expectation_hash(evals_root: Path, agent: AgentRole, dataset: str) -> str:
+    """Hash expected-label files independently so reports bind to the exact reviewed labels."""
+    expected_dir = evals_root / "expected" / agent.value / dataset
+    case_dir = evals_root / "datasets" / agent.value / dataset
+    digest = hashlib.sha256()
+    for path in sorted(case_dir.glob("*.json")):
+        expected_path = expected_dir / path.name
+        raw = expected_path.read_bytes() if expected_path.is_file() else b"{}"
+        digest.update(path.name.encode() + b"\0" + raw + b"\0")
+    return digest.hexdigest()
+
+
 # ----------------------------------------------------------------------------------------- runner
 
 
@@ -165,6 +191,7 @@ class Runner:
         new_budget: Callable[[], JobBudget],
         now: Callable[[], datetime],
         params: ModelParams | None = None,
+        monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
         self._gateway = gateway
         self._prompts = prompts
@@ -172,6 +199,7 @@ class Runner:
         self._schemas = schemas
         self._new_budget = new_budget
         self._now = now
+        self._monotonic = monotonic
         self._params = params or ModelParams(
             max_output_tokens=1024, context_window=4096, temperature=0.0, seed=7
         )
@@ -180,6 +208,7 @@ class Runner:
         self, agent: AgentRole, prompt_id: str, version: int, dataset: str, evals_root: Path
     ) -> Scorecard:
         cases, dataset_hash = load_dataset(evals_root, agent, dataset)
+        expected_hash = expectation_hash(evals_root, agent, dataset)
         template = self._prompts.get(prompt_id, version)
         results: list[CaseResult] = []
         model_tag = ""
@@ -204,13 +233,15 @@ class Runner:
                 prompt_version=version,
                 prompt_hash=template.sha256,
             )
+            started = self._monotonic()
             try:
                 response = self._gateway.generate(
                     request, budget=budget, principal_id=EVALUATOR, output_model=output_model
                 )
             except HarnessError as exc:
+                duration_ms = max(0, int((self._monotonic() - started) * 1000))
                 results.append(CaseResult(case_id=case.case_id, valid=False, error_code=exc.code,
-                                          scores={"schema_valid": 0.0}, duration_ms=0))  # fmt: skip
+                                          scores={"schema_valid": 0.0}, duration_ms=duration_ms))  # fmt: skip
                 continue
             model_tag = response.model_id
             parsed = response.parsed if response.validation.valid else None
@@ -218,8 +249,10 @@ class Runner:
                 CaseResult(
                     case_id=case.case_id,
                     valid=response.validation.valid,
+                    model_tag=response.model_id,
+                    validation_errors=response.validation.errors,
                     scores=score(parsed, response.output_text, expected),
-                    duration_ms=response.duration_ms,
+                    duration_ms=max(0, int((self._monotonic() - started) * 1000)),
                 )
             )
         digest = self._gateway.model_digest(model_tag) if model_tag else None
@@ -242,6 +275,7 @@ class Runner:
             model_digest=digest,
             dataset=dataset,
             dataset_sha256=dataset_hash,
+            expectation_sha256=expected_hash,
             created_at=self._now(),
             cases=tuple(results),
             totals=totals,
@@ -259,9 +293,10 @@ def write_report(card: Scorecard, repo_root: Path) -> tuple[Path, Path]:
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(card.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
     rows = "\n".join(
-        f"| `{c.case_id}` | {'yes' if c.valid else 'no'} | "
+        f"| `{c.case_id}` | `{c.model_tag or '—'}` | {'yes' if c.valid else 'no'} | "
         + ", ".join(f"{k} {v:.2f}" for k, v in sorted(c.scores.items()))
-        + f" | {c.duration_ms / 1000:.1f} s |"
+        + f" | {c.duration_ms / 1000:.1f} s | "
+        + "; ".join(error.replace("|", "\\|").replace("\n", " ") for error in c.validation_errors)
         for c in card.cases
     )
     md_path.write_text(
@@ -270,9 +305,10 @@ def write_report(card: Scorecard, repo_root: Path) -> tuple[Path, Path]:
         f"| Prompt hash | `{card.prompt_hash}` |\n"
         f"| Model | `{card.model_tag}` (digest `{card.model_digest[:12]}…`) |\n"
         f"| Dataset | `{card.dataset}` (`{card.dataset_sha256[:12]}…`), {len(card.cases)} cases |\n"
+        f"| Expected labels SHA-256 | `{card.expectation_sha256}` |\n"
         f"| Created | {card.created_at.isoformat(timespec='seconds')} |\n\n"
         "Scores are 0 to 1 (1 = best). Pass thresholds are set per agent part (D-12).\n\n"
-        "| Case | Schema valid | Scores | Time |\n|---|---|---|---|\n"
+        "| Case | Model | Schema valid | Scores | Time | Validation details |\n|---|---|---|---|---|---|\n"
         f"{rows}\n\n"
         "**Totals:** " + ", ".join(f"{k} {v:g}" for k, v in sorted(card.totals.items())) + "\n",
         encoding="utf-8",
@@ -281,7 +317,13 @@ def write_report(card: Scorecard, repo_root: Path) -> tuple[Path, Path]:
     return json_path, md_path
 
 
-def check_report(path: Path, *, prompt_hash: str) -> str | None:
+def check_report(  # noqa: PLR0911 - each early return names a distinct stale/invalid report cause
+    path: Path,
+    *,
+    prompt_hash: str,
+    evals_root: Path | None = None,
+    agent: AgentRole | None = None,
+) -> str | None:
     """``None`` if the report is a well-formed scorecard for exactly this prompt hash, else the problem."""
     if not path.is_file():
         return "no report"
@@ -291,6 +333,18 @@ def check_report(path: Path, *, prompt_hash: str) -> str | None:
         return f"report is not a valid scorecard ({type(exc).__name__})"
     if card.prompt_hash != prompt_hash:
         return "report is for another prompt text (stale hash)"
+    invalid_cases = [case.case_id for case in card.cases if not case.valid]
+    if invalid_cases:
+        return f"report contains invalid cases: {', '.join(invalid_cases)}"
+    if evals_root is not None and agent is not None:
+        try:
+            _cases, current_dataset_hash = load_dataset(evals_root, agent, card.dataset)
+        except HarnessError as exc:
+            return f"report dataset is unavailable ({exc.code})"
+        if card.dataset_sha256 != current_dataset_hash:
+            return "report is for another dataset or expected results (stale hash)"
+        if card.expectation_sha256 != expectation_hash(evals_root, agent, card.dataset):
+            return "report is for another expected-label set (stale hash)"
     return None
 
 

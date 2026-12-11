@@ -1,0 +1,8 @@
+server_pid=32800
+pre_server_free_ram_mb=5494.6
+pre_model_free_ram_mb=5442.9
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+ollama_version=0.40.19
+route=cpu_avx2
+context_qualification=5632
+minimum_free_ram_mb=1933

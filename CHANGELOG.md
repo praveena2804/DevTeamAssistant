@@ -4,7 +4,7 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 **Versioning:** SemVer, pre-1.0. Each approved part bumps the minor version (Part A = 0.1.0, B = 0.2.0, …, R = 0.18.0); fixes to an approved part bump the patch version. The accepted MVP is `1.0.0-mvp`. Git tags: `vX.Y.Z` plus `part-<letter>-approved` (roadmap §16.2).
 
-## Unreleased — Part H: BRD Analyst (G-H evaluation/owner approval pending)
+## Unreleased — Part H: BRD Analyst (G-H approved 2026-12-11, AP-030; untagged)
 
 ### Added
 
@@ -18,10 +18,18 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 ### Validation status
 
+- **G-H passed (2026-12-11, VR-031).** Prompt v12 on the exact Qwen2.5:1.5b digest, CPU only, 10 threads: 8/8 valid; schema, citations, no-forbidden-terms and term recall 1.00; checklist recall 0.75 (owner-retained minimum 0.70, now enforced by `scripts/check_eval_gate.py`); runtimes 40.0–104.3 s (≤150 s); minimum free RAM 3,883.8 MB (≥1,933 MB). See `docs/evals/brd_analyst-v12.md` and `docs/parts/PART-H-COMPLETION-REPORT.md`.
+- Fixed: greedy-decoding repetition loop (new optional `ModelParams.frequency_penalty`, 0.3 for `brd_analyst`); circuit breaker opening on valid long CPU calls (`slow_after_s` 75 → 135); agent executor now passes the budget profile's `num_threads` and `frequency_penalty` to real model calls; agent spec now pins prompt v12.
+- AP-029 (2026-12-03) supersedes only the D-12 runtime ceiling: <=150 seconds per BRD for local CPU-only inference. Schema validity >=1.00, citation validity >=1.00, no forbidden terms >=1.00, term recall >=0.95, the Qwen model digest and the 1,933 MB RAM safeguard remain unchanged. Checklist recall >=0.70 remains provisional.
+- The full eight-case CPU-only v9 baseline completed on the exact Qwen digest: 7/8 valid; all runtimes 39.469-135.172s against the 150s cap; minimum free RAM 4,948.1 MB. Schema validity 0.875 fails the approved 1.00 threshold because one response hit the 2,048-token cap and was malformed JSON. Citation validity, term recall and no-forbidden-terms are each 1.00. Gate fails; G-H remains pending.
+- The v10 concise-output prompt still produced two malformed responses at the 2,048-token ceiling (schema validity 0.75). The owner-authorized v11 minified-JSON prompt reduced this to one, but `complete-well-structured` again reached 2,048 tokens and failed JSON parsing; schema validity is 0.875. All eight CPU runtimes were 32.843-130.313 seconds, other approved quality totals passed, and minimum free RAM was 2,679.5 MB. The gate fails; G-H remains pending. See `docs/evals/brd_analyst-v11.md`.
+- The provider already sends the JSON Schema. v11's one-line formatting instruction did not prevent the long case from reaching the unchanged `num_predict=2048` limit. A bounded output/context increase is proposed in tracker item KI-058 but requires owner approval and actual RAM qualification before implementation or rerun.
+- The v8 investigation fixes omitted checklist/analysis arrays and adds checklist precision. Its checked-in scorecard records 5/8 valid cases, two malformed JSON responses and one model-budget exhaustion; it fails the 35s cap. The earlier v9 run under the former 35s cap failed: 6/8 valid, two malformed JSON responses, and every case exceeded 35s (one took 2073.5s). It is preserved at `docs/evals/archive/brd_analyst-v9-pre-150s.md`; the current AP-029 CPU run is at `docs/evals/brd_analyst-v9.md`. The v8 report is at `docs/evals/brd_analyst-v8.md`.
 - The v4 eight-case baseline is complete. Aggregate: schema validity 1.0000, citation validity 1.0000,
   forbidden terms 1.0000, term recall 0.9688, checklist recall 0.0000; runtimes 13.0–32.9 seconds
   (mean 19.5 s). Thresholds have not been approved, so G-H is not passed. See `docs/evals/brd_analyst-v4.md`.
 - Parts I and J remain unstarted pending the G-H owner threshold gate.
+- A read-only alternative-runtime investigation identified the existing Intel Iris Xe Vulkan route and documented a process-only proposal. Its prior qualification stopped at the unchanged RAM guard before producing performance results; no implementation or evaluation is claimed. See `docs/evals/brd_analyst-local-runtime-proposal.md`.
 
 ## Unreleased — Part G: Capability Catalog & Feasibility Gate (G-G approved 2026-12-01)
 

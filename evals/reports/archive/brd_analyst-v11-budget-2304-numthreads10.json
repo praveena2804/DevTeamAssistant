@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "agent": "brd_analyst",
+  "prompt_id": "brd_analyst.system",
+  "prompt_version": 11,
+  "prompt_hash": "eaebc32023543b68fdabd770b2df9c752c947c2c8c5531ce35e16308d135a960",
+  "model_tag": "qwen2.5:1.5b",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "dataset": "baseline",
+  "dataset_sha256": "db59bc4edfc3a18a4cab644e6145b23325e2a8ed2b89c26237d83dcd27dba3f3",
+  "expectation_sha256": "8b7c296a89a015174b52bb1136f9790542d5e2330006e7839a47f7a92cfac338",
+  "created_at": "2026-12-03T17:59:12.970343Z",
+  "cases": [
+    {
+      "case_id": "ambiguous-sql",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 0.0,
+        "checklist_precision": 0.0
+      },
+      "duration_ms": 49063
+    },
+    {
+      "case_id": "complete-well-structured",
+      "valid": false,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [
+        "not valid JSON (line 409)"
+      ],
+      "scores": {
+        "schema_valid": 0.0
+      },
+      "duration_ms": 138546
+    },
+    {
+      "case_id": "contradictory-requirements",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.38461538461538464
+      },
+      "duration_ms": 61578
+    },
+    {
+      "case_id": "explicit-rules-acceptance",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.75
+      },
+      "duration_ms": 55483
+    },
+    {
+      "case_id": "missing-roles-data-rules",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.46153846153846156
+      },
+      "duration_ms": 62327
+    },
+    {
+      "case_id": "mixed-supported-unsupported",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.6153846153846154
+      },
+      "duration_ms": 62297
+    },
+    {
+      "case_id": "power-apps-deployment",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 0.0,
+        "checklist_precision": 1.0
+      },
+      "duration_ms": 29750
+    },
+    {
+      "case_id": "unsupported-backend-database",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 0.0,
+        "checklist_precision": 1.0
+      },
+      "duration_ms": 31484
+    }
+  ],
+  "totals": {
+    "checklist_precision": 0.6016,
+    "checklist_recall": 0.5714,
+    "citation_validity": 1.0,
+    "no_forbidden_terms": 1.0,
+    "schema_valid": 0.875,
+    "term_recall": 1.0,
+    "cases": 8.0
+  }
+}

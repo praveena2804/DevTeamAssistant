@@ -1,0 +1,4 @@
+post_inference_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+server_stopped_pid=32800
+route=CPU cpu_avx2; Vulkan=0; iGPU=0
+ollama_version=0.40.19

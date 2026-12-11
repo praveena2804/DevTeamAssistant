@@ -34,8 +34,8 @@ from devteam_core.contracts.tasks import OperationId
 MAX_MESSAGE_CHARS = 60_000  # ~ the whole 4,096-8,192 token window, a hard structural cap
 MAX_MESSAGES = 64
 
-# F-9a / F-9c approved ranges (AP-008)
-MIN_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS = 128, 2_048
+# F-9a / F-9c approved ranges (AP-008); Part H has an owner-approved 2,304-token exception.
+MIN_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS = 128, 2_304
 MIN_CONTEXT_WINDOW, MAX_CONTEXT_WINDOW = 2_048, 8_192
 
 ContentLabel = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,40}$")]
@@ -75,6 +75,8 @@ class ModelParams(Contract):
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     max_output_tokens: int = Field(default=1_024, ge=MIN_OUTPUT_TOKENS, le=MAX_OUTPUT_TOKENS)
     context_window: int = Field(default=4_096, ge=MIN_CONTEXT_WINDOW, le=MAX_CONTEXT_WINDOW)
+    num_threads: int | None = Field(default=None, ge=1, le=128)
+    frequency_penalty: float | None = Field(default=None, ge=0.0, le=1.0)  # Part H anti-repetition
     seed: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")

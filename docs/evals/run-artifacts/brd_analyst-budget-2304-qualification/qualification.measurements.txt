@@ -1,0 +1,6 @@
+request_start_utc=2026-12-03T17:10:35.3061499Z
+request_end_utc=2026-12-03T17:10:38.7776941Z
+free_ram_before_request_mb=5610.7
+free_ram_after_request_mb=4470
+model_digest_after=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+qualification=non-scored; num_ctx=5632; num_predict=1

@@ -1,0 +1,270 @@
+{
+  "checklist": {
+    "goal": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "actors": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "features": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "workflows": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "data": {
+      "found": true,
+      "evidence": [
+        1
+      ]
+    },
+    "rules": {
+      "found": true,
+      "evidence": [
+        2
+      ]
+    },
+    "permissions": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    },
+    "login": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    },
+    "technology": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    },
+    "integrations": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    },
+    "deployment": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    },
+    "acceptance_criteria": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    },
+    "non_functional": {
+      "found": true,
+      "evidence": [
+        3
+      ]
+    }
+  },
+  "requirements": [
+    {
+      "kind": "functional",
+      "description": "Members can search books, borrow, renew, and return books.",
+      "evidence": 1
+    },
+    {
+      "kind": "non_functional",
+      "description": "System response time for book search is within two seconds for 95% of requests.",
+      "evidence": 3
+    }
+  ],
+  "business_rules": [
+    {
+      "description": "A member may borrow at most five books at the same time.",
+      "evidence": 2
+    },
+    {
+      "description": "A loan lasts fourteen days and may be renewed once.",
+      "evidence": 2
+    }
+  ],
+  "roles": [
+    {
+      "name": "Member",
+      "evidence": 1
+    },
+    {
+      "name": "Librarian",
+      "evidence": 3
+    }
+  ],
+  "permissions": [
+    {
+      "role_index": 1,
+      "action": "borrow",
+      "resource": "/books",
+      "evidence": 2
+    },
+    {
+      "role_index": 2,
+      "action": "renew",
+      "resource": "/loans",
+      "evidence": 2
+    },
+    {
+      "role_index": 3,
+      "action": "return",
+      "resource": "/loans",
+      "evidence": 2
+    }
+  ],
+  "entities": [
+    {
+      "name": "Member",
+      "evidence": 1
+    },
+    {
+      "name": "Librarian",
+      "evidence": 3
+    },
+    {
+      "name": "Book",
+      "evidence": 1
+    },
+    {
+      "name": "Loan",
+      "evidence": 1
+    },
+    {
+      "name": "Member Loan",
+      "evidence": 1
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Book Search",
+      "description": "Member searches for books.",
+      "steps": [
+        "Search for books"
+      ],
+      "evidence": 1
+    },
+    {
+      "name": "Borrow Book",
+      "description": "Member borrows a book.",
+      "steps": [
+        "Search for book",
+        "Select book",
+        "Borrow book"
+      ],
+      "evidence": 1
+    },
+    {
+      "name": "Renew Loan",
+      "description": "Member requests to renew a loan.",
+      "steps": [
+        "Select loan",
+        "Renew loan"
+      ],
+      "evidence": 1
+    },
+    {
+      "name": "Return Book",
+      "description": "Member returns a book.",
+      "steps": [
+        "Select book",
+        "Return book"
+      ],
+      "evidence": 1
+    }
+  ],
+  "integrations": [
+    {
+      "name": "Database",
+      "description": "System interacts with a database.",
+      "evidence": 3
+    },
+    {
+      "name": "Web System",
+      "description": "System interacts with a web system.",
+      "evidence": 3
+    }
+  ],
+  "technology_needs": [
+    {
+      "layer": "frontend",
+      "name": "Web Application",
+      "evidence": 3
+    },
+    {
+      "layer": "backend",
+      "name": "Database",
+      "evidence": 3
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "description": "System response time for book search is within two seconds for 95% of requests.",
+      "requirement_indexes": [3],
+      "evidence": 3
+    },
+    {
+      "description": "A member may borrow at most five books at the same time.",
+      "requirement_indexes": [2],
+      "evidence": 2
+    },
+    {
+      "description": "A loan lasts fourteen days and may be renewed once.",
+      "requirement_indexes": [2],
+      "evidence": 2
+    }
+  ],
+  "constraints": [
+    {
+      "category": "performance",
+      "description": "System response time for book search is within two seconds for 95% of requests.",
+      "evidence": 3
+    },
+    {
+      "category": "security",
+      "description": "Member may borrow at most five books at the same time.",
+      "evidence": 2
+    },
+    {
+      "category": "availability",
+      "description": "A loan lasts fourteen days and may be renewed once.",
+      "evidence": 2
+    }
+  ],
+  "gaps": [
+    {
+      "category": "technology",
+      "kind": "missing",
+      "description": "No mention of the technology stack or specific technologies.",
+      "evidence": [
+        3
+      ]
+    },
+    {
+      "category": "non_functional",
+      "kind": "missing",
+      "description": "No mention of quality requirements or performance metrics.",
+      "evidence": [
+        3
+      ]
+    }
+  ]
+}

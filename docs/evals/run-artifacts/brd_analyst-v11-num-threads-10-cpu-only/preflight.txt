@@ -1,0 +1,8 @@
+preflight_free_ram_mb=5703.2
+server_ready_free_ram_mb=5713.1
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+model_tag=qwen2.5:1.5b
+route=isolated Ollama cpu_avx2, Vulkan=0, iGPU=0
+num_threads=10
+ram_guard_mb=1933
+server_pid=25368

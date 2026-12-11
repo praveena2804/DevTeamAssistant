@@ -8,12 +8,40 @@
       "title": "Context Window",
       "type": "integer"
     },
+    "frequency_penalty": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Frequency Penalty"
+    },
     "max_output_tokens": {
       "default": 1024,
-      "maximum": 2048,
+      "maximum": 2304,
       "minimum": 128,
       "title": "Max Output Tokens",
       "type": "integer"
+    },
+    "num_threads": {
+      "anyOf": [
+        {
+          "maximum": 128,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Num Threads"
     },
     "schema_version": {
       "const": 1,

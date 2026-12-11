@@ -49,7 +49,7 @@ def test_the_repository_catalogue_is_valid_and_routes_every_chat_slot() -> None:
     router = Router(catalog)
     assert (
         router.resolve(AgentRole.BRD_ANALYST, "brd_analyst.analyse_section", ModelSlot.INSTRUCT).tag
-        == "qwen2.5:3b"
+        == "qwen2.5:1.5b"
     )
     review = router.resolve(AgentRole.DEBUGGER_REVIEWER, "debugger_reviewer.review_code", ModelSlot.REVIEW)
     assert review.tag == "qwen2.5-coder:3b" and review.rule is RouteRule.SLOT  # review inherits coder

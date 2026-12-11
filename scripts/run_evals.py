@@ -15,15 +15,43 @@ import sys
 
 from devteam_core.config import load_settings
 from devteam_core.contracts import CONTRACT_MODELS
+from devteam_core.contracts.llm import ModelParams
 from devteam_core.contracts.statuses import AgentRole
 from devteam_core.logging import configure_logging
 from devteam_core.paths import find_repo_root
+from devteam_harness.budgets import BudgetProfile
 from devteam_harness.budgets.jobs import JobBudget, JobLimits
 from devteam_harness.evaluation import Runner, write_report
 from devteam_harness.guardrails.input import InputGuard
 from devteam_harness.prompts.files import build_file_registries, code_root
 from devteam_orchestration.runtime import build_runtime
 from devteam_state import create_sqlite_engine, session_factory, upgrade
+
+EVALUATION_MODEL_TIMEOUT_S = 150
+EVALUATION_MIN_FREE_RAM_MB = 1_933
+
+
+def params_for_profile(profile: BudgetProfile) -> ModelParams:
+    """Build deterministic evaluation parameters from an agent's task budget profile."""
+    return ModelParams(
+        max_output_tokens=profile.max_output_tokens,
+        context_window=profile.context_window,
+        num_threads=profile.num_threads,
+        frequency_penalty=profile.frequency_penalty,
+        temperature=0.0,
+        seed=7,
+    )
+
+
+def evaluation_job_limits() -> JobLimits:
+    """Keep evaluation calls under the approved CPU case ceiling and model RAM safeguard."""
+    return JobLimits(
+        max_model_calls=60,
+        max_tokens=400_000,
+        max_minutes=60,
+        model_call_timeout_s=EVALUATION_MODEL_TIMEOUT_S,
+        min_free_ram_mb=EVALUATION_MIN_FREE_RAM_MB,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -51,14 +79,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("the runtime has no LLM gateway")
 
         def budget() -> JobBudget:
-            limits = JobLimits(
-                max_model_calls=60,
-                max_tokens=400_000,
-                max_minutes=60,
-                model_call_timeout_s=300,
-                min_free_ram_mb=1024,
-            )
-            return JobBudget(limits, project_id=None)
+            return JobBudget(evaluation_job_limits(), project_id=None)
 
         runner = Runner(
             gateway,
@@ -67,6 +88,9 @@ def main(argv: list[str] | None = None) -> int:
             CONTRACT_MODELS.get,
             new_budget=budget,
             now=runtime.clock.now,
+            params=params_for_profile(
+                runtime.budgets.profile(runtime.registry.get(AgentRole(args.agent)).budget_profile)
+            ),
         )
         root = code_root()
         card = runner.run(AgentRole(args.agent), prompt_id, version, args.dataset, root / "evals")

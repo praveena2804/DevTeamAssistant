@@ -2,5 +2,5 @@
   "max_citation": 2,
   "required_terms": ["cancel", "dispatched", "dispatch queue"],
   "forbidden_terms": ["refund", "shipment tracking"],
-  "expect_found": ["rules", "acceptance_criteria"]
+  "expect_found": ["actors", "features", "workflows", "data", "rules", "acceptance_criteria"]
 }

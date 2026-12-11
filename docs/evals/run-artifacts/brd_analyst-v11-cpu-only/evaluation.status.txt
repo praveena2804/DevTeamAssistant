@@ -1,0 +1,8 @@
+evaluation_process_completed=true
+scorecard_written=evals/reports/brd_analyst-v11.json
+gate=FAILED
+preflight_free_ram_mb=4413.6
+min_sampled_free_ram_mb=2679.5
+model_digest=65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+prompt_version=11
+ram_guard_mb=1933
