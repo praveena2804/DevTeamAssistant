@@ -437,6 +437,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/runs/{run_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run.Plan */
+        get: operations["run_plan_api_projects__project_id__runs__run_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/runs/{run_id}/requirements": {
         parameters: {
             query?: never;
@@ -1084,6 +1101,17 @@ export interface components {
          * @enum {string}
          */
         ConstraintCategory: "performance" | "security" | "privacy" | "availability" | "operational" | "other";
+        /** ContractEventOut */
+        ContractEventOut: {
+            /** Action */
+            action: string;
+            /** At */
+            at: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            };
+        };
         /**
          * Criticality
          * @description Spec §5.4.2. Decided by code rules (Requirements Policy Engine), never by model opinion.
@@ -1375,6 +1403,17 @@ export interface components {
              * @default []
              */
             warnings: components["schemas"]["WarningOut"][];
+        };
+        /** FrozenFileOut */
+        FrozenFileOut: {
+            /** Frozen At */
+            frozen_at: string;
+            /** Kind */
+            kind: string;
+            /** Path */
+            path: string;
+            /** Sha256 */
+            sha256: string;
         };
         /**
          * Gap
@@ -1793,6 +1832,48 @@ export interface components {
              * @default []
              */
             source_refs: components["schemas"]["SourceRef"][];
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Contract Events */
+            contract_events: components["schemas"]["ContractEventOut"][];
+            /** Coverage */
+            coverage: {
+                [key: string]: string[];
+            };
+            /** Fallback */
+            fallback: boolean;
+            /** Fallback Reason */
+            fallback_reason?: string | null;
+            /** Frozen */
+            frozen: components["schemas"]["FrozenFileOut"][];
+            /** Plan Id */
+            plan_id: string;
+            /** Source */
+            source: string;
+            /** Spec Version Id */
+            spec_version_id: string;
+            /** Tasks */
+            tasks: components["schemas"]["PlanTaskOut"][];
+            /** Uncovered */
+            uncovered: string[];
+        };
+        /** PlanTaskOut */
+        PlanTaskOut: {
+            /** Agent Type */
+            agent_type: string;
+            /** Depends On */
+            depends_on: string[];
+            /** Objective */
+            objective: string;
+            /** Operation Id */
+            operation_id: string;
+            /** Requirement Ids */
+            requirement_ids: string[];
+            /** Status */
+            status: string;
+            /** Task Id */
+            task_id: string;
         };
         /** PolicyItemOut */
         PolicyItemOut: {
@@ -4538,6 +4619,74 @@ export interface operations {
             };
             /** @description Not allowed in the run's current state */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_plan_api_projects__project_id__runs__run_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Origin or role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

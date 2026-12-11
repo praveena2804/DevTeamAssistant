@@ -8,7 +8,9 @@ Real end-to-end runs are the ``llm`` tests at the end.
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
+import os
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -407,6 +409,8 @@ def test_an_invalid_plan_is_rejected_audited_and_blocks_the_run(
         return tuple(tasks)
 
     monkeypatch.setattr(graph_module, "template_plan", cyclic)
+    # Part J: the model planner runs first; here it yields nothing, so the (cyclic) template is the fallback
+    monkeypatch.setattr(graph_module.Nodes, "_model_plan", lambda *_a: (None, "no model in this test"))
     _at(
         env,
         N.BUILD_ENTRY_GUARD,
@@ -420,6 +424,8 @@ def test_an_invalid_plan_is_rejected_audited_and_blocks_the_run(
     assert _run(env).status == RunStatus.BLOCKED.value
     [rejected] = _audits(env, "plan.rejected")
     assert "cycle" in rejected.details["issues"]
+    [fallback] = _audits(env, "plan.template_fallback")
+    assert fallback.details["reason"] == "no model in this test"
     with env.sessions() as session:
         assert session.scalar(select(AgentTaskRow).where(AgentTaskRow.agent_type == "architect")) is None
         assert audit.verify_chain(session).ok
@@ -445,6 +451,25 @@ def _approve_gate(env: Env, gate: str) -> str:
     )
 
 
+SAFEGUARD_MB = 1_933
+
+
+def _real_env(tmp_path: Path) -> Env:
+    """A real-model environment: ``DEVTEAM_E2E_OLLAMA_URL`` (loopback only) when set, else the configured
+    default. The gateway admission margin is the approved 1,933 MB free-RAM safeguard (KI-061)."""
+    url = os.environ.get("DEVTEAM_E2E_OLLAMA_URL")
+    assert url is None or url.startswith(("http://127.0.0.1:", "http://localhost:")), "loopback only"
+    env = make_env(tmp_path, ollama_url=url, with_graph=True)
+    _guard(env)
+    return env
+
+
+def _guard(env: Env) -> None:
+    gateway = env.rt.gateway
+    assert gateway is not None
+    gateway._options = dataclasses.replace(gateway._options, ram_margin_mb=SAFEGUARD_MB)
+
+
 def drive(env: Env, *, stop_at: str | None = None) -> Any:
     result = advance(env.rt, env.graph, project_id=env.project_id, run_id=env.run_id, kind="start")
     while result.result == "waiting_for_human" and result.pending_gate != stop_at:
@@ -465,19 +490,24 @@ def drive(env: Env, *, stop_at: str | None = None) -> Any:
 @pytest.mark.llm
 @pytest.mark.slow
 def test_a_full_run_with_the_real_local_model_completes_unverified(tmp_path: Path) -> None:
-    env = make_env(tmp_path, with_graph=True)
+    env = _real_env(tmp_path)
     try:
         result = drive(env)
         assert result.result == "completed", result
         run = _run(env)
         assert run.status == RunStatus.COMPLETED.value and run.spec_version_id
         with env.sessions() as session:
-            tasks = {
-                t.agent_type: t.status
-                for t in session.scalars(select(AgentTaskRow).where(AgentTaskRow.run_id == env.run_id))
-            }
-            assert set(tasks) == {r.value for r in AgentRole} - {"debugger_reviewer"}  # nothing needed repair
-            assert set(tasks.values()) == {TaskStatus.COMPLETED.value}
+            rows = list(session.scalars(select(AgentTaskRow).where(AgentTaskRow.run_id == env.run_id)))
+            assert {t.agent_type for t in rows} == {r.value for r in AgentRole} - {"debugger_reviewer"}
+            # Part J: the Head Agent's model plan task either completes or fails into the disclosed fallback
+            [planner] = [t for t in rows if t.operation_id == "head.plan_tasks"]
+            fallback = list(
+                session.scalars(select(AuditEvent).where(AuditEvent.action == "plan.template_fallback"))
+            )
+            assert planner.status == TaskStatus.COMPLETED.value or (
+                planner.status == TaskStatus.FAILED.value and len(fallback) == 1
+            )
+            assert {t.status for t in rows if t is not planner} == {TaskStatus.COMPLETED.value}
             calls = list(session.scalars(select(AuditEvent).where(AuditEvent.action == "model.called")))
             assert len(calls) >= 9
             assert {c.details["provider"] for c in calls} == {"ollama"}
@@ -500,6 +530,8 @@ def test_a_full_run_with_the_real_local_model_completes_unverified(tmp_path: Pat
         generated = env.rt.workspace(env.project_id) / "generated"
         for path in (
             "docs/ARCHITECTURE.md",
+            "docs/DESIGN_NOTES.md",
+            "contracts/openapi.json",
             "backend/DESIGN.md",
             "tests/TEST_PLAN.md",
             "docs/RUN_NOTES.md",
@@ -515,14 +547,14 @@ def test_a_full_run_with_the_real_local_model_completes_unverified(tmp_path: Pat
 @pytest.mark.slow
 def test_a_restarted_process_resumes_from_the_checkpoint_without_repeating_work(tmp_path: Path) -> None:
     """Scenario #23 (in-process form): a new runtime and graph continue; finished steps are not redone."""
-    env = make_env(tmp_path, with_graph=True)
+    env = _real_env(tmp_path)
     try:
         result = drive(env, stop_at="project_approval")
         assert result.pending_gate == "project_approval"
         with env.sessions() as session:
-            calls_before = len(
-                list(session.scalars(select(AuditEvent).where(AuditEvent.action == "model.called")))
-            )
+            calls_before = {
+                e.id for e in session.scalars(select(AuditEvent).where(AuditEvent.action == "model.called"))
+            }
         env.close()
         from devteam_orchestration.execution import open_checkpointer  # noqa: PLC0415
         from devteam_orchestration.graph import build_graph  # noqa: PLC0415
@@ -531,6 +563,7 @@ def test_a_restarted_process_resumes_from_the_checkpoint_without_repeating_work(
         env.rt = build_runtime(env.settings, env.sessions)
         env.checkpointer = open_checkpointer(env.settings.checkpoints_db_path)
         env.graph = build_graph(env.rt, env.checkpointer)
+        _guard(env)
         state = env.graph.get_state(_config(env))
         assert state.next == ("project_approval",)
         approval = _approve_gate(env, "project_approval")
@@ -547,10 +580,15 @@ def test_a_restarted_process_resumes_from_the_checkpoint_without_repeating_work(
             for role in ("brd_analyst", "requirements_finalizer"):
                 row = session.scalar(select(AgentTaskRow).where(AgentTaskRow.agent_type == role))
                 assert row is not None and row.attempt_count == 1, role  # not re-executed
-            calls_after = len(
-                list(session.scalars(select(AuditEvent).where(AuditEvent.action == "model.called")))
-            )
-            assert calls_after - calls_before == 7  # head + 5 build agents + documenter only
+            new = [
+                str(e.details.get("operation_id", ""))
+                for e in session.scalars(select(AuditEvent).where(AuditEvent.action == "model.called"))
+                if e.id not in calls_before
+            ]
+            assert not [op for op in new if op.startswith(("brd_analyst.", "requirements_finalizer."))]
+            plan_calls = new.count("head.plan_tasks")  # Part J: 1 valid draft, or up to 6 before the fallback
+            assert 1 <= plan_calls <= 6, new
+            assert len(new) - plan_calls == 7, new  # head summary + 5 build agents + documenter
     finally:
         env.close()
 

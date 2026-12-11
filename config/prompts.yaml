@@ -22,10 +22,12 @@ prompts:
     released:
       1: e26451daeaf5dd8f9c36560d62041f8d8679f068ce336992be81d8d1e55c36db
   head.system:
-    active: 1
+    active: 3
     eval_required: false
     released:
       1: c74128fc2dc0ca074d89fe0c3b3cf1509aae9572741d2f2aea5e1d53364e7a7d
+      2: e0b252fb1a35713c7f9b8890b9a9cb982c6a831b180a54c04dbb0d7c31fab099
+      3: e6158288deb6f09cc0049c03d8eb7026af72f526ed7d9ef77d418c4e3b33155d
   architect.system:
     active: 1
     eval_required: false

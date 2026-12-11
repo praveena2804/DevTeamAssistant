@@ -31,6 +31,11 @@
       "title": "In Scope Keys",
       "type": "array"
     },
+    "plan_requested": {
+      "default": false,
+      "title": "Plan Requested",
+      "type": "boolean"
+    },
     "project_id": {
       "pattern": "^prj_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
       "title": "Project Id",

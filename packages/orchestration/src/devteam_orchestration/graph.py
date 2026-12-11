@@ -91,15 +91,17 @@ from devteam_orchestration.steps import (
     stored_output,
     task_row_status,
 )
+from devteam_services import architecture as arch
 from devteam_services.analysis.reduce import reduce_analyses
 from devteam_services.analysis.render import analysis_checksum, render_analysis
 from devteam_services.spec_freeze import render_confirmed
 from devteam_state.machines import transition_run
-from devteam_state.models import AgentTaskRow, AuditEvent, RunEventRow, SpecVersionRow
+from devteam_state.models import AgentTaskRow, AuditEvent, NodeEffect, Project, RunEventRow, SpecVersionRow
 from devteam_state.repositories import analysis as analysis_repo
 from devteam_state.repositories import audit, documents, runs
 from devteam_state.repositories import audit as audit_repo
 from devteam_state.repositories import feasibility as feasibility_repo
+from devteam_state.repositories import frozen as frozen_repo
 from devteam_state.repositories import orchestration as orch
 from devteam_state.repositories import requirements as req_repo
 from devteam_state.repositories import spec_versions as specs
@@ -132,6 +134,10 @@ _Id = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9]{1,11}_[0-9A-HJKM
 _Sha = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 _Code = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_.]{0,63}$")]
 _Node = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,40}$")]
+
+
+CONTRACT_PATH = "generated/contracts/openapi.json"
+ARCHITECTURE_PATH = "generated/docs/ARCHITECTURE.md"
 
 
 class GraphState(TypedDict, total=False):
@@ -1004,8 +1010,47 @@ class Nodes:
         require_completed(outcome, "The Head Agent's plan step")
         return {"head_task_id": task_id, "plan_id": plan_id, "route": N.SCHEDULE.value, "services_done": []}
 
+    def _model_plan(self, state: GraphState, in_scope: tuple[str, ...]) -> tuple[list[AgentTask] | None, str]:
+        """Part J (D-05): the Head Agent's model planner. Returns candidate tasks, or ``None`` and why not.
+
+        Invalid model output is retried by the harness with the problems as feedback; when the task still
+        fails, the caller falls back to the template plan and discloses it. A model that is unavailable
+        raises ``ResourceWait`` as for every agent (the run waits; nothing is silently replaced).
+        """
+        rt, project_id, run_id, spec_id = (
+            self.rt,
+            state["project_id"],
+            state["run_id"],
+            state["spec_version_id"],
+        )
+
+        def build(task_id: str) -> AgentTask:
+            return AgentTask(
+                task_id=task_id, project_id=project_id, run_id=run_id, agent_type=AgentRole.HEAD,
+                operation_id="head.plan_tasks", objective="Propose the build plan for the approved spec",
+                requirement_ids=in_scope[:200], done_criteria=("plan proposal returned",),
+                spec_version_id=spec_id,
+            )  # fmt: skip
+
+        task_id = ensure_task(rt, node=N.HEAD.value, scope=f"plan_tasks_{spec_id}", build=build)
+        given = HeadInput(
+            project_id=project_id, run_id=run_id, spec_version_id=spec_id,
+            spec_checksum=state["spec_checksum"], in_scope_keys=in_scope, plan_requested=True,
+        )  # fmt: skip
+        outcome = run_task(
+            rt, project_id=project_id, task_id=task_id, stage=Stage.BUILD, given=given, spec_approved=True
+        )
+        plan = (outcome.output or {}).get("plan") if outcome.status is T.COMPLETED else None
+        if not isinstance(plan, dict):
+            return None, f"the model planner task ended {outcome.status.value} without a usable plan"
+        tasks = [AgentTask.model_validate(t) for t in plan.get("tasks", [])]
+        scoped = [
+            t.model_copy(update={"permitted_paths": rt.write_scopes.get(t.agent_type, ())}) for t in tasks
+        ]
+        return scoped, ""
+
     def _persist_plan(self, state: GraphState, in_scope: tuple[str, ...]) -> str | None:
-        """Template plan → validator → stored plan and task rows, exactly once per spec version."""
+        """Model plan (else template, disclosed) → validator → stored plan and tasks, once per spec."""
         rt, project_id, run_id, spec_id = (
             self.rt,
             state["project_id"],
@@ -1013,6 +1058,11 @@ class Nodes:
             state["spec_version_id"],
         )
         key = orch.effect_key(run_id, N.HEAD.value, f"plan_{spec_id}")
+        with rt.sessions() as session:
+            done = session.scalars(select(NodeEffect).where(NodeEffect.key == key)).first()
+            if done is not None and done.result_ref is not None:
+                return done.result_ref
+        proposed, why_not = self._model_plan(state, in_scope)
         with rt.sessions.begin() as session:
             effect = orch.begin_effect(
                 session, project_id=project_id, run_id=run_id, node=N.HEAD.value, key=key, clock=rt.clock
@@ -1020,25 +1070,37 @@ class Nodes:
             if effect.result_ref is not None:
                 return effect.result_ref
             plan_id = new_id("pln", rt.clock)
-            candidate = template_plan(
-                project_id=project_id,
-                run_id=run_id,
-                spec_version_id=spec_id,
-                in_scope_keys=in_scope,
-                write_scopes=rt.write_scopes,
-                make_id=lambda prefix: new_id(prefix, rt.clock),
-            )
-            checked = validate_plan(
-                candidate,
-                PlanContext(
-                    plan_id=plan_id,
-                    project_id=project_id,
-                    run_id=run_id,
-                    spec_version_id=spec_id,
-                    in_scope_keys=frozenset(in_scope),
-                    write_scopes=rt.write_scopes,
-                ),
-            )
+
+            def check(candidate: Any, source: Literal["template", "model"]) -> Any:
+                return validate_plan(
+                    candidate,
+                    PlanContext(
+                        plan_id=plan_id, project_id=project_id, run_id=run_id, spec_version_id=spec_id,
+                        in_scope_keys=frozenset(in_scope), write_scopes=rt.write_scopes, source=source,
+                    ),
+                )  # fmt: skip
+
+            source: Literal["template", "model"] = "model"
+            fallback = False
+            checked = check(proposed, "model") if proposed is not None else None
+            if checked is None or checked.plan is None:
+                if checked is not None:
+                    why_not = "the model plan failed validation: " + ", ".join(
+                        sorted({i.code.value for i in checked.report.issues})
+                    )
+                audit.append(
+                    session, action="plan.template_fallback", outcome="success", principal_id=ORCHESTRATOR,
+                    project_id=project_id, target_type="plan", target_id=plan_id,
+                    details={"run_id": run_id, "reason": why_not[:300]}, clock=rt.clock,
+                )  # fmt: skip
+                source, fallback = "template", True
+                checked = check(
+                    template_plan(
+                        project_id=project_id, run_id=run_id, spec_version_id=spec_id, in_scope_keys=in_scope,
+                        write_scopes=rt.write_scopes, make_id=lambda prefix: new_id(prefix, rt.clock),
+                    ),
+                    "template",
+                )  # fmt: skip
             report = checked.report.model_dump(mode="json")
             if checked.plan is None:
                 audit.append(
@@ -1059,7 +1121,7 @@ class Nodes:
                 project_id=project_id,
                 run_id=run_id,
                 spec_version_id=spec_id,
-                source="template",
+                source=source,
                 payload=checked.plan.model_dump(mode="json"),
                 report=report,
                 clock=rt.clock,
@@ -1075,7 +1137,12 @@ class Nodes:
                 project_id=project_id,
                 target_type="plan",
                 target_id=plan_id,
-                details={"run_id": run_id, "tasks": len(checked.plan.tasks), "source": "template"},
+                details={
+                    "run_id": run_id,
+                    "tasks": len(checked.plan.tasks),
+                    "source": source,
+                    "fallback": fallback,
+                },
                 clock=rt.clock,
             )
             return plan_id
@@ -1169,6 +1236,8 @@ class Nodes:
                 "failure_code": state.get("failure_code") or "task.not_completed",
             }
         problem = self._check_files(project_id, stored_output(rt, project_id, task_id) or {})
+        if problem is None:
+            problem = self._contract_step(state, task_id)
         if problem is not None:
             _audit(rt, state, "task.verification_failed", "denied", task_id=task_id, code=problem)
             return {
@@ -1177,6 +1246,89 @@ class Nodes:
                 "failure_code": problem,
             }
         return {"route": N.SCHEDULE.value}
+
+    def _contract_step(self, state: GraphState, task_id: str) -> str | None:
+        """Part J: after the Architect, build → validate → write → freeze the contract; later, check it."""
+        rt, project_id, run_id = self.rt, state["project_id"], state["run_id"]
+        with rt.sessions() as session:
+            frozen = frozen_repo.for_run(session, project_id, run_id)
+        files = rt.files_for(project_id)
+        for row in frozen:  # every completed task after the freeze: the frozen bytes are unchanged
+            try:
+                text = files.read_text(row.path)
+            except Exception:
+                text = None
+            if text is None or hashlib.sha256(text.encode("utf-8")).hexdigest() != row.sha256:
+                _audit(rt, state, "contract.tampered", "denied", path=row.path, task_id=task_id)
+                return "contract.tampered"
+        if frozen or load_task(rt, project_id, task_id).agent_type is not AgentRole.ARCHITECT:
+            return None
+        return self._freeze_contract(state)
+
+    def _freeze_contract(self, state: GraphState) -> str | None:
+        rt, project_id, run_id, spec_id = (
+            self.rt,
+            state["project_id"],
+            state["run_id"],
+            state["spec_version_id"],
+        )
+        with rt.sessions() as session:
+            spec = specs.get_spec_version(session, project_id, spec_id)
+            project = session.get(Project, project_id)
+            assert spec is not None and project is not None  # noqa: S101 - checked by the build-entry guard
+            payload, version, spec_checksum, title = (
+                dict(spec.payload),
+                spec.version,
+                spec.checksum,
+                project.name,
+            )
+        analysis = _analysis_payload(rt, project_id, payload["analysis_task_id"]) or {}
+        in_scope = tuple(payload.get("in_scope", ()))
+        approved: dict[str, set[str]] = {}
+        for need in analysis.get("technology_needs", []):
+            if need.get("catalog_key") and need.get("layer") in arch.SUPPORTED_STACK:
+                approved.setdefault(need["layer"], set()).add(need["catalog_key"])
+        contract = arch.crud_baseline(
+            title=title, entities=analysis.get("entities", []), requirements=analysis.get("requirements", []),
+            in_scope=in_scope,
+        )  # fmt: skip
+        builders = (AgentRole.DATABASE_DEVELOPER, AgentRole.BACKEND_DEVELOPER, AgentRole.FRONTEND_DEVELOPER,
+                    AgentRole.TESTER)  # fmt: skip
+        allowed = sorted({p for role in builders for p in rt.write_scopes.get(role, ())})
+        folders = allowed  # the template's folder plan: one folder per build agent's write scope
+        problems = [
+            *arch.contract_problems(contract, in_scope=in_scope, approved_stack=approved),
+            *arch.folder_problems(folders, allowed),
+        ]
+        if problems:
+            _audit(rt, state, "contract.rejected", "denied", problems=problems[:20])
+            return "contract.invalid"
+        files = rt.files_for(project_id)
+        contract_text = contract.canonical()
+        contract_sha = hashlib.sha256(contract_text.encode("utf-8")).hexdigest()
+        described = {
+            str(r["requirement_id"]): str(r.get("description", "")) for r in analysis.get("requirements", [])
+        }
+        doc = arch.render_architecture(
+            contract, spec_version=version, spec_checksum=spec_checksum, contract_checksum=contract_sha,
+            folders=folders, requirement_text=described,
+        )  # fmt: skip
+        written = {CONTRACT_PATH: contract_text, ARCHITECTURE_PATH: doc}
+        with rt.sessions.begin() as session:
+            for path, text in written.items():
+                files.write_text(path, text)
+                frozen_repo.freeze(
+                    session, project_id=project_id, run_id=run_id, spec_version_id=spec_id,
+                    kind="api_contract" if path == CONTRACT_PATH else "architecture", path=path,
+                    sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(), frozen_by=ORCHESTRATOR,
+                    clock=rt.clock,
+                )  # fmt: skip
+        _audit(
+            rt, state, "contract.frozen", "success", sha256=contract_sha, spec_version_id=spec_id,
+            endpoints=sum(1 for _ in arch._operations(contract.document)),
+            not_exposed=list(contract.not_exposed)[:20],
+        )  # fmt: skip
+        return None
 
     def _check_files(self, project_id: str, output: dict[str, Any]) -> str | None:
         """Declared files exist with the reported checksum and contain no forbidden claim (Spec §6.1)."""

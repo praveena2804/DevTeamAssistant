@@ -31,6 +31,7 @@ from devteam_orchestration.runtime import Runtime
 from devteam_state.machines import transition_task
 from devteam_state.models import TaskAttempt
 from devteam_state.repositories import audit, runs
+from devteam_state.repositories import frozen as frozen_repo
 from devteam_state.repositories import orchestration as orch
 
 ORCHESTRATOR = "service:orchestrator"
@@ -205,6 +206,8 @@ def run_task(  # noqa: PLR0912 - one exit per task outcome
         return StepOutcome(task_id, status, None)
 
     files = rt.files_for(project_id)
+    with rt.sessions() as session:  # Part J (HC-06): no agent may write a frozen file of this project
+        frozen = frozen_repo.frozen_paths(session, project_id)
     reattempts = rt.budgets.retries.task_reattempts
     while True:
         result: ExecutionResult = rt.executor.execute(
@@ -215,6 +218,7 @@ def run_task(  # noqa: PLR0912 - one exit per task outcome
                 given=given,
                 files=files,
                 spec_approved=spec_approved,
+                frozen_paths=frozen,
             )
         )
         if result.disposition in {Disposition.COMPLETED, Disposition.REPLAYED}:

@@ -951,6 +951,29 @@
         "title": "ConstraintCategory",
         "type": "string"
       },
+      "ContractEventOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          }
+        },
+        "required": [
+          "action",
+          "at"
+        ],
+        "title": "ContractEventOut",
+        "type": "object"
+      },
       "Criticality": {
         "description": "Spec \u00a75.4.2. Decided by code rules (Requirements Policy Engine), never by model opinion.",
         "enum": [
@@ -1808,6 +1831,34 @@
           "status"
         ],
         "title": "FileResult",
+        "type": "object"
+      },
+      "FrozenFileOut": {
+        "properties": {
+          "frozen_at": {
+            "title": "Frozen At",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "kind",
+          "sha256",
+          "frozen_at"
+        ],
+        "title": "FrozenFileOut",
         "type": "object"
       },
       "Gap": {
@@ -3020,6 +3071,137 @@
           "resource"
         ],
         "title": "Permission",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "contract_events": {
+            "items": {
+              "$ref": "#/components/schemas/ContractEventOut"
+            },
+            "title": "Contract Events",
+            "type": "array"
+          },
+          "coverage": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Coverage",
+            "type": "object"
+          },
+          "fallback": {
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "fallback_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Reason"
+          },
+          "frozen": {
+            "items": {
+              "$ref": "#/components/schemas/FrozenFileOut"
+            },
+            "title": "Frozen",
+            "type": "array"
+          },
+          "plan_id": {
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "spec_version_id": {
+            "title": "Spec Version Id",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTaskOut"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "uncovered": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uncovered",
+            "type": "array"
+          }
+        },
+        "required": [
+          "plan_id",
+          "source",
+          "fallback",
+          "spec_version_id",
+          "tasks",
+          "coverage",
+          "uncovered",
+          "frozen",
+          "contract_events"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanTaskOut": {
+        "properties": {
+          "agent_type": {
+            "title": "Agent Type",
+            "type": "string"
+          },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "objective": {
+            "title": "Objective",
+            "type": "string"
+          },
+          "operation_id": {
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "requirement_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requirement Ids",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "agent_type",
+          "operation_id",
+          "objective",
+          "requirement_ids",
+          "depends_on",
+          "status"
+        ],
+        "title": "PlanTaskOut",
         "type": "object"
       },
       "PolicyItemOut": {
@@ -7794,6 +7976,97 @@
         "summary": "Run.Pause",
         "tags": [
           "runs"
+        ]
+      }
+    },
+    "/api/projects/{project_id}/runs/{run_id}/plan": {
+      "get": {
+        "operationId": "run_plan_api_projects__project_id__runs__run_id__plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not signed in"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Origin or role not allowed"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limit exceeded"
+          }
+        },
+        "summary": "Run.Plan",
+        "tags": [
+          "plan"
         ]
       }
     },

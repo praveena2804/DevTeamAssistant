@@ -19,6 +19,7 @@ from devteam_api.routers import (
     documents,
     feasibility,
     knowledge,
+    plan,
     projects,
     requirements,
     runs,
@@ -137,4 +138,5 @@ def create_app(
     app.include_router(feasibility.router)  # Part G (read-only report; decisions via the gate route)
     app.include_router(analysis.router)  # Part H (read-only, checksum-verified analysis records)
     app.include_router(requirements.router)  # Part I (review, one-round form, inline resolution)
+    app.include_router(plan.router)  # Part J (read-only plan DAG, coverage and frozen contract)
     return app

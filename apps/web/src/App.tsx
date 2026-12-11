@@ -8,6 +8,7 @@ import { FeasibilityPage } from "./pages/FeasibilityPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
+import { PlanPage } from "./pages/PlanPage";
 import { RequirementsPage } from "./pages/RequirementsPage";
 import { RunHistoryPage } from "./pages/RunHistoryPage";
 import { RunPage } from "./pages/RunPage";
@@ -37,6 +38,7 @@ export function App() {
         <Route path="projects/:projectId/runs/:runId/feasibility" element={<FeasibilityPage />} />
         <Route path="projects/:projectId/runs/:runId/analysis" element={<AnalysisPage />} />
         <Route path="projects/:projectId/runs/:runId/requirements" element={<RequirementsPage />} />
+        <Route path="projects/:projectId/runs/:runId/plan" element={<PlanPage />} />
         <Route path="projects/:projectId/runs/:runId/history" element={<RunHistoryPage />} />
         <Route path="activity" element={<ActivityPage />} />
         <Route path="sandbox" element={<SandboxPage />} />

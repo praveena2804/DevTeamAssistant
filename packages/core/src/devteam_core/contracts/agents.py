@@ -242,6 +242,7 @@ class HeadInput(AgentIO):
     in_scope_keys: tuple[TraceKey, ...] = Field(default=(), max_length=_MANY)
     feasibility_item_ids: tuple[FeasibilityItemId, ...] = Field(default=(), max_length=_MANY)
     failed_task_ids: tuple[TaskId, ...] = Field(default=(), max_length=_MANY)
+    plan_requested: bool = False  # Part J: propose the build plan (operation ``head.plan_tasks``)
 
 
 class HeadOutput(AgentIO):

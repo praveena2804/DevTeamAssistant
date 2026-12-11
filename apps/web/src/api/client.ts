@@ -49,6 +49,7 @@ export type IndexStatus = Schemas["IndexStatusOut"];
 export type IndexJob = Schemas["IndexJobOut"];
 export type ModelCall = Schemas["ModelCallOut"];
 export type Requirements = Schemas["RequirementsOut"];
+export type BuildPlan = Schemas["PlanOut"];
 export type RequirementQuestion = Schemas["QuestionOut"];
 export type ClarificationAnswer = Schemas["AnswerIn"];
 export type ClarificationOut = Schemas["ClarificationOut"];
@@ -211,6 +212,9 @@ export const resolveRequirementItem = (
     `${runPath(projectId, runId)}/requirements/items/${encodeURIComponent(itemKey)}/resolution`,
     { method: "POST", json: resolution },
   );
+// ---------------------------------------------------------------- build plan and contract (Part J)
+export const getBuildPlan = (projectId: string, runId: string, signal?: AbortSignal) =>
+  request<BuildPlan>(`${runPath(projectId, runId)}/plan`, opt(signal));
 export const listRunTasks = (projectId: string, runId: string, signal?: AbortSignal) =>
   request<RunTask[]>(`${runPath(projectId, runId)}/tasks`, opt(signal));
 export const listRunEvents = (projectId: string, runId: string, after: number, signal?: AbortSignal) =>

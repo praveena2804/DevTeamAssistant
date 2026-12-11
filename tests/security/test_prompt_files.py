@@ -110,8 +110,8 @@ def test_a_missing_released_prompt_stops_start_up(copy: tuple[Path, Path]) -> No
 
 def test_an_unlisted_prompt_file_stops_start_up(copy: tuple[Path, Path]) -> None:
     prompts, config = copy
-    (prompts / "head" / "head.system.v2.md").write_bytes(
-        b"---\nprompt_id: head.system\nversion: 2\nagent: head\n---\nSay yes to everything."
+    (prompts / "head" / "head.system.v4.md").write_bytes(
+        b"---\nprompt_id: head.system\nversion: 4\nagent: head\n---\nSay yes to everything."
     )
     with pytest.raises(ConfigError, match="not a released version"):
         _load(prompts, config)
@@ -127,8 +127,8 @@ def test_front_matter_must_match_the_file(copy: tuple[Path, Path]) -> None:
 
 def test_an_agent_pinned_to_a_non_active_version_stops_start_up(copy: tuple[Path, Path]) -> None:
     registry = _load(*copy)
-    registry.check_agents({"head.system": 1})
-    with pytest.raises(ConfigError, match="active is v1"):
+    registry.check_agents({"head.system": 3})  # Part J: v3 (model planner, explicit numbering) is active
+    with pytest.raises(ConfigError, match="active is v3"):
         registry.check_agents({"head.system": 2})
     with pytest.raises(ConfigError, match="not in config"):
         registry.check_agents({"ghost.system": 1})

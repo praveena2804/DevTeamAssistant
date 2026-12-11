@@ -24,6 +24,7 @@ from devteam_core.contracts.records import (
     RelationshipKind,
     TechnologyLayer,
 )
+from devteam_core.contracts.statuses import AgentRole
 
 DraftText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4_000)]
 DraftLine = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
@@ -183,6 +184,22 @@ class QuestionsDraft(Contract):
     questions: tuple[DraftLine, ...] = Field(default=(), max_length=20)
 
 
+class PlanStepDraft(Contract):
+    """One step of a model-proposed build plan (Part J): an agent, its requirement keys, earlier steps."""
+
+    agent: AgentRole
+    requirement_ids: tuple[TraceKey, ...] = Field(default=(), max_length=200)
+    after: tuple[Annotated[int, Field(ge=0, le=49)], ...] = Field(default=(), max_length=20)
+    objective: DraftLine | None = None
+
+
+class PlanDraft(Contract):
+    """Head Agent ``plan_tasks`` (Part J): ordered build steps; checked by code, then by the validator."""
+
+    summary: DraftLine
+    steps: tuple[PlanStepDraft, ...] = Field(min_length=1, max_length=50)
+
+
 class SummaryDraft(Contract):
     """Head Agent ``plan`` / ``classify_failure``: a short progress summary of facts it was given."""
 
@@ -222,6 +239,8 @@ DRAFT_MODELS: tuple[type[Contract], ...] = (
     AnalysisDraft,
     ScopeDraft,
     QuestionsDraft,
+    PlanStepDraft,
+    PlanDraft,
     SummaryDraft,
     DocumentDraft,
     RepairDraft,

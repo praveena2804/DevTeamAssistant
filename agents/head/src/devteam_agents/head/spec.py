@@ -14,10 +14,11 @@ SPEC = AgentSpec(
     default_slot=ModelSlot.INSTRUCT,
     operations=(
         OperationSpec(operation_id="head.plan", output_schema="SummaryDraft"),
+        OperationSpec(operation_id="head.plan_tasks", output_schema="PlanDraft"),
         OperationSpec(operation_id="head.classify_failure", output_schema="SummaryDraft"),
     ),
     prompt_id="head.system",
-    prompt_version=1,
+    prompt_version=3,
     input_model=HeadInput,
     output_model=HeadOutput,
     tools=("list_project_files",),

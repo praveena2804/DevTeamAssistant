@@ -14,6 +14,7 @@ from devteam_api.routers import (
     documents,
     feasibility,
     knowledge,
+    plan,
     projects,
     requirements,
     runs,
@@ -61,6 +62,7 @@ def _api_routes(client: TestClient) -> list[tuple[str, str, APIRoute]]:
         feasibility,
         analysis,
         requirements,
+        plan,  # Part J: read-only
     ):
         for route in module.router.routes:
             assert isinstance(route, APIRoute)

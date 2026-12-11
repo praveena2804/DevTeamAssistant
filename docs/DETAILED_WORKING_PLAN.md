@@ -927,33 +927,33 @@ Acceptance-criteria IDs refer to roadmap §13.
 ### Part J: Head Agent Planner & Architecture Agent
 
 **Before starting:**
-- [ ] G-I approved.
-- [ ] D-05 confirmed.
+- [ ] G-I approved. (Owner approval pending, VR-032; Part J proceeded under AP-030: "proceed directly with Part I and then Part J".)
+- [x] D-05 applied (model plan validated by code; repeated invalid output → disclosed template fallback; deterministic CRUD baseline).
 
 **[ARCH]**
-- [ ] `PART-J-PLAN.md`: TaskPlan prompt design, fallback disclosure, deterministic CRUD OpenAPI baseline, `x-requirement-ids` convention, architecture validators, contract freeze record.
+- [x] Per DV-039/AP-028 no separate `PART-J-PLAN.md`; the plan prompt (`head.system` v3), fallback disclosure, CRUD baseline, `x-requirement-ids` convention, validators and freeze record are documented in the module docstrings and `docs/parts/PART-J-COMPLETION-REPORT.md`.
 
 **[IMPL]**
-- [ ] Head planner (recipe) + fallback.
-- [ ] Ambiguous failure classifier.
-- [ ] Progress summaries.
-- [ ] Architecture Agent (recipe).
-- [ ] OpenAPI baseline generator.
-- [ ] Validators.
-- [ ] Contract freeze + file-service frozen flag.
-- [ ] Plan/architecture UI views.
+- [x] Head planner (recipe) + fallback.
+- [ ] Ambiguous failure classifier. (Not implemented; deferred, DV-043.)
+- [x] Progress summaries (Part D summary operation; the plan draft adds a summary).
+- [x] Architecture Agent (recipe; design notes only, the contract is deterministic).
+- [x] OpenAPI baseline generator.
+- [x] Validators.
+- [x] Contract freeze + file-service frozen flag (policy `path_frozen` fed from `frozen_artifacts`).
+- [x] Plan/architecture UI views.
 
 **[TEST]**
-- [ ] Unit validators.
-- [ ] Frozen-contract write rejection.
-- [ ] Invalid plan → fallback.
-- [ ] E2E-6.
+- [x] Unit validators.
+- [x] Frozen-contract write rejection.
+- [x] Invalid plan → fallback.
+- [x] E2E-6 (real local model, `tests/e2e/test_e2e_6_plan_contract_llm.py`).
 
 **[VAL]**
-- [ ] AC-J-01…04.
-- [ ] Eval reports.
-- [ ] Regression A–I.
-- [ ] Tracker + completion report.
+- [x] AC-J-01…04.
+- [ ] Eval reports. (No eval dataset for `head.system`; `eval_required: false`; E2E-6 evidence only, KI-062.)
+- [x] Regression A–I (fast suite).
+- [x] Tracker + completion report.
 
 **[APPR]** Gate **G-J**.
 

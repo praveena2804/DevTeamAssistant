@@ -19,15 +19,15 @@
 | Item | Value |
 |---|---|
 | Current milestone | **M2 Discovery / M3 Build**: G-G approved; Parts H, I and J authorised as one continuous implementation cycle |
-| Current part | **Part H approved (AP-030). Part I complete: G-I criteria met (VR-032), owner approval pending.** Part J in progress under AP-030 on `part/h-i-j-requirements-architecture`. |
+| Current part | **Part H approved (AP-030). Parts I and J complete: G-I criteria met (VR-032) and G-J criteria met (VR-033); both owner approvals pending.** Branch `part/h-i-j-requirements-architecture`. |
 | Overall status | Parts A–E approved and released (v0.1.0–v0.5.0); Part F approved (AP-025), merge/version/tag pending an explicit owner instruction. AC-F-01…AC-F-05 met (`docs/parts/PART-F-COMPLETION-REPORT.md`) |
-| Last completed activity | Part I implemented and validated (2026-12-11): policy engine, single clarification form, source-tagged summary, inline resolution, server-enforced approval, freeze with `REQUIREMENTS_CONFIRMED.md`, UI, E2E-5 (fake and real model); fast suite 2825 passed / 1 skipped. `docs/parts/PART-I-COMPLETION-REPORT.md`. |
+| Last completed activity | Part J implemented and validated (2026-12-11): Head Agent model planner with code checks and disclosed template fallback, deterministic OpenAPI 3.1 contract and ARCHITECTURE.md, contract freeze with frozen-file protection, plan/architecture view, E2E-6 on the real local model; fast suite 2863 passed / 1 skipped. `docs/parts/PART-J-COMPLETION-REPORT.md`. |
 | Code written | Parts A–D plus Part E: `devteam_harness.sandbox` (engine, TLS, spec, runner, guard, images, licences, recipes, results, service, tools), `budgets/resource_lease.py`, migration `0007_sandbox`, services `integration_builder`, `migration_runner`, `test_runner`, `templates`, `sandbox/images/**`, `templates/target_apps/**`, sandbox API and UI |
 | Dependencies installed | Python (uv, `uv.lock`), npm (`package-lock.json`), Gitleaks; Ollama 0.40.16 with `qwen2.5:3b`, `qwen2.5-coder:3b`, `qwen2.5:1.5b` (and others, unused) |
 | Git / GitHub operations | Pushed to `origin` (AP-022, TR-0132): `main` (Part E merged, final record), `part/b-intake`, `part/c-harness-core`, `part/d-orchestration`, `part/e-sandbox`; tags `v0.1.0`…`v0.5.0` and `part-a-approved`…`part-e-approved` identical locally and on GitHub. No force-push. The spec `.docx` is not committed (D-34); **Part G:** `part/g-catalog-feasibility` pushed (TR-0160; not merged, not tagged) |
-| Tests executed | TR-0001 through TR-0203 |
-| Blocking items | G-I owner approval pending (VR-032); KI-061 owner decision (RAM admission margin). Neither blocks Part J under AP-030. |
-| Next authorised action | Complete Part J under AP-030 (planner, architecture/contract, freeze). No Part K, merge, tag or release. |
+| Tests executed | TR-0001 through TR-0214 |
+| Blocking items | G-I (VR-032) and G-J (VR-033) owner approvals pending; KI-061 owner decision (RAM admission margin); KI-063 (real-model whole-run tests block at the BRD Analyst). |
+| Next authorised action | **Stop and wait** for the owner's G-I and G-J decisions. No Part K, merge, tag, release or push. |
 
 ---
 
@@ -57,7 +57,7 @@
 | G | Capability Catalog & Feasibility Gate | M2 | **Approved** (VR-021) | G-G | 2026-11-26 (AP-026) | 2026-12-01 (AP-028) | branch `part/g-catalog-feasibility` (pushed; unmerged/unreleased) |
 | H | BRD Analyst | M2 | **Approved** (G-H passed, VR-031) | G-H | 2026-12-01 (AP-028 authorization); D-12 amended 2026-12-03 (AP-029) | 2026-12-11 (AP-030) | `part/h-i-j-requirements-architecture` (no tag) |
 | I | Requirements Finalizer, Clarification, Approval & Spec Freeze | M2 | **Complete; G-I criteria met (VR-032), owner approval pending** | G-I | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
-| J | Head Agent Planner & Architecture Agent | M3 | **In progress** (AP-030) | G-J | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
+| J | Head Agent Planner & Architecture Agent | M3 | **Complete; G-J criteria met (VR-033), owner approval pending** | G-J | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
 | K | Database Developer & Backend Developer | M3 | Not started | G-K | — | — | — |
 | L | Frontend Developer & Integration/Build Service | M3 | Not started | G-L | — | — | — |
 | M | Testing & Validation Agent & Evidence Capture | M4 | Not started | G-M | — | — | — |
@@ -73,8 +73,8 @@
 |---|---|---|
 | BRD Analyst | — | Implemented; G-H approved (AP-030) |
 | Requirements Finalizer | — | Not started (I gated by G-H) |
-| Head Agent | — | Core — (D); LLM planner — (J, not started) |
-| Architecture Agent | — | Not started (J gated by I) |
+| Head Agent | — | Core — (D); LLM planner (J, implemented; G-J pending) |
+| Architecture Agent | — | Implemented (J): design notes; contract by the deterministic Architecture & Contract service; G-J pending |
 | Database Developer | — | — (K) |
 | Backend Developer | — | — (K) |
 | Frontend Developer | — | — (L) |
@@ -862,6 +862,8 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 
 **Next authorised action:** Part H is approved (AP-030). Implement and validate Part I, then Part J, under AP-028/AP-030. No Part K, merge, tag or release. (Superseded 2026-12-11; see the Part H v12 section below.)
 
+**Next authorised action (2026-12-11, after Part J):** stop and wait for the owner's explicit G-I and G-J decisions. Owner items: KI-061 (RAM admission margin), KI-063 (real-model whole-run tests blocked at the BRD Analyst). No Part K, merge, tag, release or push.
+
 ---
 
 ## 12. Milestone Log
@@ -870,8 +872,8 @@ The full decision descriptions are in roadmap §20. This log tracks status only.
 |---|---|---|---|---|
 | M0 Foundation | A, B | **Complete** (A and B approved) | 2026-11-19 | `docs/parts/PART-A-COMPLETION-REPORT.md`, `docs/parts/PART-B-COMPLETION-REPORT.md` |
 | M1 Harness & Orchestration | C, D, E, F | **Complete** (C, D, E, F approved; Part F merge/tag pending owner instruction) | 2026-11-26 | `docs/parts/PART-C-COMPLETION-REPORT.md`, `docs/parts/PART-D-COMPLETION-REPORT.md`, `docs/parts/PART-E-COMPLETION-REPORT.md`, `docs/parts/PART-F-COMPLETION-REPORT.md` |
-| M2 Discovery | G, H, I | G approved; H awaits G-H owner threshold approval; I not started | 2026-12-01 (G-G) | `docs/evals/brd_analyst-v4.md` |
-| M3 Build | J, K, L | J not started pending G-H and I | — | — |
+| M2 Discovery | G, H, I | G approved; H approved (AP-030); I complete, G-I approval pending | 2026-12-11 (criteria met) | `docs/parts/PART-H-COMPLETION-REPORT.md`, `docs/parts/PART-I-COMPLETION-REPORT.md` |
+| M3 Build | J, K, L | J complete (G-J pending); K, L not started | — | `docs/parts/PART-J-COMPLETION-REPORT.md` |
 | M4 Verify & Deliver | M, N, O, P | Not started | — | — |
 | M5 Evolve & Harden | Q, R | Not started | — | — |
 
@@ -1049,3 +1051,34 @@ The already-started concise prompt v9 was completed against the unchanged eight-
 | VR-032 | **G-I criteria met** (AC-I-01…05; `docs/parts/PART-I-COMPLETION-REPORT.md` §2–§3). **G-I owner approval pending**: not inferred. Part J proceeds under AP-030 ("proceed directly with Part I and then Part J"). |
 | DV-041 | Clarification questions are phrased by deterministic templates; no LLM phrasing (the roadmap limits the LLM to phrasing; none is used). `requirements_finalizer.draft_questions` stays declared but unused. |
 | KI-061 | The gateway admits a model at free RAM ≥ peak + `ram_margin_mb` (512). On this 16 GB machine, an admitted `qwen2.5:3b` call left 1,499.9 MB, below the 1,933 MB safeguard. Proposal: `ram_margin_mb: 1933` (or measured footprints). This changes routing for every agent, so it is **open for owner decision**; not changed. |
+
+### Part J implementation and validation (2026-12-11)
+
+| ID | Record |
+|---|---|
+| CH-0167 | `packages/core/src/devteam_core/contracts/drafts.py`: `PlanStepDraft`, `PlanDraft` (added to `DRAFT_MODELS`); `contracts/agents.py`: `HeadInput.plan_requested`; schemas `PlanDraft.v1.json`, `PlanStepDraft.v1.json` (new), `HeadInput.v1.json` (regenerated, additive). `tests/fixtures/contract_samples.py`: samples. Req: FR-018, D-05. |
+| CH-0168 | `agents/head/src/devteam_agents/head/planner.py` (new: `draft_problems`, `_step_problems`, `tasks_from_draft`); `behaviour.py` (`plan`, `PLAN_ID_PLACEHOLDER`); `spec.py` (`head.plan_tasks`, `prompt_version=3`); `prompts/head/head.system.v2.md`, `head.system.v3.md` (new); `config/prompts.yaml` (`head.system` active 3; released 2 `e0b252fb…`, 3 `e6158288…`). Test: `tests/agents/test_head_planner.py` (new). Req: FR-018, D-05. |
+| CH-0169 | `packages/services/src/devteam_services/architecture/__init__.py` (new): `crud_baseline`, `Contract`, validators (`openapi_problems`, `mapping_problems`, `error_format_problems`, `stack_problems`, `folder_problems`, `contract_problems`), `render_architecture`, `SECURITY_CHECKLIST`. `packages/services/pyproject.toml`: `openapi-spec-validator>=0.7` (0.9.0, Apache-2.0; transitive deps BSD/Apache/MIT); `uv.lock` via `uv lock`. Test: `packages/services/tests/test_architecture.py` (new). Req: FR-019, FR-020. |
+| CH-0170 | `packages/state/src/devteam_state/migrations/versions/0013_contract_freeze.py` (new: `frozen_artifacts`, append-only triggers, unique run+path); `models/__init__.py` (`FrozenArtifactRow`); `repositories/frozen.py` (new: `freeze`, `for_run`, `frozen_paths`). Tests: `tests/integration/test_migrations.py`, `apps/api/tests/test_system.py` (head 0013). Req: HC-06. |
+| CH-0171 | `packages/orchestration/src/devteam_orchestration/graph.py`: `_model_plan`, `_persist_plan` (model plan → `validate_plan(source="model")` → disclosed template fallback, `plan.template_fallback` audit, `plan.accepted` `fallback` flag), `verify_task` → `_contract_step`/`_freeze_contract` (`contract.frozen`/`contract.rejected`/`contract.tampered`), constants `CONTRACT_PATH`, `ARCHITECTURE_PATH`. `steps.py` `run_task`: `TaskRun.frozen_paths` from `frozen_artifacts`. Bug fixed during testing: the fallback first stored `source="fallback"`, which violates the `task_plans` CHECK (IntegrityError); it now stores `template` with the disclosure in audit. |
+| CH-0172 | `agents/architect/src/devteam_agents/architect/behaviour.py`: `DOCUMENT_PATH = generated/docs/DESIGN_NOTES.md` (the model never writes the contract or ARCHITECTURE.md). |
+| CH-0173 | API: `apps/api/src/devteam_api/routers/plan.py` (new, `GET …/plan`), `main.py` (router), `apps/api/openapi.json` (regenerated). Web: `apps/web/src/pages/PlanPage.tsx` (new), `App.tsx` (route), `RunPage.tsx` ("Build plan" link), `api/client.ts` (`getBuildPlan`, `BuildPlan`), `api/schema.d.ts` (`npm run gen:api`). Tests: `apps/web/src/pages/PartJ.test.tsx`, `tests/integration/test_plan_api.py` (new), `tests/security/test_api_security.py` (plan router in the inventory). |
+| CH-0174 | Tests: `tests/integration/test_architecture_flow.py` (new, 3), `tests/e2e/test_e2e_6_plan_contract_llm.py` (new, `llm`/`slow`), `packages/orchestration/tests/test_graph.py` (fallback reason in the invalid-plan test; real-model tests: `_real_env`/`_guard` honour `DEVTEAM_E2E_OLLAMA_URL` and the 1,933 MB margin, Part J planner expectations), `tests/security/test_prompt_files.py` (unlisted file v4; active v3), `tests/security/test_evaluation.py` (negative control names `head.system v3`). |
+| CH-0175 | `docs/parts/PART-J-COMPLETION-REPORT.md` (new); Working Plan §20 Part J checkboxes; CHANGELOG; Run 44. |
+| TR-0204 | `uv run pytest -q tests/integration/test_architecture_flow.py` (external basetemp): test 2 failed (IntegrityError, CH-0171), test 3 failed (`ResourceWait`: the test re-mocked a global respx route instead of the fixture router); after the fixes: 3 passed. |
+| TR-0205 | Static gates (first run): ruff 4 errors (line length, unused `noqa`), mypy 2 errors (unused ignore; `source` literal type), `check_agent_rules.py` failed (private `_plan` in an agent → renamed `plan`); after fixes: all passed. |
+| TR-0206 | `uv run pytest -q -m "not llm and not docker and not slow and not acceptance"`: 2857 passed, **1 failed** (`test_the_gate_fails_for_a_required_prompt_without_a_report` expected `head.system v1`; the active version had changed), 1 skipped (symlink creation not permitted on this machine), 103 deselected. After the version fix: `tests/security/test_evaluation.py` 17 passed; `scripts/check_eval_gate.py` → `eval gate: passed`. |
+| TR-0207 | `tests/integration/test_plan_api.py`: first run 3 failed (test passed settings instead of the client to `bearer`), then 3 passed; with `tests/contract`: 17 passed. Web: lint, typecheck passed; `npm test` 9 files / 33 tests passed; build passed. |
+| TR-0208 | `DEVTEAM_E2E_OLLAMA_URL=http://127.0.0.1:11435 uv run pytest -q -s tests/e2e/test_e2e_6_plan_contract_llm.py` with prompt v2, two runs: 1 passed each, **via the disclosed fallback** (6 schema-valid drafts rejected: step 0 `after: [0]`, diagnosed with a `draft_problems` spy); 159.7 s / 142.5 s; min free RAM 3,212.4 / 3,496.7 MB. |
+| TR-0209 | Unfiltered command `uv run pytest -q tests/agents tests/security/test_prompt_files.py tests/security/test_evaluation.py tests/integration/test_architecture_flow.py packages/orchestration/tests` (no marker filter, so 2 `llm` tests ran against the default desktop Ollama on 11434, CPU-only per its log, no RAM sampling): 231 passed, 2 failed (the two real-model graph tests). |
+| TR-0210 | The two real-model graph tests on 11435 with `DEVTEAM_E2E_OLLAMA_URL`, the 1,933 MB margin and a 1 s RAM sampler: 2 failed, both blocked at the BRD Analyst (`output.not_json`, 6 attempts of about 70 s) before any Part J step (KI-063); 847.7 s; min free RAM 3,844.7 MB. |
+| TR-0211 | E2E-6 with prompt v3: run 1 passed with a model plan of only an architect step (revealed the missing every-agent check, added to `draft_problems` and the v3 prompt); run 2 passed (all five agents, 62.9 s, min 3,051.1 MB); **final run 1 passed**: model plan accepted on the first call, `fallback=False`, `qwen2.5:3b`, calls 30.6/17.0/17.9 s, 66.2 s, contract frozen, **min free RAM 3,360.5 MB**. Digests on 11435 after: `qwen2.5:3b` `357c53fb…9e4b`, `qwen2.5:1.5b` `65ec0654…c57b`. |
+| TR-0212 | `tests/agents/test_head_planner.py tests/security/test_prompt_files.py tests/integration/test_architecture_flow.py`: 27 passed; `tests/security/test_api_security.py`: 30 passed; `tests/agents/test_head_planner.py` after the `_step_problems` refactor: 11 passed. |
+| TR-0213 | Final static gates: `ruff check .` passed; `ruff format --check .` 477 files formatted; `mypy packages apps scripts` no issues (241 files); `lint-imports` 20 kept, 0 broken; `check_agent_count.py`, `check_agent_rules.py` passed; `check_eval_gate.py` passed. Web: lint, typecheck, 9 files / 33 tests, build, `check:api` passed. |
+| TR-0214 | **Final fast suite** `uv run pytest -q -m "not llm and not docker and not slow and not acceptance"` (external basetemp): **2863 passed, 0 failed, 1 skipped** (symlink creation not permitted on this machine), 104 deselected; 440.3 s. |
+| VR-033 | **G-J criteria met** (AC-J-01…04; `docs/parts/PART-J-COMPLETION-REPORT.md` §2–§3). **G-J owner approval pending**: not inferred. G-I approval is also still pending (VR-032). |
+| DV-042 | The contract is the deterministic CRUD baseline only. LLM additions for rule-specific operations are not implemented; the Architect's model output goes to `DESIGN_NOTES.md` and cannot change the contract. |
+| DV-043 | The LLM classifier for ambiguous failure ownership is not implemented; failure routing stays deterministic (Part D). |
+| DV-044 | The approved stack for the drift check comes from the analysis's technology-need catalog keys, with catalog defaults for layers the spec does not choose; the folder plan is the template's build-agent write scopes. |
+| KI-062 | `head.system` has no evaluation dataset (`eval_required: false`); the real-model evidence is E2E-6 only. Open (a Head planner eval set is a candidate for a later part). |
+| KI-063 | The real-model whole-run tests `test_a_full_run_with_the_real_local_model_completes_unverified` and `test_a_restarted_process_resumes_from_the_checkpoint_without_repeating_work` block at the BRD Analyst with `output.not_json` (TR-0210). They last passed on 2026-12-01 (TR-0172), before the Part H v12 changes. Not caused by Part J. **Open**, owner visibility; Part H follow-up. |

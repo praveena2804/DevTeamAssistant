@@ -734,6 +734,11 @@ def _samples() -> dict[str, Callable[[], Contract]]:
         ),
         "ScopeDraft": lambda: dr.ScopeDraft(note="All accepted keys stay in scope."),
         "QuestionsDraft": lambda: dr.QuestionsDraft(questions=("Who may borrow books?",)),
+        "PlanStepDraft": lambda: dr.PlanStepDraft(agent=AgentRole.ARCHITECT, requirement_ids=("FR-001",)),
+        "PlanDraft": lambda: dr.PlanDraft(
+            summary="Build the library app.",
+            steps=(dr.PlanStepDraft(agent=AgentRole.ARCHITECT, requirement_ids=("FR-001",)),),
+        ),
         "SummaryDraft": lambda: dr.SummaryDraft(summary="Build five components."),
         "DocumentDraft": lambda: dr.DocumentDraft(title="Design", content="Notes."),
         "RepairDraft": lambda: dr.RepairDraft(root_cause="A missing import.", content="Add it."),

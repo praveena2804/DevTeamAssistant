@@ -2,9 +2,11 @@
 
 The model (operation ``architect.design``, answer contract ``DocumentDraft``) writes architecture notes
 for the approved requirements. The document goes through the policy-checked ``write_project_file`` tool to
-``generated/docs/ARCHITECTURE.md``, inside this agent's write scope, under a header saying a local model
+``generated/docs/DESIGN_NOTES.md``, inside this agent's write scope, under a header saying a local model
 wrote it and that nothing was built, run, tested or verified. The output reports the file by the checksum
-the harness computed. Part J replaces this with real architecture and API contracts.
+the harness computed. Since Part J the architecture package (``ARCHITECTURE.md``) and the API contract
+(``generated/contracts/openapi.json``) are built, validated and frozen by the deterministic Architecture &
+Contract service after this task; these model notes never change the contract.
 
 The model is given the task (objective, requirement keys, done criteria) and, if present, the frozen
 requirement list ``generated/spec/REQUIREMENTS.md`` written by the Spec Freeze service. Both travel as
@@ -19,10 +21,10 @@ from devteam_core.contracts.agents import ArchitectInput, ArchitectOutput, Block
 from devteam_core.contracts.drafts import DocumentDraft
 from devteam_harness.agent_sdk import AgentContext, DataItem
 
-DOCUMENT_PATH = "generated/docs/ARCHITECTURE.md"
+DOCUMENT_PATH = "generated/docs/DESIGN_NOTES.md"
 SPEC_PATH = "generated/spec/REQUIREMENTS.md"
 HEADER = (
-    "> Written by the Architecture Agent with a local AI model during a DevTeam AI Part D run.\n"
+    "> Design notes written by the Architecture Agent with a local AI model during a DevTeam AI run.\n"
     "> Design notes only: not built, not run, not tested and not verified.\n\n"
 )
 

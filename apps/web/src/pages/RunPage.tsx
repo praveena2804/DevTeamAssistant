@@ -204,6 +204,12 @@ export function RunPage() {
         <Link to={`/projects/${projectId}`}>← Project</Link> ·{" "}
         <Link to={`/projects/${projectId}/runs/${runId}/trace`}>Trace</Link> ·{" "}
         <Link to={`/projects/${projectId}/runs/${runId}/history`}>History</Link>
+        {r.total_tasks > 0 && (
+          <>
+            {" "}
+            · <Link to={`/projects/${projectId}/runs/${runId}/plan`}>Build plan</Link>
+          </>
+        )}
       </p>
       <p className="notice" role="note">
         {r.label}

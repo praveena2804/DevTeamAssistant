@@ -292,7 +292,7 @@ def test_the_gate_rejects_an_incomplete_evaluation_and_lists_unevaluated_stubs(t
 def test_the_gate_fails_for_a_required_prompt_without_a_report(repo: Path) -> None:
     _require(repo, "head.system")  # negative control: no report exists for head
     result = _gate(repo)
-    assert result.returncode == 1 and "FAIL  head.system v1: no report" in result.stdout
+    assert result.returncode == 1 and "FAIL  head.system v3: no report" in result.stdout
 
 
 def test_the_gate_passes_a_required_prompt_with_a_matching_report(repo: Path) -> None:

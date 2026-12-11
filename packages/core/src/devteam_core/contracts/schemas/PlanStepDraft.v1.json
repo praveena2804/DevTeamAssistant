@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "AgentRole": {
+      "description": "The ten agents, exactly (roadmap §4.1, ADR-0002). Adding an eleventh is prohibited.",
+      "enum": [
+        "brd_analyst",
+        "requirements_finalizer",
+        "head",
+        "architect",
+        "database_developer",
+        "backend_developer",
+        "frontend_developer",
+        "tester",
+        "debugger_reviewer",
+        "documenter"
+      ],
+      "title": "AgentRole",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One step of a model-proposed build plan (Part J): an agent, its requirement keys, earlier steps.",
+  "properties": {
+    "after": {
+      "default": [],
+      "items": {
+        "maximum": 49,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 20,
+      "title": "After",
+      "type": "array"
+    },
+    "agent": {
+      "$ref": "#/$defs/AgentRole"
+    },
+    "objective": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Objective"
+    },
+    "requirement_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^(FR|NFR|BR)-[0-9]{3,4}$",
+        "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Requirement Ids",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "agent"
+  ],
+  "title": "PlanStepDraft",
+  "type": "object"
+}

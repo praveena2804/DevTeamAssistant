@@ -652,6 +652,26 @@ class BrdAnalysisRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
+class FrozenArtifactRow(Base):
+    """Part J: a frozen file (API contract, architecture); agents may never write its path again."""
+
+    __tablename__ = "frozen_artifacts"
+    __table_args__ = (
+        UniqueConstraint("run_id", "path", name="uq_frozen_artifacts_run_path"),
+        CheckConstraint("kind IN ('api_contract', 'architecture')", name="kind_values"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id"), index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
+    spec_version_id: Mapped[str] = mapped_column(String(40))
+    kind: Mapped[str] = mapped_column(String(20))
+    path: Mapped[str] = mapped_column(String(300))
+    sha256: Mapped[str] = mapped_column(String(64))
+    frozen_by: Mapped[str] = mapped_column(String(80))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class RequirementsReviewRow(Base):
     """Part I: the Requirements Policy Engine's classified items and questions for one run (append-only)."""
 
@@ -718,6 +738,7 @@ __all__ = [
     "FeasibilityEffectRow",
     "FeasibilityItemRow",
     "FeasibilityReportRow",
+    "FrozenArtifactRow",
     "LlmResponseCacheRow",
     "ModelCallRow",
     "ModelInventoryRow",

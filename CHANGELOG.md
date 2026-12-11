@@ -4,6 +4,21 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 **Versioning:** SemVer, pre-1.0. Each approved part bumps the minor version (Part A = 0.1.0, B = 0.2.0, …, R = 0.18.0); fixes to an approved part bump the patch version. The accepted MVP is `1.0.0-mvp`. Git tags: `vX.Y.Z` plus `part-<letter>-approved` (roadmap §16.2).
 
+## Unreleased — Part J: Head Agent Planner & Architecture Agent (G-J criteria met 2026-12-11; owner approval pending)
+
+### Added
+
+- Head Agent model planner: the model drafts steps (agent, requirement keys, dependencies); code checks coverage, unknown keys, cycles, self-references, missing build agents and the architecture-first order; Part D's validator then checks the plan
+- Repeated invalid model plans fall back to the deterministic template plan, and the fallback and its reason are disclosed (audit, plan view)
+- Architecture & Contract service: deterministic OpenAPI 3.1 CRUD baseline with `x-requirement-ids`, one error format, `ARCHITECTURE.md` (stack, folders, data flow, endpoint→requirement table, security checklist); validators for OpenAPI validity, mapping, error format, stack drift and folders
+- Contract freeze: checksummed records bound to the spec version; later writes to frozen files are refused by the policy engine; changes on disk are detected
+- Build plan and architecture page (task DAG, coverage, fallback disclosure, frozen files, contract checks) and `GET …/plan`
+- E2E-6: approved spec → real-model plan → frozen contract (local model); integration tests with a loopback model double in CI
+
+### Fixed
+
+- The template fallback first stored an invalid plan source value; it now stores `template` and discloses the fallback in the audit trail
+
 ## Unreleased — Part I: Requirements Finalizer, Clarification, Approval & Spec Freeze (G-I criteria met 2026-12-11; owner approval pending)
 
 ### Added
