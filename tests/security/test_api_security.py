@@ -9,7 +9,17 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from devteam_api.deps import audited, authenticate
-from devteam_api.routers import analysis, documents, feasibility, knowledge, projects, runs, sandbox, session
+from devteam_api.routers import (
+    analysis,
+    documents,
+    feasibility,
+    knowledge,
+    projects,
+    requirements,
+    runs,
+    sandbox,
+    session,
+)
 from devteam_api.routers import audit as audit_router
 from devteam_api.routers import settings as settings_router
 from devteam_core.config import Settings
@@ -50,6 +60,7 @@ def _api_routes(client: TestClient) -> list[tuple[str, str, APIRoute]]:
         knowledge,
         feasibility,
         analysis,
+        requirements,
     ):
         for route in module.router.routes:
             assert isinstance(route, APIRoute)
@@ -70,6 +81,7 @@ def _concrete(path: str) -> str:
         .replace("{document_id}", FAKE_DOCUMENT)
         .replace("{run_id}", FAKE_RUN)
         .replace("{gate}", "project_approval")
+        .replace("{item_key}", "gi-0000000000000000")
     )
 
 
@@ -103,6 +115,9 @@ def test_known_mutating_routes(client: TestClient) -> None:
         ("POST", "/api/projects/{project_id}/runs/{run_id}/gates/{gate}/decision"),
         ("POST", "/api/sandbox/templates/{template_id}/verifications"),  # Part E: queues only (DV-026)
         ("POST", "/api/projects/{project_id}/knowledge/index"),  # Part F: queues a rebuild only (D-57)
+        # Part I: the single clarification submission and approval-screen inline resolution
+        ("POST", "/api/projects/{project_id}/runs/{run_id}/clarification"),
+        ("POST", "/api/projects/{project_id}/runs/{run_id}/requirements/items/{item_key}/resolution"),
     }
 
 

@@ -20,6 +20,7 @@ from devteam_api.routers import (
     feasibility,
     knowledge,
     projects,
+    requirements,
     runs,
     sandbox,
     session,
@@ -135,4 +136,5 @@ def create_app(
     app.include_router(knowledge.router)  # Part F.5/F.6 (status and queue only, D-57)
     app.include_router(feasibility.router)  # Part G (read-only report; decisions via the gate route)
     app.include_router(analysis.router)  # Part H (read-only, checksum-verified analysis records)
+    app.include_router(requirements.router)  # Part I (review, one-round form, inline resolution)
     return app

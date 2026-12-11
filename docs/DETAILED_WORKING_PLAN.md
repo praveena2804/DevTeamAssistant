@@ -887,36 +887,36 @@ Acceptance-criteria IDs refer to roadmap §13.
 ### Part I: Requirements Finalizer, Clarification, Approval & Spec Freeze
 
 **Before starting:**
-- [ ] G-H approved.
-- [ ] D-03 confirmed.
+- [x] G-H approved (AP-030).
+- [x] D-03 applied (inline edit re-runs only deterministic checks; new draft version).
 
 **[ARCH]**
-- [ ] `PART-I-PLAN.md`: criticality rule table (from Spec §5.4.1/§5.4.2), question model, cap/sort rules, summary template, canonical serialisation, freeze record.
+- [x] Per DV-039/AP-028 no separate `PART-I-PLAN.md`; the rule table, question model, cap/sort rules, summary template and freeze record are documented in the module docstrings and `docs/parts/PART-I-COMPLETION-REPORT.md`: criticality rule table (from Spec §5.4.1/§5.4.2), question model, cap/sort rules, summary template, canonical serialisation, freeze record.
 
 **[IMPL]**
-- [ ] Requirements Policy Engine.
-- [ ] Question builder.
-- [ ] Finalizer agent (recipe).
-- [ ] Clarification form UI.
-- [ ] Single-submission enforcement.
-- [ ] Answer merge.
-- [ ] Summary drafting.
-- [ ] Approval UI with inline edit + deterministic re-check.
-- [ ] Spec Freeze Service.
-- [ ] `REQUIREMENTS_CONFIRMED.md`.
-- [ ] Build-entry guard bound to real records.
-- [ ] Cancel path.
+- [x] Requirements Policy Engine.
+- [x] Question builder (deterministic templates, DV-041).
+- [x] Finalizer agent (consolidate step with answers; criticality by code).
+- [x] Clarification form UI.
+- [x] Single-submission enforcement (DB + API + graph).
+- [x] Answer merge.
+- [x] Summary drafting (templates, source tags).
+- [x] Approval UI with inline edit + deterministic re-check.
+- [x] Spec Freeze Service.
+- [x] `REQUIREMENTS_CONFIRMED.md`.
+- [x] Build-entry guard bound to real records.
+- [x] Cancel path.
 
 **[TEST]**
-- [ ] Unit (criticality, questions, merge, serialisation, approval logic).
-- [ ] Integration: second submission, unresolved critical, tamper, build without approval.
-- [ ] E2E-5 (scenarios #1–#8).
+- [x] Unit (criticality, questions, merge, serialisation, approval logic).
+- [x] Integration: second submission, unresolved critical, tamper, build without approval.
+- [x] E2E-5 (scenarios #1–#8; TR-0199/TR-0200).
 
 **[VAL]**
-- [ ] AC-I-01…05.
-- [ ] Regression A–H.
-- [ ] **Milestone M2 report.**
-- [ ] Tracker + completion report.
+- [x] AC-I-01…05 (VR-032).
+- [x] Regression A–H (TR-0202).
+- [x] **Milestone M2 report** (Part I completion report §6).
+- [x] Tracker + completion report.
 
 **[APPR]** Gate **G-I** (milestone gate).
 

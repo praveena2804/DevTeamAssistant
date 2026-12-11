@@ -319,7 +319,9 @@ def test_an_approved_gate_continues_and_a_declined_gate_cancels(env: Env, tmp_pa
         kind="gate_decision",
         payload={"run_id": env.run_id, "gate": "feasibility_decision", "approval_id": approval},
     )
-    assert result.result == "waiting_for_resources"  # the next step needs the model, which is offline
+    # Part I: the stored analysis has no evidence for any category, so the Requirements Policy Engine finds
+    # critical gaps and the run waits at the single clarification form (before any model call)
+    assert (result.result, result.pending_gate) == ("waiting_for_human", "clarification_form")
     state = env.graph.get_state(_config(env)).values
     assert state["feasibility_approval_id"] == approval
 

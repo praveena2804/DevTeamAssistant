@@ -250,6 +250,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{project_id}/runs/{run_id}/clarification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run.Clarification Submit */
+        post: operations["run_clarification_submit_api_projects__project_id__runs__run_id__clarification_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{project_id}/runs/{run_id}/events": {
         parameters: {
             query?: never;
@@ -414,6 +431,40 @@ export interface paths {
         put?: never;
         /** Run.Pause */
         post: operations["run_pause_api_projects__project_id__runs__run_id__pause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/runs/{run_id}/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run.Requirements */
+        get: operations["run_requirements_api_projects__project_id__runs__run_id__requirements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{project_id}/runs/{run_id}/requirements/items/{item_key}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run.Requirement Resolve */
+        post: operations["run_requirement_resolve_api_projects__project_id__runs__run_id__requirements_items__item_key__resolution_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -711,6 +762,20 @@ export interface components {
              */
             source_refs: components["schemas"]["SourceRef"][];
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /**
+             * Not Needed
+             * @default false
+             */
+            not_needed: boolean;
+            /** Question Id */
+            question_id: string;
+            /** Selected Options */
+            selected_options?: string[];
+            /** Text */
+            text?: string | null;
+        };
         /** AuditEventOut */
         AuditEventOut: {
             /** Action */
@@ -964,6 +1029,18 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** ClarificationIn */
+        ClarificationIn: {
+            /** Answers */
+            answers: components["schemas"]["AnswerIn"][];
+        };
+        /** ClarificationOut */
+        ClarificationOut: {
+            /** Run Id */
+            run_id: string;
+            /** Submission Id */
+            submission_id: string;
         };
         /** ComponentCheck */
         ComponentCheck: {
@@ -1553,6 +1630,23 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** MergedItemOut */
+        MergedItemOut: {
+            /** Category */
+            category: string;
+            /** Criticality */
+            criticality: string;
+            /** Decision */
+            decision?: string | null;
+            /** Description */
+            description: string;
+            /** Key */
+            key: string;
+            /** Outcome */
+            outcome: string;
+            /** Source */
+            source: string;
+        };
         /** MetricsOut */
         MetricsOut: {
             /** Input Tokens */
@@ -1700,6 +1794,25 @@ export interface components {
              */
             source_refs: components["schemas"]["SourceRef"][];
         };
+        /** PolicyItemOut */
+        PolicyItemOut: {
+            /** Category */
+            category: string;
+            /** Criticality */
+            criticality: string;
+            /** Description */
+            description: string;
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Options */
+            options: string[];
+            /** Origin */
+            origin: string;
+            /** Rule */
+            rule: string;
+        };
         /** ProfileOut */
         ProfileOut: {
             /** Max Model Ram Mb */
@@ -1771,6 +1884,31 @@ export interface components {
          * @enum {string}
          */
         Provenance: "brd_fact" | "user_answer" | "assumption" | "recommendation";
+        /** QuestionOut */
+        QuestionOut: {
+            /** Allow Not Needed */
+            allow_not_needed: boolean;
+            /** Allow Other */
+            allow_other: boolean;
+            /** Category */
+            category: string;
+            /** Evidence */
+            evidence: string[];
+            /** Impact Rank */
+            impact_rank: number;
+            /** Item Keys */
+            item_keys: string[];
+            /** Kind */
+            kind: string;
+            /** Options */
+            options: string[];
+            /** Prompt */
+            prompt: string;
+            /** Question Id */
+            question_id: string;
+            /** Reason */
+            reason: string;
+        };
         /** RecipeOutcomeOut */
         RecipeOutcomeOut: {
             /** Duration Ms */
@@ -1839,6 +1977,52 @@ export interface components {
          * @enum {string}
          */
         RequirementType: "functional" | "non_functional";
+        /** RequirementsOut */
+        RequirementsOut: {
+            /** Items */
+            items: components["schemas"]["PolicyItemOut"][];
+            /** Merged */
+            merged?: components["schemas"]["MergedItemOut"][];
+            /** Needs Form */
+            needs_form: boolean;
+            /** Overflow */
+            overflow: string[];
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            /** Review Id */
+            review_id: string;
+            /** Spec Checksum */
+            spec_checksum?: string | null;
+            /** Spec Version Id */
+            spec_version_id?: string | null;
+            /** Submitted */
+            submitted: boolean;
+            /** Summary */
+            summary?: {
+                [key: string]: components["schemas"]["SummaryItemOut"][];
+            };
+            /** Unresolved */
+            unresolved?: string[];
+        };
+        /** ResolutionIn */
+        ResolutionIn: {
+            /**
+             * Exclude
+             * @default false
+             */
+            exclude: boolean;
+            /** Text */
+            text?: string | null;
+        };
+        /** ResolutionOut */
+        ResolutionOut: {
+            /** Run Id */
+            run_id: string;
+            /** Spec Version Id */
+            spec_version_id: string;
+            /** Unresolved */
+            unresolved: string[];
+        };
         /** Role */
         Role: {
             /** Answer Id */
@@ -2087,6 +2271,17 @@ export interface components {
             start_ts: string;
             /** Status */
             status: string;
+        };
+        /** SummaryItemOut */
+        SummaryItemOut: {
+            /** Key */
+            key?: string | null;
+            /** Source */
+            source: string;
+            /** Source Ref */
+            source_ref?: string | null;
+            /** Text */
+            text: string;
         };
         /** TaskOut */
         TaskOut: {
@@ -3582,6 +3777,87 @@ export interface operations {
             };
         };
     };
+    run_clarification_submit_api_projects__project_id__runs__run_id__clarification_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClarificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClarificationOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Origin or role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed in the run's current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Answer does not fit the question */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     run_events_api_projects__project_id__runs__run_id__events_get: {
         parameters: {
             query?: {
@@ -4276,6 +4552,165 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_requirements_api_projects__project_id__runs__run_id__requirements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementsOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Origin or role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed in the run's current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Answer does not fit the question */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_requirement_resolve_api_projects__project_id__runs__run_id__requirements_items__item_key__resolution_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+                item_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolutionOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Origin or role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not allowed in the run's current state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Answer does not fit the question */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Rate limit exceeded */

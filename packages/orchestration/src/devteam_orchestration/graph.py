@@ -77,6 +77,7 @@ from devteam_core.contracts.statuses import AgentRole, ApprovalType, GateName, R
 from devteam_core.contracts.tasks import AgentTask
 from devteam_core.ids import new_id
 from devteam_harness.approvals import ApprovalDeniedError
+from devteam_orchestration import requirements as requirements_flow
 from devteam_orchestration import services
 from devteam_orchestration.runtime import Runtime
 from devteam_orchestration.steps import (
@@ -92,13 +93,15 @@ from devteam_orchestration.steps import (
 )
 from devteam_services.analysis.reduce import reduce_analyses
 from devteam_services.analysis.render import analysis_checksum, render_analysis
+from devteam_services.spec_freeze import render_confirmed
 from devteam_state.machines import transition_run
-from devteam_state.models import AgentTaskRow, AuditEvent, RunEventRow
+from devteam_state.models import AgentTaskRow, AuditEvent, RunEventRow, SpecVersionRow
 from devteam_state.repositories import analysis as analysis_repo
 from devteam_state.repositories import audit, documents, runs
 from devteam_state.repositories import audit as audit_repo
 from devteam_state.repositories import feasibility as feasibility_repo
 from devteam_state.repositories import orchestration as orch
+from devteam_state.repositories import requirements as req_repo
 from devteam_state.repositories import spec_versions as specs
 
 N = NodeName
@@ -150,6 +153,8 @@ class GraphState(TypedDict, total=False):
     spec_checksum: str
     feasibility_approval_id: str
     feasibility_report_id: str
+    requirements_review_id: str
+    clarification_submission_id: str
     project_approval_id: str
     publish_approval_id: str
     publish_declined: bool
@@ -185,6 +190,8 @@ class StateUpdate(BaseModel):
     spec_checksum: _Sha | None = None
     feasibility_approval_id: _Id | None = None
     feasibility_report_id: _Id | None = None
+    requirements_review_id: _Id | None = None
+    clarification_submission_id: _Id | None = None
     project_approval_id: _Id | None = None
     publish_approval_id: _Id | None = None
     publish_declined: bool | None = None
@@ -633,6 +640,20 @@ class Nodes:
         # Part G: requirements blocked by feasibility leave the scope before the spec is drafted (reason kept)
         blocked, item_ids = self._feasibility_scope(state)
         keys = tuple(k for k in analysed if k not in blocked)
+        # Part I: criticality by code (Requirements Policy Engine); one clarification form at most
+        review = requirements_flow.ensure_review(
+            rt.sessions,
+            project_id=project_id,
+            run_id=run_id,
+            analysis_task_id=state["analysis_task_id"],
+            analysis=analysis,
+            feasibility_report_id=state.get("feasibility_report_id"),
+            clock=rt.clock,
+        )
+        submission_id = state.get("clarification_submission_id")
+        if review.needs_form and not submission_id:
+            return {"requirements_review_id": review.id, "route": N.CLARIFICATION_FORM.value}
+        answers_submitted = submission_id is not None
 
         def build(task_id: str) -> AgentTask:
             return AgentTask(
@@ -648,7 +669,11 @@ class Nodes:
 
         task_id = ensure_task(rt, node=N.REQUIREMENTS_FINALIZER.value, scope="consolidate", build=build)
         given = RequirementsFinalizerInput(
-            project_id=project_id, run_id=run_id, requirement_ids=keys, feasibility_item_ids=item_ids
+            project_id=project_id,
+            run_id=run_id,
+            requirement_ids=keys,
+            feasibility_item_ids=item_ids,
+            answers_submitted=answers_submitted,
         )
         outcome = run_task(
             rt,
@@ -668,6 +693,8 @@ class Nodes:
             "finalizer_task_id": task_id,
             "blocked_by_feasibility": sorted(k for k in analysed if k in blocked),
             "feasibility_report_id": state.get("feasibility_report_id"),
+            "requirements_review_id": review.id,
+            "clarification_submission_id": submission_id,
         }
         key = orch.effect_key(run_id, N.REQUIREMENTS_FINALIZER.value, "spec_draft")
         with rt.sessions.begin() as session:
@@ -680,6 +707,14 @@ class Nodes:
                 clock=rt.clock,
             )
             if effect.result_ref is None:
+                stored_review = req_repo.get_review(session, project_id, review.id)
+                assert stored_review is not None  # noqa: S101 - created above for this run
+                payload = requirements_flow.compose_payload(
+                    session,
+                    project_id=project_id,
+                    base=payload,
+                    merged=requirements_flow.merged_for(session, stored_review),
+                )
                 draft = specs.create_draft(
                     session, project_id=project_id, run_id=run_id, payload=payload, clock=rt.clock
                 )
@@ -689,8 +724,8 @@ class Nodes:
                 row = specs.get_spec_version(session, project_id, effect.result_ref)
                 assert row is not None  # noqa: S101 - written in the same transaction as the effect
                 draft_id, checksum = row.id, row.checksum
-        # No critical-gap producer exists before Part I, so the clarification form is never needed here.
         return {
+            "requirements_review_id": review.id,
             "finalizer_task_id": task_id,
             "draft_spec_version_id": draft_id,
             "draft_spec_checksum": checksum,
@@ -726,7 +761,17 @@ class Nodes:
             assert row is not None and run is not None  # noqa: S101 - verified by freeze_spec
             run.spec_version_id, run.spec_checksum = row.id, row.checksum
             checksum, payload = row.checksum, dict(row.payload)
+            confirmed = render_confirmed(
+                payload,
+                version=row.version,
+                checksum=row.checksum,
+                approved_by=row.approved_by or "?",
+                frozen_at=row.frozen_at.isoformat() if row.frozen_at else "?",
+            )
         self._write_requirements(state, payload)
+        self.rt.files_for(state["project_id"]).write_text(
+            "generated/spec/REQUIREMENTS_CONFIRMED.md", confirmed
+        )
         return {"spec_version_id": draft_id, "spec_checksum": checksum}
 
     def _write_requirements(self, state: GraphState, payload: dict[str, Any]) -> None:
@@ -779,12 +824,12 @@ class Nodes:
             _audit(rt, state, "gate.refused", "denied", gate=gate.value, code="gate.wrong_target")
             raise StepError("gate.wrong_target", "the decision belongs to another run or gate")
         if gate is GateName.CLARIFICATION_FORM:
-            raise StepError("gate.unavailable", "clarification submissions are available from Part I")
+            return self._clarified(state, resume.submission_id)
         if gate is GateName.CHANGE_APPROVAL:
             raise StepError("gate.unavailable", "change requests are available from Part Q")
         approval_type = GATE_APPROVAL[gate]
         if gate is GateName.PROJECT_APPROVAL:
-            version, checksum = state.get("draft_spec_version_id"), state.get("draft_spec_checksum")
+            version, checksum = self._current_draft(state)
         elif gate is GateName.PUBLISH_APPROVAL:
             version, checksum = state.get("spec_version_id"), state.get("spec_checksum")
         else:
@@ -823,7 +868,52 @@ class Nodes:
             GateName.PROJECT_APPROVAL: N.FREEZE_SPEC,
             GateName.PUBLISH_APPROVAL: N.GITHUB_DEPLOYER,
         }[gate]
-        return {field: resume.approval_id, "route": approved_next.value}
+        update: dict[str, Any] = {field: resume.approval_id, "route": approved_next.value}
+        if gate is GateName.PROJECT_APPROVAL:
+            update["draft_spec_version_id"], update["draft_spec_checksum"] = version, checksum
+        return update
+
+    def _clarified(self, state: GraphState, submission_id: str | None) -> dict[str, Any]:
+        """Re-read the single submission by ID: it must belong to this run's review (Spec §5.4)."""
+        with self.rt.sessions() as session:
+            row = req_repo.get_submission(session, state["project_id"], submission_id or "-")
+            review = req_repo.review_for_run(session, state["project_id"], state["run_id"])
+        if row is None or review is None or row.review_id != review.id or row.run_id != state["run_id"]:
+            _audit(
+                self.rt,
+                state,
+                "gate.refused",
+                "denied",
+                gate="clarification_form",
+                code="gate.bad_submission",
+            )
+            raise StepError("gate.bad_submission", "the clarification submission does not belong to this run")
+        if state.get("clarification_submission_id"):
+            raise StepError("clarification.second_round", "a second clarification round is not allowed")
+        return {"clarification_submission_id": row.id, "route": N.REQUIREMENTS_FINALIZER.value}
+
+    def _current_draft(self, state: GraphState) -> tuple[str | None, str | None]:
+        """The latest draft of this run (inline edits create new versions); refuses unresolved items."""
+        with self.rt.sessions() as session:
+            row = session.scalars(
+                select(SpecVersionRow)
+                .where(
+                    SpecVersionRow.project_id == state["project_id"],
+                    SpecVersionRow.run_id == state["run_id"],
+                    SpecVersionRow.status == specs.DRAFT,
+                )
+                .order_by(SpecVersionRow.version.desc())
+            ).first()
+            if row is None:
+                return state.get("draft_spec_version_id"), state.get("draft_spec_checksum")
+            if row.payload.get("unresolved"):
+                _audit(self.rt, state, "gate.refused", "denied", gate="project_approval",
+                       code="approval.unresolved_critical")  # fmt: skip
+                raise StepError(
+                    "approval.unresolved_critical",
+                    "critical items are unresolved; resolve or exclude them first",
+                )
+            return row.id, row.checksum
 
     def _proceed_problem(self, state: GraphState) -> tuple[str, str] | None:
         """D-63, re-checked at the gate (the run command checks first): never proceed at "nothing to build";

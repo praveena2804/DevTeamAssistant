@@ -4,6 +4,21 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 **Versioning:** SemVer, pre-1.0. Each approved part bumps the minor version (Part A = 0.1.0, B = 0.2.0, …, R = 0.18.0); fixes to an approved part bump the patch version. The accepted MVP is `1.0.0-mvp`. Git tags: `vX.Y.Z` plus `part-<letter>-approved` (roadmap §16.2).
 
+## Unreleased — Part I: Requirements Finalizer, Clarification, Approval & Spec Freeze (G-I criteria met 2026-12-11; owner approval pending)
+
+### Added
+
+- Requirements Policy Engine: criticality decided by code (Spec §5.4.1/§5.4.2, material-impact rule, conflicts always critical); one consolidated question set, sorted by impact and capped at 12
+- Single clarification form (database, API and graph enforce one submission); "Other" and "Not needed" answers; unanswered items are left out; unsure answers are highlighted and block approval
+- Source-tagged Project Understanding summary; inline resolution creates a new draft version; approval is refused server-side while anything is unresolved and binds to the latest draft
+- Spec freeze writes `generated/spec/REQUIREMENTS_CONFIRMED.md` (version, checksum, approver, time)
+- Requirements review page (form, summary, inline decisions, approve/reject) and three API routes
+- E2E-5: Spec scenarios #1–#8 (fake model in CI; real local model run recorded)
+
+### Fixed
+
+- The refusal audit of a repeated clarification submission was lost with the rolled-back transaction; it is now kept
+
 ## Unreleased — Part H: BRD Analyst (G-H approved 2026-12-11, AP-030; untagged)
 
 ### Added

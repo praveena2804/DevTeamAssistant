@@ -194,6 +194,7 @@ def submit_gate_decision(
         version_id: str | None = None
         checksum: str | None = None
         report_id: str | None = None
+        pending: list[str] = []
         if gate is GateName.FEASIBILITY_DECISION:
             report_id = _check_feasibility(session, project_id, run_id, decision, acknowledge_low_coverage)
         if gate is GateName.PROJECT_APPROVAL:
@@ -201,8 +202,17 @@ def submit_gate_decision(
             if draft is None:
                 raise CommandError("gate.no_spec", "There is no specification draft to approve.")
             version_id, checksum = draft.id, draft.checksum
+            pending = list(draft.payload.get("unresolved", []))
         elif gate is GateName.PUBLISH_APPROVAL:
             version_id, checksum = run.spec_version_id, run.spec_checksum
+    if gate is GateName.PROJECT_APPROVAL and decision is ApprovalDecision.APPROVED and pending:
+        # Spec §5.4 / HC-13: approval stays disabled server-side while a critical item is unresolved
+        _record(sessions, principal.id, project_id, UNRESOLVED_REFUSED, "spec_version", version_id or "-",
+                run_id, clock, {"unresolved": pending[:50]})  # fmt: skip
+        raise CommandError(
+            "approval.unresolved_critical",
+            f"{len(pending)} critical item(s) are unresolved: resolve or exclude each before approving.",
+        )
     if report_id is not None and acknowledge_low_coverage and decision is ApprovalDecision.APPROVED:
         _record(
             sessions, principal.id, project_id, ACKNOWLEDGED, "feasibility_report", report_id, run_id, clock
@@ -233,6 +243,7 @@ def submit_gate_decision(
 
 
 ACKNOWLEDGED = "feasibility.low_coverage_acknowledged"
+UNRESOLVED_REFUSED = "approval.unresolved_critical_refused"
 DECISION_REASON = "feasibility.decision_reason"
 
 

@@ -21,6 +21,7 @@ from devteam_core.contracts.orchestration import NodeName
 from devteam_core.contracts.records import ApprovalDecision, SubstitutionState
 from devteam_core.contracts.statuses import AgentRole, ApprovalType, GateName, RunStatus
 from devteam_orchestration import commands
+from devteam_orchestration import requirements as requirements_flow
 from devteam_orchestration.execution import advance
 from devteam_state.models import AgentTaskRow, AuditEvent, FeasibilityReportRow, Run
 from devteam_state.repositories import feasibility as repo
@@ -79,6 +80,18 @@ def resume_gate(env: Env, approval_id: str) -> Any:
                    payload=payload)  # fmt: skip
 
 
+def pass_clarification(env: Env, result: Any) -> Any:
+    """Part I: unsupported technology is a critical item, so the run first waits at the single clarification
+    form. Submitting it unanswered excludes those items (never guessed) and resumes the Finalizer."""
+    assert (result.result, result.pending_gate) == ("waiting_for_human", "clarification_form")
+    submission = requirements_flow.submit_clarification(
+        env.sessions, env.owner, project_id=env.project_id, run_id=env.run_id, answers=[]
+    )
+    payload = {"run_id": env.run_id, "gate": "clarification_form", "submission_id": submission}
+    return advance(env.rt, env.graph, project_id=env.project_id, run_id=env.run_id, kind="gate_decision",
+                   payload=payload)  # fmt: skip
+
+
 def run_row(env: Env) -> Run:
     with env.sessions() as session:
         run = session.get(Run, env.run_id)
@@ -128,7 +141,7 @@ def test_low_coverage_needs_an_explicit_acknowledgement_then_proceeds(env: Env) 
     approval = decide(env, ApprovalDecision.APPROVED, acknowledge_low_coverage=True)
     (ack,) = audits(env, "feasibility.low_coverage_acknowledged")
     assert ack.target_id == stored.report.report_id and ack.principal_id == env.owner.id
-    result = resume_gate(env, approval)
+    result = pass_clarification(env, resume_gate(env, approval))
     assert result.result == "waiting_for_resources"  # the finalizer needs the (offline) model
     assert env.graph.get_state(_config(env)).values["feasibility_approval_id"] == approval
 
@@ -136,7 +149,9 @@ def test_low_coverage_needs_an_explicit_acknowledgement_then_proceeds(env: Env) 
 def test_blocked_requirements_leave_the_scope_given_to_the_finalizer(env: Env) -> None:
     stored = to_gate(env, "mixed")  # Stripe blocks FR-003, Azure AD blocks FR-004
     assert set(stored.report.blocked_keys) == {"FR-003", "FR-004"}
-    resume_gate(env, decide(env, ApprovalDecision.APPROVED, acknowledge_low_coverage=True))
+    pass_clarification(
+        env, resume_gate(env, decide(env, ApprovalDecision.APPROVED, acknowledge_low_coverage=True))
+    )
     with env.sessions() as session:
         task = session.scalars(
             select(AgentTaskRow).where(

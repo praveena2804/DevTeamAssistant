@@ -19,15 +19,15 @@
 | Item | Value |
 |---|---|
 | Current milestone | **M2 Discovery / M3 Build**: G-G approved; Parts H, I and J authorised as one continuous implementation cycle |
-| Current part | **Part H complete; G-H passed and owner-approved (AP-030, 2026-12-11).** Final v12 eight-case CPU run met every D-12 minimum (VR-031). Part I in progress on `part/h-i-j-requirements-architecture`; Part J follows. |
+| Current part | **Part H approved (AP-030). Part I complete: G-I criteria met (VR-032), owner approval pending.** Part J in progress under AP-030 on `part/h-i-j-requirements-architecture`. |
 | Overall status | Parts A–E approved and released (v0.1.0–v0.5.0); Part F approved (AP-025), merge/version/tag pending an explicit owner instruction. AC-F-01…AC-F-05 met (`docs/parts/PART-F-COMPLETION-REPORT.md`) |
-| Last completed activity | Part H v12 remediation and final eight-case CPU-only evaluation (2026-12-11): schema/citations/forbidden/term recall 1.00, checklist recall 0.75 (≥0.70), max 104.3 s (≤150 s), exact digest before/after, minimum free RAM 3,883.8 MB. `docs/parts/PART-H-COMPLETION-REPORT.md`. |
+| Last completed activity | Part I implemented and validated (2026-12-11): policy engine, single clarification form, source-tagged summary, inline resolution, server-enforced approval, freeze with `REQUIREMENTS_CONFIRMED.md`, UI, E2E-5 (fake and real model); fast suite 2825 passed / 1 skipped. `docs/parts/PART-I-COMPLETION-REPORT.md`. |
 | Code written | Parts A–D plus Part E: `devteam_harness.sandbox` (engine, TLS, spec, runner, guard, images, licences, recipes, results, service, tools), `budgets/resource_lease.py`, migration `0007_sandbox`, services `integration_builder`, `migration_runner`, `test_runner`, `templates`, `sandbox/images/**`, `templates/target_apps/**`, sandbox API and UI |
 | Dependencies installed | Python (uv, `uv.lock`), npm (`package-lock.json`), Gitleaks; Ollama 0.40.16 with `qwen2.5:3b`, `qwen2.5-coder:3b`, `qwen2.5:1.5b` (and others, unused) |
 | Git / GitHub operations | Pushed to `origin` (AP-022, TR-0132): `main` (Part E merged, final record), `part/b-intake`, `part/c-harness-core`, `part/d-orchestration`, `part/e-sandbox`; tags `v0.1.0`…`v0.5.0` and `part-a-approved`…`part-e-approved` identical locally and on GitHub. No force-push. The spec `.docx` is not committed (D-34); **Part G:** `part/g-catalog-feasibility` pushed (TR-0160; not merged, not tagged) |
-| Tests executed | TR-0001 through TR-0196 |
-| Blocking items | None for Part H. Part I/J proceed under AP-030 (no further approvals requested for covered decisions). |
-| Next authorised action | Complete Part I (AP-028, AP-030), then Part J. No Part K, merge, tag or release. |
+| Tests executed | TR-0001 through TR-0203 |
+| Blocking items | G-I owner approval pending (VR-032); KI-061 owner decision (RAM admission margin). Neither blocks Part J under AP-030. |
+| Next authorised action | Complete Part J under AP-030 (planner, architecture/contract, freeze). No Part K, merge, tag or release. |
 
 ---
 
@@ -56,8 +56,8 @@
 | F | LLM Gateway, Model Routing, Context & Memory, and RAG | M1 | **Approved** (not merged/tagged: owner instruction) | G-F | 2026-11-25 (AP-023) | 2026-11-26 (AP-025) | branch `part/f-gateway-rag` (pushed, `b0db053`) |
 | G | Capability Catalog & Feasibility Gate | M2 | **Approved** (VR-021) | G-G | 2026-11-26 (AP-026) | 2026-12-01 (AP-028) | branch `part/g-catalog-feasibility` (pushed; unmerged/unreleased) |
 | H | BRD Analyst | M2 | **Approved** (G-H passed, VR-031) | G-H | 2026-12-01 (AP-028 authorization); D-12 amended 2026-12-03 (AP-029) | 2026-12-11 (AP-030) | `part/h-i-j-requirements-architecture` (no tag) |
-| I | Requirements Finalizer, Clarification, Approval & Spec Freeze | M2 | **In progress** | G-I | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
-| J | Head Agent Planner & Architecture Agent | M3 | **Not started; follows Part I** | G-J | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
+| I | Requirements Finalizer, Clarification, Approval & Spec Freeze | M2 | **Complete; G-I criteria met (VR-032), owner approval pending** | G-I | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
+| J | Head Agent Planner & Architecture Agent | M3 | **In progress** (AP-030) | G-J | 2026-12-01 (AP-028 authorization) | — | `part/h-i-j-requirements-architecture` |
 | K | Database Developer & Backend Developer | M3 | Not started | G-K | — | — | — |
 | L | Frontend Developer & Integration/Build Service | M3 | Not started | G-L | — | — | — |
 | M | Testing & Validation Agent & Evidence Capture | M4 | Not started | G-M | — | — | — |
@@ -1024,3 +1024,28 @@ The already-started concise prompt v9 was completed against the unchanged eight-
 | DV-040 | Remediation was done through decoding and configuration, not the prompt or budget: `frequency_penalty` 0.3 (a new optional `ModelParams` field; the contract schema was regenerated, additive only) and `slow_after_s` 135. Prompt, schema, budgets, dataset, labels and thresholds are unchanged. This falls within AP-030 ("resolve the failures within the existing free/open-source constraints"). Recorded for owner visibility. |
 | KI-060 | Evidence quotes are thin, and one diagnostic output echoed the few-shot example. The `ambiguous-sql` and `power-apps-deployment` checklists are all-false. Not gated; nothing unvalidated is persisted. Candidate for a later prompt revision with its own evaluation. Open. |
 | KI-050/051/058/059 | Resolved: thresholds set (AP-029/AP-030), remediation applied (DV-040), G-H passed (VR-031). |
+
+### Part I implementation and validation (2026-12-11)
+
+| ID | Record |
+|---|---|
+| CH-0157 | `packages/services/src/devteam_services/requirements_policy/__init__.py` (new): Requirements Policy Engine (criticality table per Spec §5.4.1/§5.4.2 and the material-impact regex; questions merged, sorted and capped at 12; answer merge; unsure detection; resolution; JSON round trips). Test: `packages/services/tests/test_requirements_policy.py` (new). Req: FR-013…FR-015. |
+| CH-0158 | `packages/services/src/devteam_services/spec_freeze/__init__.py` (new): source-tagged summary (`SECTIONS`, `SOURCE_TAGS`, `build_summary`, `untagged_items`) and `render_confirmed` for `REQUIREMENTS_CONFIRMED.md`. Req: FR-016, AC-I-03/04. |
+| CH-0159 | `packages/state/src/devteam_state/migrations/versions/0012_requirements_review.py` (new): `requirements_reviews` (unique run), `clarification_submissions` (unique review), `requirement_resolutions` (unique review+item, action check), all append-only. Models in `devteam_state/models/__init__.py` (`RequirementsReviewRow`, `ClarificationSubmissionRow`, `RequirementResolutionRow`); repository `repositories/requirements.py` (new). Tests: `tests/integration/test_migrations.py`, `apps/api/tests/test_system.py` (head 0012). |
+| CH-0160 | `packages/orchestration/src/devteam_orchestration/requirements.py` (new): `ensure_review`, `compose_payload`, `submit_clarification` (one submission, gate resume job), `resolve_item` (new draft per inline decision), `RequirementsCommandError`. |
+| CH-0161 | `packages/orchestration/src/devteam_orchestration/graph.py`: `GraphState`/`StateUpdate` gain `requirements_review_id` and `clarification_submission_id`; `requirements_finalizer` runs the policy review and routes to `clarification_form` only when needed; `_clarified` re-reads the submission (`gate.bad_submission` refused and audited); `_current_draft` binds approval to the latest draft and refuses unresolved items (`approval.unresolved_critical`); `freeze_spec` writes `generated/spec/REQUIREMENTS_CONFIRMED.md`. `commands.py` `submit_gate_decision` refuses approval while items are unresolved (`approval.unresolved_critical_refused` audit). Tests: `packages/orchestration/tests/test_graph.py`, `tests/integration/test_feasibility_graph.py` (`pass_clarification` helper). |
+| CH-0162 | `apps/api/src/devteam_api/routers/requirements.py` (new; registered in `main.py`): `GET …/requirements`, `POST …/clarification`, `POST …/requirements/items/{item_key}/resolution`. `apps/api/openapi.json` regenerated; `tests/security/test_api_security.py` inventory updated. |
+| CH-0163 | Web: `apps/web/src/pages/RequirementsPage.tsx` (new; form, source-tagged summary, inline resolve, approve/reject); `App.tsx` route; `RunPage.tsx` gate panel links (clarification form; summary for project approval, buttons kept); `api/client.ts` (`getRequirements`, `submitClarification`, `resolveRequirementItem`, types); `api/schema.d.ts` regenerated (`npm run gen:api`). Test: `apps/web/src/pages/PartI.test.tsx` (new). |
+| CH-0164 | Tests (new): `tests/integration/test_requirements_flow.py` (10), `tests/integration/test_requirements_api.py` (5), `tests/e2e/test_e2e_5_requirements.py` (4, fake model, scenarios #3–#8), `tests/e2e/test_e2e_5_requirements_llm.py` (1, `llm`/`slow`, real local model, the gateway margin set to the 1,933 MB safeguard). |
+| CH-0165 | `docs/parts/PART-I-COMPLETION-REPORT.md` (new; includes the M2 milestone report); Working Plan §20 Part I checkboxes; CHANGELOG; Run 43. |
+| CH-0166 | Bug fix (found by `test_requirements_api.py`): `requirements.py` `submit_clarification`/`_refused`. The refusal audit of a second submission was written in the transaction that was then rolled back. It is now written in its own transaction. |
+| TR-0197 | Web: `npm --prefix apps/web run typecheck` passed; `run lint` passed; `test` 8 files, 31 passed; `run build` passed. |
+| TR-0198 | `uv run pytest -q tests/integration/test_requirements_api.py tests/integration/test_requirements_flow.py packages/services/tests/test_requirements_policy.py` (external basetemp): first run 1 failed (CH-0166) and 4 passed in the API file; after the fix, 73 passed. |
+| TR-0199 | `uv run pytest -q tests/e2e/test_e2e_5_requirements.py`: 4 passed (after two test-side assertion corrections: the actual router refusal text, and the Markdown-escaped approver ID). |
+| TR-0200 | `DEVTEAM_E2E_OLLAMA_URL=http://127.0.0.1:11435 uv run pytest -q tests/e2e/test_e2e_5_requirements_llm.py -m llm` (CPU-only isolated Ollama): <br>- **Attempt 1:** failed in the test itself (pause set before the gate step, so no freeze). <br>- **Attempt 2:** functional pass, but minimum free RAM was 1,499.9 MB < 1,933 MB, so the test failed (KI-061). <br>- **Attempt 3:** gateway admission margin set to the safeguard: 1 passed. `qwen2.5:3b`, 10.8 s, valid output; minimum free RAM 2,627.3 MB; spec frozen, checksum `7c50cfb1…`. |
+| TR-0201 | `uv run pytest -q tests/integration/test_requirements_flow.py -k cancel`: 2 passed. |
+| TR-0202 | `uv run pytest -m "not llm and not docker and not slow and not acceptance" -q -p no:cacheprovider --basetemp=<scratchpad>`: **2825 passed, 1 skipped, 103 deselected** (388 s). The skip is `tests/security/test_file_service.py:175`: symlink creation is not permitted on this machine. Regression A–I. |
+| TR-0203 | `uv run ruff check .` and `ruff format --check .`: passed. `uv run mypy packages apps scripts`: no issues (237 files). `uv run lint-imports`: 20 kept. `check_agent_count.py` and `check_agent_rules.py`: passed. |
+| VR-032 | **G-I criteria met** (AC-I-01…05; `docs/parts/PART-I-COMPLETION-REPORT.md` §2–§3). **G-I owner approval pending**: not inferred. Part J proceeds under AP-030 ("proceed directly with Part I and then Part J"). |
+| DV-041 | Clarification questions are phrased by deterministic templates; no LLM phrasing (the roadmap limits the LLM to phrasing; none is used). `requirements_finalizer.draft_questions` stays declared but unused. |
+| KI-061 | The gateway admits a model at free RAM ≥ peak + `ram_margin_mb` (512). On this 16 GB machine, an admitted `qwen2.5:3b` call left 1,499.9 MB, below the 1,933 MB safeguard. Proposal: `ram_margin_mb: 1933` (or measured footprints). This changes routing for every agent, so it is **open for owner decision**; not changed. |

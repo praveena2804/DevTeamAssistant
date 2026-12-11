@@ -48,6 +48,11 @@ export type CatalogEntry = Schemas["CatalogEntryOut"];
 export type IndexStatus = Schemas["IndexStatusOut"];
 export type IndexJob = Schemas["IndexJobOut"];
 export type ModelCall = Schemas["ModelCallOut"];
+export type Requirements = Schemas["RequirementsOut"];
+export type RequirementQuestion = Schemas["QuestionOut"];
+export type ClarificationAnswer = Schemas["AnswerIn"];
+export type ClarificationOut = Schemas["ClarificationOut"];
+export type ResolutionOut = Schemas["ResolutionOut"];
 
 export class ApiError extends Error {
   readonly status: number;
@@ -191,6 +196,21 @@ export const getBrdAnalysis = (projectId: string, runId: string, signal?: AbortS
   request<BrdAnalysis>(`${runPath(projectId, runId)}/analysis`, opt(signal));
 export const brdAnalysisReportUrl = (projectId: string, runId: string) =>
   `${runPath(projectId, runId)}/analysis/report.md`;
+// ---------------------------------------------------------------- requirements (Part I)
+export const getRequirements = (projectId: string, runId: string, signal?: AbortSignal) =>
+  request<Requirements>(`${runPath(projectId, runId)}/requirements`, opt(signal));
+export const submitClarification = (projectId: string, runId: string, answers: ClarificationAnswer[]) =>
+  request<ClarificationOut>(`${runPath(projectId, runId)}/clarification`, { method: "POST", json: { answers } });
+export const resolveRequirementItem = (
+  projectId: string,
+  runId: string,
+  itemKey: string,
+  resolution: { text?: string; exclude?: boolean },
+) =>
+  request<ResolutionOut>(
+    `${runPath(projectId, runId)}/requirements/items/${encodeURIComponent(itemKey)}/resolution`,
+    { method: "POST", json: resolution },
+  );
 export const listRunTasks = (projectId: string, runId: string, signal?: AbortSignal) =>
   request<RunTask[]>(`${runPath(projectId, runId)}/tasks`, opt(signal));
 export const listRunEvents = (projectId: string, runId: string, after: number, signal?: AbortSignal) =>

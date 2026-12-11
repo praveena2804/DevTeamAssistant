@@ -19,6 +19,7 @@ import { ErrorNotice } from "../components/ErrorNotice";
 const TERMINAL = new Set(["completed", "cancelled", "failed", "blocked"]);
 const GATE_TITLES: Record<string, string> = {
   feasibility_decision: "Feasibility decision",
+  clarification_form: "Answer the clarification questions",
   project_approval: "Approve the project understanding",
   publish_approval: "Publish decision",
 };
@@ -143,8 +144,17 @@ function GatePanel({ projectId, run, onDecided }: { projectId: string; run: RunD
       <p><Link to={`/projects/${projectId}/runs/${run.id}/analysis`}>Open BRD analysis</Link></p>
       {info.gate === "feasibility_decision" ? (
         <Link to={`/projects/${projectId}/runs/${run.id}/feasibility`}>Open the feasibility report and decide</Link>
+      ) : info.gate === "clarification_form" ? (
+        <Link to={`/projects/${projectId}/runs/${run.id}/requirements`}>Open the clarification form (one submission)</Link>
       ) : (
         <>
+          {info.gate === "project_approval" && (
+            <p>
+              <Link to={`/projects/${projectId}/runs/${run.id}/requirements`}>
+                Review the source-tagged project understanding and resolve highlighted items
+              </Link>
+            </p>
+          )}
           <button type="button" onClick={() => void decide(info, "approved")} disabled={busy}>
             Approve
           </button>{" "}

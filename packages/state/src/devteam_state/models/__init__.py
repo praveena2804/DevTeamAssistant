@@ -10,6 +10,7 @@ from typing import Any
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     DateTime,
     Float,
     ForeignKey,
@@ -651,6 +652,57 @@ class BrdAnalysisRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
+class RequirementsReviewRow(Base):
+    """Part I: the Requirements Policy Engine's classified items and questions for one run (append-only)."""
+
+    __tablename__ = "requirements_reviews"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id"), index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), unique=True)
+    analysis_task_id: Mapped[str] = mapped_column(String(40))
+    items: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    questions: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    overflow: Mapped[list[str]] = mapped_column(JSON)
+    needs_form: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ClarificationSubmissionRow(Base):
+    """Part I: the single clarification submission of a run (unique per review; append-only)."""
+
+    __tablename__ = "clarification_submissions"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id"), index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
+    review_id: Mapped[str] = mapped_column(ForeignKey("requirements_reviews.id"), unique=True)
+    submitted_by: Mapped[str] = mapped_column(String(40))
+    answers: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class RequirementResolutionRow(Base):
+    """Part I: an inline decision on the approval screen for one highlighted item (append-only)."""
+
+    __tablename__ = "requirement_resolutions"
+    __table_args__ = (
+        UniqueConstraint("review_id", "item_key", name="uq_requirement_resolutions_review_item"),
+        CheckConstraint("action IN ('answer', 'exclude')", name="action_values"),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id"), index=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), index=True)
+    review_id: Mapped[str] = mapped_column(ForeignKey("requirements_reviews.id"))
+    item_key: Mapped[str] = mapped_column(String(40))
+    action: Mapped[str] = mapped_column(String(10))
+    text: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    decided_by: Mapped[str] = mapped_column(String(40))
+    spec_version_id: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 __all__ = [
     "NAMING_CONVENTION",
     "AgentOutputRow",
@@ -660,6 +712,7 @@ __all__ = [
     "AuditEvent",
     "Base",
     "BrdAnalysisRow",
+    "ClarificationSubmissionRow",
     "DocumentChunk",
     "EmbeddingCacheRow",
     "FeasibilityEffectRow",
@@ -675,6 +728,8 @@ __all__ = [
     "RagCollectionRow",
     "RagIndexDocumentRow",
     "RagIndexJobRow",
+    "RequirementResolutionRow",
+    "RequirementsReviewRow",
     "ResourceLock",
     "Run",
     "RunEventRow",
