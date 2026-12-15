@@ -1,0 +1,9 @@
+{
+  "case_id": "with-non-functional",
+  "operation_id": "head.plan_tasks",
+  "slot": "instruct",
+  "output_schema": "PlanDraft",
+  "data_label": "build_scope",
+  "data": "Approved specification version: spv_01M9HEAD0EVA00000000000004\nIn-scope requirement keys (7):\nBR-001\nFR-001\nFR-002\nFR-003\nFR-004\nNFR-001\nNFR-002\nBuild agents: architect, database_developer, backend_developer, frontend_developer, tester.",
+  "description": "Functional, rule and non-functional keys"
+}

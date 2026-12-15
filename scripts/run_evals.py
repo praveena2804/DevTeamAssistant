@@ -12,16 +12,21 @@ from __future__ import annotations
 
 import argparse
 import sys
+from typing import Any
 
+from pydantic import ValidationError
+
+from devteam_agents.head.planner import BUILD_AGENTS, draft_problems
 from devteam_core.config import load_settings
 from devteam_core.contracts import CONTRACT_MODELS
+from devteam_core.contracts.drafts import PlanDraft
 from devteam_core.contracts.llm import ModelParams
 from devteam_core.contracts.statuses import AgentRole
 from devteam_core.logging import configure_logging
 from devteam_core.paths import find_repo_root
 from devteam_harness.budgets import BudgetProfile
 from devteam_harness.budgets.jobs import JobBudget, JobLimits
-from devteam_harness.evaluation import Runner, write_report
+from devteam_harness.evaluation import CaseScorer, EvalCase, Expected, Runner, write_report
 from devteam_harness.guardrails.input import InputGuard
 from devteam_harness.prompts.files import build_file_registries, code_root
 from devteam_orchestration.runtime import build_runtime
@@ -41,6 +46,33 @@ def params_for_profile(profile: BudgetProfile) -> ModelParams:
         temperature=0.0,
         seed=7,
     )
+
+
+def head_plan_scores(_case: EvalCase, expected: Expected, parsed: dict[str, Any] | None) -> dict[str, float]:
+    """KI-062: score a Head planner answer with the production code checks (first answer, no feedback).
+
+    ``plan_accepted`` 1 when ``draft_problems`` finds nothing; ``key_coverage`` the share of in-scope keys
+    some step carries; ``agent_coverage`` the share of the five build agents that have a step.
+    """
+    zero = {"plan_accepted": 0.0, "key_coverage": 0.0, "agent_coverage": 0.0}
+    if parsed is None:
+        return zero
+    try:
+        draft = PlanDraft.model_validate(parsed)
+    except ValidationError:
+        return zero
+    scope = set(expected.scope_keys)
+    covered = {key for step in draft.steps for key in step.requirement_ids} & scope
+    agents = set(BUILD_AGENTS.split(", "))
+    present = {AgentRole(step.agent).value for step in draft.steps} & agents
+    return {
+        "plan_accepted": 0.0 if draft_problems(draft, expected.scope_keys) else 1.0,
+        "key_coverage": len(covered) / len(scope) if scope else 1.0,
+        "agent_coverage": len(present) / len(agents),
+    }
+
+
+CASE_SCORERS: dict[AgentRole, CaseScorer] = {AgentRole.HEAD: head_plan_scores}
 
 
 def evaluation_job_limits() -> JobLimits:
@@ -91,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             params=params_for_profile(
                 runtime.budgets.profile(runtime.registry.get(AgentRole(args.agent)).budget_profile)
             ),
+            case_scorer=CASE_SCORERS.get(AgentRole(args.agent)),
         )
         root = code_root()
         card = runner.run(AgentRole(args.agent), prompt_id, version, args.dataset, root / "evals")

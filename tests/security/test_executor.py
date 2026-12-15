@@ -582,3 +582,49 @@ def test_profile_decoding_settings_reach_the_model_request(tmp_path: Path) -> No
     plain.run(plain.add_task(), _model_loop(plain, 1))
     params = plain.provider.requests[0].params
     assert (params.num_threads, params.frequency_penalty) == (None, None)
+
+
+def test_a_task_without_its_own_profile_uses_the_profile_its_agent_declares(tmp_path: Path) -> None:
+    """KI-063: the graph creates BRD Analyst tasks without naming a budget profile. They must still run
+    with the profile the agent declares (``brd_analyst``: the evaluated 2,304-token answer, 5,632 context,
+    10 threads and the anti-repetition penalty), not the generic 1,024-token default that cut its JSON
+    short."""
+    from devteam_core.contracts.agents import BrdAnalystInput  # noqa: PLC0415
+    from devteam_harness.prompts import PromptTemplate  # noqa: PLC0415
+
+    stack = make_stack(tmp_path, script=("{}",))
+    pinned = stack.executor._s.registry.get(AgentRole.BRD_ANALYST).prompt_version
+    stack.executor._s.prompts.register(PromptTemplate.create("brd_analyst.system", pinned, "Answer in JSON."))
+    task = stack.add_task(AgentRole.BRD_ANALYST, operation="analyse_section", permitted=())
+    assert task.budget_profile == "default"
+    given = BrdAnalystInput(
+        project_id=task.project_id,
+        run_id=task.run_id,
+        document_ids=("doc_" + "0" * 26,),
+        chunk_ids=("chk_" + "0" * 26,),
+    )
+
+    def behaviour(ctx: AgentContext, _given: AgentIO) -> Any:
+        ctx.llm.generate("analyse_section", DataItem("brd_material", "[1] The library lends books."))
+        return "stop here"
+
+    stack.run(task, behaviour, stage=Stage.ANALYSIS, spec_approved=False, given=given)
+    declared = stack.budgets.budgets.profile("brd_analyst")
+    params = stack.provider.requests[0].params
+    assert (params.max_output_tokens, params.context_window) == (2304, 5632)
+    assert (params.max_output_tokens, params.context_window) == (
+        declared.max_output_tokens,
+        declared.context_window,
+    )
+    assert (params.num_threads, params.frequency_penalty) == (10, 0.3)
+
+
+def test_a_profile_named_by_the_task_still_wins_over_the_agent_declaration(tmp_path: Path) -> None:
+    stack = make_stack(tmp_path, script=("{}",))
+    task = stack.add_task(budget_profile="brd_analyst")  # a backend task whose agent declares "default"
+    stack.run(task, _model_loop(stack, 1))
+    assert stack.provider.requests[0].params.max_output_tokens == 2304
+
+    plain = make_stack(tmp_path / "plain", script=("{}",))
+    plain.run(plain.add_task(), _model_loop(plain, 1))
+    assert plain.provider.requests[0].params.max_output_tokens == 1024  # agent and task both "default"

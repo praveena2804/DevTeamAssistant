@@ -20,8 +20,9 @@ import pytest
 from sqlalchemy import func, select
 
 from devteam_core.contracts.records import ApprovalDecision
-from devteam_core.contracts.statuses import GateName, RunStatus
+from devteam_core.contracts.statuses import AgentRole, GateName, RunStatus, TaskStatus
 from devteam_orchestration import commands
+from devteam_orchestration import requirements as flow
 from devteam_state.models import (
     AgentTaskRow,
     AuditEvent,
@@ -96,6 +97,12 @@ def _decide_pending(env: Env, decided: set[str]) -> bool:
         return False
     if run.pending_gate in decided:
         return False
+    if run.pending_gate == GateName.CLARIFICATION_FORM.value:  # Part I: one submission, nothing answered
+        flow.submit_clarification(
+            env.sessions, env.owner, project_id=env.project_id, run_id=env.run_id, answers=[]
+        )
+        decided.add(run.pending_gate)
+        return True
     commands.submit_gate_decision(
         env.sessions,
         env.rt.approvals,
@@ -151,9 +158,19 @@ def test_kill_and_restart_resumes_without_repeating_work(tmp_path: Path) -> None
 
     with env.sessions() as session:
         tasks = list(session.scalars(select(AgentTaskRow).where(AgentTaskRow.run_id == env.run_id)))
-        by_agent = {t.agent_type: t for t in tasks}
-        assert len(tasks) == len(by_agent) == 9  # one task per agent step: none was created twice
-        assert {t.status for t in tasks} == {"completed"}
+        steps = {(t.agent_type, t.operation_id): t for t in tasks}
+        assert len(tasks) == len(steps)  # one task per agent step: none was created twice
+        assert {t.agent_type for t in tasks} == {r.value for r in AgentRole} - {"debugger_reviewer"}
+        by_agent = {t.agent_type: t for t in tasks if t.operation_id != "head.plan_tasks"}
+        # Part J: the Head Agent's model plan task completes, or fails into the disclosed template fallback
+        [planner] = [t for t in tasks if t.operation_id == "head.plan_tasks"]
+        fallbacks = list(
+            session.scalars(select(AuditEvent).where(AuditEvent.action == "plan.template_fallback"))
+        )
+        assert planner.status == TaskStatus.COMPLETED.value or (
+            planner.status == TaskStatus.FAILED.value and len(fallbacks) == 1
+        )
+        assert {t.status for t in tasks if t is not planner} == {"completed"}
         db_dev = by_agent["database_developer"]
         attempts = [
             a.status

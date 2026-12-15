@@ -24,6 +24,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from devteam_core.config import Settings
+from devteam_core.contracts.statuses import AgentRole
 from tests.conftest import bearer, create_project, upload
 from tests.fixtures import brds
 from tests.fixtures.harness import REPO_ROOT
@@ -100,9 +101,16 @@ def test_full_run_through_the_api_and_a_real_worker(  # noqa: PLR0915 - one end-
             status = detail["status"]
             if status in {"completed", "blocked", "failed", "cancelled"}:
                 break
-            if status == "waiting_for_human" and detail["pending_gate"] and len(decided) < 3:
+            if status == "waiting_for_human" and detail["pending_gate"] and len(decided) < 4:
                 gate = detail["pending_gate"]
-                if not decided or decided[-1] != f"{gate}@{detail['updated_at']}":
+                if gate == "clarification_form" and not any(d.startswith(gate) for d in decided):
+                    # Part I: the single submission (nothing answered: those items are left out of the build)
+                    answer = client.post(
+                        f"{base}/clarification", json={"answers": []}, headers=bearer(client)
+                    )
+                    assert answer.status_code == 201, answer.text
+                    decided.append(f"{gate}@{detail['updated_at']}")
+                elif not decided or decided[-1] != f"{gate}@{detail['updated_at']}":
                     info = client.get(f"{base}/gate", headers=bearer(client)).json()
                     if gate == "project_approval":
                         assert info["requirements"], info  # the person sees what they approve
@@ -121,15 +129,27 @@ def test_full_run_through_the_api_and_a_real_worker(  # noqa: PLR0915 - one end-
             worker.kill()
             worker.wait(timeout=30)
 
-    assert [d.split("@")[0] for d in decided] == [
+    gates = [d.split("@")[0] for d in decided]
+    # Part I: the clarification form appears only when the analysis has critical questions
+    assert [g for g in gates if g != "clarification_form"] == [
         "feasibility_decision",
         "project_approval",
         "publish_approval",
     ]
+    assert gates.count("clarification_form") <= 1 and gates[0] == "feasibility_decision"
     assert not net_log.exists() or net_log.read_text(encoding="utf-8") == ""  # no outbound connection
 
     tasks = client.get(f"{base}/tasks", headers=bearer(client)).json()
-    assert {t["status"] for t in tasks} == {"completed"} and len(tasks) == 9
+    # Part J: the Head Agent plans (model plan, or a disclosed template fallback) and summarises
+    planner = [t for t in tasks if t["operation_id"] == "head.plan_tasks"]
+    assert len(planner) == 1
+    others = [t for t in tasks if t["operation_id"] != "head.plan_tasks"]
+    assert {t["status"] for t in others} == {"completed"}
+    assert {t["agent"] for t in tasks} == {r.value for r in AgentRole} - {"debugger_reviewer"}
+    assert len({(t["agent"], t["operation_id"]) for t in tasks}) == len(tasks)  # no step twice
+    if planner[0]["status"] != "completed":  # only with the disclosed fallback (Part J, D-05)
+        plan = client.get(f"{base}/plan", headers=bearer(client)).json()
+        assert planner[0]["status"] == "failed" and plan["fallback"] is True, plan
     assert all(t["harness_verified"] is False for t in tasks)
 
     with client.stream("GET", f"{base}/events/stream", headers=bearer(client)) as stream:

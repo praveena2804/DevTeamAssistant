@@ -26,12 +26,12 @@ def test_brd_analyst_uses_its_scoped_generation_budget() -> None:
     assert SPEC.budget_profile == "brd_analyst"
 
 
-def _context(parsed: dict[str, Any]) -> AgentContext:
+def _context(parsed: dict[str, Any], source: str = SOURCE) -> AgentContext:
     def call_tool(_tool: str, _version: int, _args: dict[str, Any]) -> ToolAnswer:
         return ToolAnswer(
             ok=True,
             value={
-                "chunks": [{"chunk_id": CHUNK, "text": SOURCE}],
+                "chunks": [{"chunk_id": CHUNK, "text": source}],
                 "total": 1,
             },
         )
@@ -99,6 +99,55 @@ def test_analyst_drops_invented_quotes_and_out_of_range_citations() -> None:
     assert isinstance(output, dict)
     assert output["requirements"] == []
     assert len(output["checklist"]) == 13
+
+
+def test_analyst_keeps_only_technologies_and_integrations_the_excerpt_names() -> None:
+    """KI-064: a technology need or an integration is kept only if its cited excerpt contains its name.
+    Names copied from instructions ("SQLite") or invented systems ("library system") are dropped."""
+    source = "The library web application uses React 18 and FastAPI and sends reminders through Twilio."
+    parsed = {
+        **_draft(quote=None),
+        "technology_needs": [
+            {"layer": "frontend", "name": "React 18", "evidence": 1},
+            {"layer": "backend", "name": "fastapi", "evidence": 1},
+            {"layer": "frontend", "name": "React", "evidence": 1},
+            {"layer": "database", "name": "SQLite", "evidence": 1},
+            {"layer": "frontend", "name": "Reactive", "evidence": 1},
+            {"layer": "backend", "name": "FastAPI", "evidence": 2},
+        ],
+        "integrations": [
+            {"name": "Twilio", "description": "Sends reminders", "evidence": 1},
+            {"name": "library system", "description": "Connects to lending", "evidence": 1},
+        ],
+    }
+    ctx = _context(parsed, source)
+    output = Behaviour().run(ctx, ctx.input)
+    assert isinstance(output, dict)
+    assert [t["name"] for t in output["technology_needs"]] == ["React 18", "fastapi", "React"]
+    assert [i["name"] for i in output["integrations"]] == ["Twilio"]
+
+
+def test_analyst_never_reports_its_own_data_entities_as_integrations_or_technologies() -> None:
+    """KI-064: "loan" was both a data entity and an "integration"; the solution's data is neither."""
+    source = "Members borrow books. Each loan is stored in PostgreSQL and loans sync to Twilio."
+    parsed = {
+        **_draft(quote=None),
+        "entities": [{"name": "Loan", "attributes": [], "relationships": [], "evidence": 1}],
+        "technology_needs": [
+            {"layer": "database", "name": "loan", "evidence": 1},
+            {"layer": "database", "name": "PostgreSQL", "evidence": 1},
+        ],
+        "integrations": [
+            {"name": "loans", "description": "The loan records", "evidence": 1},
+            {"name": "Twilio", "description": "Loans sync to it", "evidence": 1},
+        ],
+    }
+    ctx = _context(parsed, source)
+    output = Behaviour().run(ctx, ctx.input)
+    assert isinstance(output, dict)
+    assert [e["name"] for e in output["entities"]] == ["Loan"]
+    assert [t["name"] for t in output["technology_needs"]] == ["PostgreSQL"]
+    assert [i["name"] for i in output["integrations"]] == ["Twilio"]
 
 
 def test_analyst_does_not_mark_checklist_found_without_valid_evidence() -> None:

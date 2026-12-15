@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "agent": "brd_analyst",
+  "prompt_id": "brd_analyst.system",
+  "prompt_version": 15,
+  "prompt_hash": "1eb695ceb5732e0dcb5724012efb6447a45a9989f315322cdf72a4d7311fd045",
+  "model_tag": "qwen2.5:1.5b",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "dataset": "baseline",
+  "dataset_sha256": "db59bc4edfc3a18a4cab644e6145b23325e2a8ed2b89c26237d83dcd27dba3f3",
+  "expectation_sha256": "8b7c296a89a015174b52bb1136f9790542d5e2330006e7839a47f7a92cfac338",
+  "created_at": "2026-12-14T12:03:41.019799Z",
+  "cases": [
+    {
+      "case_id": "ambiguous-sql",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 0.0,
+        "checklist_precision": 0.0
+      },
+      "duration_ms": 40843
+    },
+    {
+      "case_id": "complete-well-structured",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.6153846153846154
+      },
+      "duration_ms": 83687
+    },
+    {
+      "case_id": "contradictory-requirements",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.38461538461538464
+      },
+      "duration_ms": 68422
+    },
+    {
+      "case_id": "explicit-rules-acceptance",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.75
+      },
+      "duration_ms": 43765
+    },
+    {
+      "case_id": "missing-roles-data-rules",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.46153846153846156
+      },
+      "duration_ms": 78969
+    },
+    {
+      "case_id": "mixed-supported-unsupported",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.6153846153846154
+      },
+      "duration_ms": 77750
+    },
+    {
+      "case_id": "power-apps-deployment",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.5384615384615384
+      },
+      "duration_ms": 69390
+    },
+    {
+      "case_id": "unsupported-backend-database",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "citation_validity": 1.0,
+        "term_recall": 1.0,
+        "no_forbidden_terms": 1.0,
+        "checklist_recall": 1.0,
+        "checklist_precision": 0.46153846153846156
+      },
+      "duration_ms": 64734
+    }
+  ],
+  "totals": {
+    "checklist_precision": 0.4784,
+    "checklist_recall": 0.875,
+    "citation_validity": 1.0,
+    "no_forbidden_terms": 1.0,
+    "schema_valid": 1.0,
+    "term_recall": 1.0,
+    "cases": 8.0
+  }
+}

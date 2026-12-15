@@ -1,0 +1,9 @@
+{
+  "case_id": "library-with-rules",
+  "operation_id": "head.plan_tasks",
+  "slot": "instruct",
+  "output_schema": "PlanDraft",
+  "data_label": "build_scope",
+  "data": "Approved specification version: spv_01M9HEAD0EVA00000000000003\nIn-scope requirement keys (5):\nBR-001\nBR-002\nFR-001\nFR-002\nFR-003\nBuild agents: architect, database_developer, backend_developer, frontend_developer, tester.",
+  "description": "Library Lending with its two business rules"
+}

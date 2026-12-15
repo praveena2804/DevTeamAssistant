@@ -14,7 +14,7 @@ SPEC = AgentSpec(
     default_slot=ModelSlot.INSTRUCT,
     operations=(OperationSpec(operation_id="brd_analyst.analyse_section", output_schema="AnalysisDraft"),),
     prompt_id="brd_analyst.system",
-    prompt_version=12,
+    prompt_version=15,
     input_model=BrdAnalystInput,
     output_model=BrdAnalystOutput,
     tools=("read_extracted_document", "search_project_knowledge"),

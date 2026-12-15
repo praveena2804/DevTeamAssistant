@@ -1,0 +1,9 @@
+{
+  "case_id": "twenty-keys",
+  "operation_id": "head.plan_tasks",
+  "slot": "instruct",
+  "output_schema": "PlanDraft",
+  "data_label": "build_scope",
+  "data": "Approved specification version: spv_01M9HEAD0EVA00000000000006\nIn-scope requirement keys (20):\nBR-001\nBR-002\nBR-003\nBR-004\nFR-001\nFR-002\nFR-003\nFR-004\nFR-005\nFR-006\nFR-007\nFR-008\nFR-009\nFR-010\nFR-011\nFR-012\nNFR-001\nNFR-002\nNFR-003\nNFR-004\nBuild agents: architect, database_developer, backend_developer, frontend_developer, tester.",
+  "description": "A larger scope of twenty keys"
+}

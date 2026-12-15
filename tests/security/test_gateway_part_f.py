@@ -131,7 +131,7 @@ def make_rig(tmp_path: Path) -> Iterator[Callable[..., Rig]]:
 
         def factory(
             *,
-            free_ram: int = 64_000,
+            free_ram: int | Callable[[list[str]], int] = 64_000,
             total_s: float = 100,
             slow_s: float = 90,
             embedding: str = "emb",
@@ -183,7 +183,7 @@ def make_rig(tmp_path: Path) -> Iterator[Callable[..., Rig]]:
                 response_cache=ResponseCache(stack.sessions),
                 embedding_cache=EmbeddingCache(stack.sessions),
                 options=GatewayOptions(response_cache=response_cache, unload_verify_s=0.2, cancel_wait_s=5),
-                free_ram=lambda: free_ram,
+                free_ram=(lambda: free_ram(loaded)) if callable(free_ram) else (lambda: free_ram),
             )
             rig = Rig(stack, gateway, provider, mock, chat, embed, unload, loaded)
             rigs.append(rig)
@@ -354,6 +354,37 @@ def test_too_little_memory_for_every_model_waits(make_rig: Callable[..., Rig]) -
     with pytest.raises(ResourceUnavailableError, match=r"model\.ram"):
         _generate(rig)
     assert rig.chat.call_count == 0
+
+
+def test_a_resident_model_is_released_when_that_makes_room_for_the_call(make_rig: Callable[..., Rig]) -> None:
+    """KI-061: a loaded model's memory is not free, so the margin check would count it twice and refuse even
+    the same model again. When the check fails with a model resident, the gateway unloads it (one model in
+    memory anyway), measures again and admits the call only if real free RAM now covers peak + margin."""
+    rig = make_rig(free_ram=lambda loaded: 2_000 if loaded else 3_000)  # code:3b needs 2150+500
+    rig.loaded.append("code:3b")
+    rig.chat.mock(return_value=_ok())
+    response = _generate(rig)
+    assert response.model_id == "code:3b" and [b["model"] for b in rig.bodies()] == ["code:3b"]
+    assert [json.loads(c.request.content) for c in rig.unload.calls] == [
+        {"model": "code:3b", "keep_alive": 0}
+    ]
+
+
+def test_a_resident_model_stays_warm_when_memory_already_suffices(make_rig: Callable[..., Rig]) -> None:
+    rig = make_rig(free_ram=lambda loaded: 3_000)
+    rig.loaded.append("code:3b")
+    rig.chat.mock(return_value=_ok())
+    assert _generate(rig).model_id == "code:3b"
+    assert rig.unload.call_count == 0 and rig.loaded == ["code:3b"]
+
+
+def test_releasing_resident_models_never_bypasses_the_margin(make_rig: Callable[..., Rig]) -> None:
+    rig = make_rig(free_ram=lambda loaded: 400 if loaded else 1_500)  # even small:1b needs 1200+500
+    rig.loaded.append("code:3b")
+    rig.chat.mock(return_value=_ok())
+    with pytest.raises(ResourceUnavailableError, match=r"model\.ram"):
+        _generate(rig)
+    assert rig.chat.call_count == 0 and rig.loaded == []
 
 
 def test_circuit_breaker_skips_a_failing_model(make_rig: Callable[..., Rig]) -> None:

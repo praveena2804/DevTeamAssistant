@@ -1,0 +1,9 @@
+{
+  "case_id": "library-functional",
+  "operation_id": "head.plan_tasks",
+  "slot": "instruct",
+  "output_schema": "PlanDraft",
+  "data_label": "build_scope",
+  "data": "Approved specification version: spv_01M9HEAD0EVA00000000000002\nIn-scope requirement keys (3):\nFR-001\nFR-002\nFR-003\nBuild agents: architect, database_developer, backend_developer, frontend_developer, tester.",
+  "description": "The Library Lending fixture's three functional requirements"
+}

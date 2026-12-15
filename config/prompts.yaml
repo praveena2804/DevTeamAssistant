@@ -1,7 +1,7 @@
 schema_version: 1
 prompts:
   brd_analyst.system:
-    active: 12
+    active: 15
     eval_required: true
     released:
       1: b76bde95ce7564cf01ca0bcb878f819254b6ae5b5821c45c39731e125eb2523a
@@ -16,6 +16,9 @@ prompts:
       10: bfd9b167526fa7c6ad1d3f66a930c5a7a31143b023670a6bc99318f07624f312
       11: eaebc32023543b68fdabd770b2df9c752c947c2c8c5531ce35e16308d135a960
       12: 4f9c338ef65109eec21230e11291b0ed2b7d2585071dd8f2c947f97b790afde4
+      13: 134649f96e23b31ef3fb1f76819fc501a3968bf2e5c2bdb89753c315b9d487d6
+      14: 57af4db1a5d6de608701716782cc3c2acfc8dcbd79812d429bd400fd1766db0a
+      15: 1eb695ceb5732e0dcb5724012efb6447a45a9989f315322cdf72a4d7311fd045
   requirements_finalizer.system:
     active: 1
     eval_required: false
@@ -23,7 +26,7 @@ prompts:
       1: e26451daeaf5dd8f9c36560d62041f8d8679f068ce336992be81d8d1e55c36db
   head.system:
     active: 3
-    eval_required: false
+    eval_required: true             # KI-062: evals/datasets/head/plan, gate rules in scripts/check_eval_gate.py
     released:
       1: c74128fc2dc0ca074d89fe0c3b3cf1509aae9572741d2f2aea5e1d53364e7a7d
       2: e0b252fb1a35713c7f9b8890b9a9cb982c6a831b180a54c04dbb0d7c31fab099

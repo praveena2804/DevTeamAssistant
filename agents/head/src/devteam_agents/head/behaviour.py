@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from devteam_agents.head.planner import draft_problems, tasks_from_draft
+from devteam_agents.head.planner import draft_problems, plan_brief, tasks_from_draft
 from devteam_core.contracts.agents import HeadInput, HeadOutput
 from devteam_core.contracts.drafts import PlanDraft, SummaryDraft
 from devteam_core.contracts.tasks import TaskPlan
@@ -44,12 +44,7 @@ class Behaviour:
         return output.model_dump(mode="json")
 
     def plan(self, ctx: AgentContext, given: HeadInput) -> dict[str, Any] | str:
-        keys = "\n".join(given.in_scope_keys) or "(none)"
-        brief = (
-            f"Approved specification version: {given.spec_version_id}\n"
-            f"In-scope requirement keys ({len(given.in_scope_keys)}):\n{keys}\n"
-            "Build agents: architect, database_developer, backend_developer, frontend_developer, tester."
-        )
+        brief = plan_brief(given.spec_version_id, given.in_scope_keys)
         answer = ctx.llm.generate("plan_tasks", DataItem("build_scope", brief))
         if not answer.valid or answer.parsed is None:
             return answer.text

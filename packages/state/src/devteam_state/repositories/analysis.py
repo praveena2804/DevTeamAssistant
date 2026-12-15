@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -33,6 +34,10 @@ def save(
     if (output.project_id, output.run_id) != (project_id, run_id):
         raise ValueError("analysis output belongs to another project or run")
     payload = output.model_dump(mode="json")
+    try:  # an output built with ``model_copy`` was never validated: what is stored must load again (KI-063)
+        BrdAnalystOutput.model_validate(payload)
+    except ValidationError as exc:
+        raise ValueError("the analysis is not a valid BrdAnalystOutput; it is never stored") from exc
     digest = checksum(payload)
     existing = session.get(BrdAnalysisRow, analysis_id)
     if existing is not None:

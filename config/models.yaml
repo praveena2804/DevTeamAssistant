@@ -4,7 +4,7 @@
 # Models are never downloaded by the platform: the owner installs them with `ollama pull`.
 schema_version: 1
 default_slot: instruct                    # precedence rule 4 (global default)
-ram_margin_mb: 512                        # free RAM required on top of a model's peak before a call
+ram_margin_mb: 1933                       # free RAM kept on top of a model's peak before a call: the 1,933 MB safeguard (KI-061, owner 2026-12-14)
 
 models:
   qwen2.5:3b:

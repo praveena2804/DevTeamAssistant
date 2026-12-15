@@ -25,6 +25,20 @@ from devteam_core.ids import new_id
 _STAGES = {stage.role: stage for stage in TEMPLATE}
 
 
+BUILD_AGENTS = "architect, database_developer, backend_developer, frontend_developer, tester"
+
+
+def plan_brief(spec_version_id: str, in_scope_keys: Iterable[str]) -> str:
+    """The DATA the planner model is given (also the exact text of every ``head/plan`` evaluation case)."""
+    keys = tuple(in_scope_keys)
+    listed = "\n".join(keys) or "(none)"
+    return (
+        f"Approved specification version: {spec_version_id}\n"
+        f"In-scope requirement keys ({len(keys)}):\n{listed}\n"
+        f"Build agents: {BUILD_AGENTS}."
+    )
+
+
 def draft_problems(draft: PlanDraft, in_scope_keys: Iterable[str]) -> list[str]:
     """Why a draft cannot become a plan (empty when it can). Deterministic; no model."""
     scope = set(in_scope_keys)

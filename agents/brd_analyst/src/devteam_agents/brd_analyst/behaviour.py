@@ -106,6 +106,30 @@ def _citations(
     return tuple(refs)
 
 
+_TRAILING_VERSION = re.compile(r"\s+v?[0-9]+(\.[0-9x*]+)*$")
+
+
+def _named_in(name: str, number: int, pieces: list[tuple[str, str, str]]) -> bool:
+    """A technology need or an integration is a thing the BRD *names*: its name (or the name without a
+    trailing version, "React 18" -> "react") must occur as words in the excerpt it cites. A name the excerpt
+    does not contain is not a BRD fact (KI-064: names copied from instructions, or invented systems) and the
+    record is dropped like a record with an invented quote."""
+    if not 1 <= number <= len(pieces):
+        return False
+    text = _normalise(pieces[number - 1][2])
+    full = _normalise(name)
+    for candidate in {full, _TRAILING_VERSION.sub("", full).strip()}:
+        if candidate and re.search(rf"(?<!\w){re.escape(candidate)}(?!\w)", text):
+            return True
+    return False
+
+
+def _data_key(name: str) -> str:
+    """Comparison key for "is this the solution's own data?": case, spacing and a plural "s" ignored."""
+    key = _normalise(name)
+    return key[:-1] if key.endswith("s") and len(key) > 3 else key
+
+
 class Behaviour:
     def run(self, ctx: AgentContext, given: Any) -> dict[str, Any] | str:  # noqa: PLR0912, PLR0915
         assert isinstance(given, BrdAnalystInput)  # noqa: S101 - the executor checked the contract
@@ -223,10 +247,16 @@ class Behaviour:
                         source_refs=(ref,),
                     )
                 )
+        # The solution's own data is never an external system or a technology (KI-064: "loan", "catalogue")
+        own_data = {_data_key(entity.name) for entity in entities}
         integrations: list[Integration] = []
         for integration_draft in draft.integrations:
             ref = one(integration_draft.evidence, integration_draft.quote)
-            if ref is not None:
+            if (
+                ref is not None
+                and _named_in(integration_draft.name, integration_draft.evidence, pieces)
+                and _data_key(integration_draft.name) not in own_data
+            ):
                 integrations.append(
                     Integration(
                         integration_id=new_id("itg"),
@@ -241,7 +271,11 @@ class Behaviour:
         technologies: list[TechnologyNeed] = []
         for technology_draft in draft.technology_needs:
             ref = one(technology_draft.evidence, technology_draft.quote)
-            if ref is not None:
+            if (
+                ref is not None
+                and _named_in(technology_draft.name, technology_draft.evidence, pieces)
+                and _data_key(technology_draft.name) not in own_data
+            ):
                 technologies.append(
                     TechnologyNeed(
                         tech_id=new_id("tec"),

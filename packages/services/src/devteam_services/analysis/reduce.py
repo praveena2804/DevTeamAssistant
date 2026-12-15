@@ -156,7 +156,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         "entities",
         lambda item: _key(item.name),
         "entity_id",
-        "ENT",
+        "ent",
         version_scope,
         field_updates=_merge_entity_fields,
     )
@@ -165,7 +165,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         "workflows",
         lambda item: _key(item.name) + ":" + _key(item.description),
         "workflow_id",
-        "WFL",
+        "wfl",
         version_scope,
         field_updates=_merge_workflow_fields,
     )
@@ -174,7 +174,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         "integrations",
         lambda item: _key(item.name) + ":" + _key(item.description),
         "integration_id",
-        "INT",
+        "itg",
         version_scope,
         local_req_ids=local_req_ids,
     )
@@ -183,7 +183,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         "technology_needs",
         lambda item: f"{item.layer.value}:{_key(item.name)}:{item.version_spec or ''}",
         "tech_id",
-        "TEC",
+        "tec",
         version_scope,
         local_req_ids=local_req_ids,
     )
@@ -192,7 +192,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         "constraints",
         lambda item: f"{item.category.value}:{_key(item.description)}",
         "constraint_id",
-        "CON",
+        "con",
         version_scope,
     )
     gaps = _merge_named(
@@ -200,7 +200,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         "gaps",
         lambda item: f"{item.category.value}:{item.kind.value}:{_key(item.description)}",
         "gap_id",
-        "GAP",
+        "gap",
         version_scope,
     )
 
@@ -248,7 +248,7 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
                 source_refs=refs,
             )
         )
-    return BrdAnalystOutput(
+    reduced = BrdAnalystOutput(
         project_id=project_id,
         run_id=run_id,
         requirements=tuple(requirements),
@@ -264,6 +264,9 @@ def reduce_analyses(  # noqa: PLR0912, PLR0915 - explicit per-record merge prese
         gaps=tuple(gaps),
         checklist=tuple(checklist),
     )
+    # Records were re-keyed with ``model_copy``, which does not validate: check the whole result against the
+    # contract now, so an invalid analysis fails here and is never stored (KI-063: ``int_`` integration IDs).
+    return BrdAnalystOutput.model_validate(reduced.model_dump(mode="json"))
 
 
 def _merge_named(  # noqa: PLR0917 - dynamic record-family merge needs these explicit fields
@@ -285,7 +288,7 @@ def _merge_named(  # noqa: PLR0917 - dynamic record-family merge needs these exp
     for key in sorted(groups):
         group = groups[key]
         records = [item for _, item in group]
-        record_id = _stable_id(prefix.lower()[:3], key, version_scope)
+        record_id = _stable_id(prefix, key, version_scope)  # the contract's ID prefix, e.g. itg
         update: dict[str, Any] = {
             "source_refs": _refs(*(item.source_refs for item in records)),
             id_field: record_id,

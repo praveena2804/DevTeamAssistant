@@ -1,0 +1,9 @@
+{
+  "case_id": "twelve-keys",
+  "operation_id": "head.plan_tasks",
+  "slot": "instruct",
+  "output_schema": "PlanDraft",
+  "data_label": "build_scope",
+  "data": "Approved specification version: spv_01M9HEAD0EVA00000000000005\nIn-scope requirement keys (12):\nBR-001\nBR-002\nBR-003\nFR-001\nFR-002\nFR-003\nFR-004\nFR-005\nFR-006\nFR-007\nNFR-001\nNFR-002\nBuild agents: architect, database_developer, backend_developer, frontend_developer, tester.",
+  "description": "A medium scope of twelve keys"
+}

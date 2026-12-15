@@ -50,7 +50,7 @@ def test_models_settings_come_from_config_and_the_worker_inventory(
 
 def test_profile_limits_and_eval_status(client: TestClient) -> None:
     profile = client.get("/api/settings/profile", headers=bearer(client)).json()
-    assert profile["max_model_ram_mb"] > 0 and profile["ram_margin_mb"] == 512
+    assert profile["max_model_ram_mb"] > 0 and profile["ram_margin_mb"] == 1933  # KI-061 safeguard
     limits = client.get("/api/settings/limits", headers=bearer(client)).json()
     assert limits["rate_limits"]["agents"]["default"]["calls_per_minute"] == 12
     assert limits["rag"]["top_k"] == 6 and "build_memory_tokens" in limits["context"]
@@ -64,7 +64,8 @@ def test_profile_limits_and_eval_status(client: TestClient) -> None:
     problem = check_report(report, prompt_hash=prompt.released[prompt.active])
     expected_report = "matches" if problem is None else ("none" if problem == "no report" else problem)
     assert len(evals) == 10 and evals["brd_analyst.system"]["report"] == expected_report
-    assert evals["head.system"]["report"] == "none" and not evals["head.system"]["eval_required"]
+    assert evals["head.system"]["report"] == "matches" and evals["head.system"]["eval_required"]  # KI-062
+    assert evals["architect.system"]["report"] == "none" and not evals["architect.system"]["eval_required"]
 
 
 def test_an_upload_queues_an_index_job_and_a_rebuild_is_queued_once(

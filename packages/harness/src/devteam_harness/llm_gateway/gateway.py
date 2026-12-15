@@ -563,12 +563,33 @@ class LLMGateway:
             )
         peak = rung.entry.peak_ram_mb
         if peak is not None:
+            needed = peak + self._options.ram_margin_mb
             free = self._free_ram()
-            if free < peak + self._options.ram_margin_mb:
+            if free < needed and self._release_resident_models():
+                free = self._free_ram()  # measured again: no estimate of what the unload returned
+            if free < needed:
                 return ResourceUnavailableError(
-                    "model.ram", f"{free} MB free; '{rung.tag}' needs {peak + self._options.ram_margin_mb} MB"
+                    "model.ram", f"{free} MB free; '{rung.tag}' needs {needed} MB"
                 )
         return None
+
+    def _release_resident_models(self) -> bool:
+        """KI-061: a loaded model's memory is already missing from "free", so the margin check would count it
+        twice and refuse even the model that is loaded. Only one model is kept in memory anyway (the call
+        unloads any other), so before refusing, unload what is resident and let the caller measure again.
+        Never while another model call runs (the lock is only tried, not waited for). True if it unloaded."""
+        server = self._server()
+        if server is None or not MODEL_LOCK.acquire(blocking=False):
+            return False
+        try:
+            resident = list(server.loaded_models())
+            for model in resident:
+                server.unload(model)
+            if resident:
+                self._wait_unloaded(server, resident)
+            return bool(resident)
+        finally:
+            MODEL_LOCK.release()
 
     def _effective_timeout(
         self, rung: ModelChoice | None, budget: CallBudget

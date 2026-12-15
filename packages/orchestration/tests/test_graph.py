@@ -34,6 +34,7 @@ from devteam_core.contracts.orchestration import (
 from devteam_core.contracts.records import ApprovalDecision
 from devteam_core.contracts.statuses import AgentRole, ApprovalType, RunStatus, Stage, TaskStatus
 from devteam_orchestration import graph as graph_module
+from devteam_orchestration import requirements as flow
 from devteam_orchestration.execution import advance
 from devteam_orchestration.graph import StateUpdate, spec_problem
 from devteam_orchestration.steps import StepError
@@ -475,6 +476,19 @@ def drive(env: Env, *, stop_at: str | None = None) -> Any:
     while result.result == "waiting_for_human" and result.pending_gate != stop_at:
         gate = result.pending_gate
         assert gate is not None
+        if gate == "clarification_form":  # Part I: one submission; unanswered items are left out of the build
+            submission = flow.submit_clarification(
+                env.sessions, env.owner, project_id=env.project_id, run_id=env.run_id, answers=[]
+            )
+            result = advance(
+                env.rt,
+                env.graph,
+                project_id=env.project_id,
+                run_id=env.run_id,
+                kind="gate_decision",
+                payload={"run_id": env.run_id, "gate": gate, "submission_id": submission},
+            )
+            continue
         approval = _approve_gate(env, gate)
         result = advance(
             env.rt,

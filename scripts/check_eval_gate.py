@@ -9,7 +9,8 @@ For every **active** prompt version in ``config/prompts.yaml``:
 * ``eval_required: false`` (the Part D stub prompts until their agent part supplies a dataset) → listed as
   "not evaluated", never silently passed. A report that exists anyway is still checked and reported.
 
-Pass thresholds are not enforced here; they are set per agent part (D-12).
+Pass thresholds are set per agent part (D-12) and enforced here per agent (``RULES``); a required
+prompt whose agent has no thresholds fails.
 """
 
 from __future__ import annotations
@@ -17,7 +18,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from devteam_core.contracts.statuses import AgentRole
 from devteam_harness.evaluation import check_report, report_paths
@@ -25,17 +28,75 @@ from devteam_harness.prompts.files import eval_required, load_prompt_config
 
 REPO = Path(__file__).resolve().parents[1]
 
-# D-12 owner-approved quality thresholds. Checklist recall >= 0.70 retained by the owner (AP-030, 2026-12-11).
-APPROVED_MINIMUMS = {
-    "schema_valid": 1.00,
-    "citation_validity": 1.00,
-    "no_forbidden_terms": 1.00,
-    "term_recall": 0.95,
-    "checklist_recall": 0.70,
-}
-MAX_CASE_RUNTIME_MS = 150_000  # Owner approved CPU-only cap on 2026-12-03; supersedes 35 seconds.
-APPROVED_MODEL_TAG = "qwen2.5:1.5b"
-APPROVED_MODEL_DIGEST = "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+
+@dataclass(frozen=True)
+class GateRules:
+    """What a required report of one agent must show (thresholds are set per agent part, D-12)."""
+
+    minimums: dict[str, float]
+    cases: int
+    max_case_ms: int
+    model_tags: frozenset[str]  # every case and the report must use one of these
+    model_digest: str | None = None  # when set, the report's digest must match exactly
+    model_label: str = ""  # how the digest-pinned model is named in a failure
+
+
+# BRD Analyst (Part H): D-12 owner-approved thresholds; checklist recall >= 0.70 retained by the owner
+# (AP-030, 2026-12-11); 150 s CPU-only cap approved 2026-12-03 (supersedes 35 s); exact Qwen2.5:1.5b digest.
+BRD_ANALYST_RULES = GateRules(
+    minimums={
+        "schema_valid": 1.00,
+        "citation_validity": 1.00,
+        "no_forbidden_terms": 1.00,
+        "term_recall": 0.95,
+        "checklist_recall": 0.70,
+    },
+    cases=8,
+    max_case_ms=150_000,
+    model_tags=frozenset({"qwen2.5:1.5b"}),
+    model_digest="65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    model_label="Qwen2.5:1.5b",
+)
+# Head planner (Part J, KI-062; set before the first run, recorded for owner review): every answer
+# schema-valid; at least 3 of 4 FIRST answers pass every production code check (production also retries
+# with feedback and then falls back to the disclosed template plan); the instruct slot's approved models
+# (qwen2.5:3b, or its qwen2.5:1.5b fallback when the 1,933 MB safeguard does not admit the 3b); the 180 s
+# model call cap of config/budgets.yaml.
+HEAD_RULES = GateRules(
+    minimums={"schema_valid": 1.00, "plan_accepted": 0.75},
+    cases=8,
+    max_case_ms=180_000,
+    model_tags=frozenset({"qwen2.5:3b", "qwen2.5:1.5b"}),
+)
+RULES: dict[AgentRole, GateRules] = {AgentRole.BRD_ANALYST: BRD_ANALYST_RULES, AgentRole.HEAD: HEAD_RULES}
+
+
+def rule_failures(card: dict[str, Any], rules: GateRules) -> list[str]:
+    """Every way a parsed scorecard misses its agent's rules (empty when it meets them)."""
+    failures: list[str] = []
+    cases = card.get("cases", [])
+    if card.get("model_tag") not in rules.model_tags or any(
+        case.get("model_tag") not in rules.model_tags for case in cases
+    ):
+        failures.append(f"report does not use an approved model ({', '.join(sorted(rules.model_tags))})")
+    if rules.model_digest is not None and card.get("model_digest") != rules.model_digest:
+        failures.append(f"report does not use the approved {rules.model_label} model digest")
+    totals = card.get("totals", {})
+    failures.extend(
+        f"{metric} {totals.get(metric)!r} < {minimum:.2f}"
+        for metric, minimum in rules.minimums.items()
+        if not isinstance(totals.get(metric), (int, float)) or totals[metric] < minimum
+    )
+    if len(cases) != rules.cases:
+        failures.append(f"expected {rules.cases} cases, found {len(cases)}")
+    slow = [
+        f"{case.get('case_id')} {case.get('duration_ms')}ms"
+        for case in cases
+        if not isinstance(case.get("duration_ms"), int) or case["duration_ms"] > rules.max_case_ms
+    ]
+    if slow:
+        failures.append(f"runtime exceeds {rules.max_case_ms}ms: {', '.join(slow)}")
+    return failures
 
 
 def check(root: Path) -> tuple[bool, list[str]]:
@@ -47,50 +108,27 @@ def check(root: Path) -> tuple[bool, list[str]]:
         prompt_hash = config.prompts[prompt_id].released[version]
         report, _md = report_paths(root, agent, version)
         problem = check_report(report, prompt_hash=prompt_hash, evals_root=root / "evals", agent=agent)
-        if required:
-            failures = [problem] if problem is not None else []
-            try:
-                card = json.loads(report.read_text(encoding="utf-8"))
-                if agent is AgentRole.BRD_ANALYST and (
-                    card.get("model_tag") != APPROVED_MODEL_TAG
-                    or card.get("model_digest") != APPROVED_MODEL_DIGEST
-                    or any(case.get("model_tag") != APPROVED_MODEL_TAG for case in card.get("cases", []))
-                ):
-                    failures.append("report does not use the approved Qwen2.5:1.5b model digest")
-                failures.extend(
-                    f"{metric} {card.get('totals', {}).get(metric)!r} < {minimum:.2f}"
-                    for metric, minimum in APPROVED_MINIMUMS.items()
-                    if not isinstance(card.get("totals", {}).get(metric), (int, float))
-                    or card["totals"][metric] < minimum
-                )
-                slow = [
-                    f"{case.get('case_id')} {case.get('duration_ms')}ms"
-                    for case in card.get("cases", [])
-                    if not isinstance(case.get("duration_ms"), int)
-                    or case["duration_ms"] > MAX_CASE_RUNTIME_MS
-                ]
-                if len(card.get("cases", [])) != 8:
-                    failures.append(f"expected 8 cases, found {len(card.get('cases', []))}")
-                if slow:
-                    failures.append(f"runtime exceeds {MAX_CASE_RUNTIME_MS}ms: {', '.join(slow)}")
-                if failures:
-                    ok = False
-                    lines.append(f"FAIL  {prompt_id} v{version}: " + "; ".join(failures))
-                else:
-                    lines.append(
-                        f"PASS  {prompt_id} v{version}: approved metrics/runtime and prompt, dataset, "
-                        "expectation hashes match"
-                    )
-            except (OSError, ValueError, TypeError) as exc:
-                ok = False
-                details = "; ".join(failures)
-                lines.append(
-                    f"FAIL  {prompt_id} v{version}: {details}; cannot evaluate thresholds "
-                    f"({type(exc).__name__})"
-                )
-        else:
+        if not required:
             note = "" if problem == "no report" else f" (report present: {problem or 'matches'})"
             lines.append(f"SKIP  {prompt_id} v{version}: not evaluated (stub until its agent part){note}")
+            continue
+        failures = [problem] if problem is not None else []
+        rules = RULES.get(agent)
+        if rules is None:  # fail closed: a required evaluation without approved thresholds never passes
+            failures.append("no gate thresholds are defined for this agent")
+        elif problem != "no report":
+            try:
+                failures.extend(rule_failures(json.loads(report.read_text(encoding="utf-8")), rules))
+            except (OSError, ValueError, TypeError) as exc:
+                failures.append(f"cannot evaluate thresholds ({type(exc).__name__})")
+        if failures:
+            ok = False
+            lines.append(f"FAIL  {prompt_id} v{version}: " + "; ".join(failures))
+        else:
+            lines.append(
+                f"PASS  {prompt_id} v{version}: approved metrics/runtime and prompt, dataset, "
+                "expectation hashes match"
+            )
     return ok, lines
 
 

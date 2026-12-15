@@ -65,6 +65,11 @@ def test_mapping_is_exact_on_extracted_names_and_never_on_prose() -> None:
     assert both.key is None and both.ambiguous_categories == (C.FRONTEND, C.DEPLOYMENT)
     assert map_subject("SQL", (C.DATABASE,), None, catalog).ambiguous_database
     assert not map_subject("SQL", (C.FRONTEND,), None, catalog).ambiguous_database
+    # KI-064: a data store the model labelled "backend" is still database wording (D-64), never "not in the
+    # catalog"; an integration named "database" is not
+    assert map_subject("database", (C.BACKEND,), None, catalog).ambiguous_database
+    assert map_subject("FastAPI", (C.BACKEND,), None, catalog).key is K.FASTAPI_PYTHON
+    assert not map_subject("database", (C.INTEGRATION, C.AUTH), None, catalog).ambiguous_database
     assert normalise('"Angular" ') == "angular"
 
 

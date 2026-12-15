@@ -7,7 +7,9 @@
   ``JobBudget``: the active prompt (verified file registry) as the only trusted system message, the case data
   wrapped as untrusted by the input guard (exactly as the executor does). It never calls a provider.
 * **Scorers** are deterministic: schema validity, citation validity (every ``evidence`` number within the
-  case's material), required-term recall, forbidden-term absence, expected checklist findings.
+  case's material), required-term recall, forbidden-term absence, expected checklist findings. An agent's
+  own code checks can be added per case through ``case_scorer`` (the Head planner's ``draft_problems``,
+  KI-062); the harness never imports an agent, the caller injects it.
 * A **scorecard** (report) records the prompt ID/version/hash, the model tag and digest, the dataset hash,
   per-case scores and totals. Reports: ``evals/reports/<agent>-v<N>.json`` + ``docs/evals/<agent>-v<N>.md``.
 * The **CI eval gate** (``scripts/check_eval_gate.py``) requires a matching report for every active prompt
@@ -56,6 +58,7 @@ class Expected(_Strict):
     required_terms: tuple[str, ...] = ()
     forbidden_terms: tuple[str, ...] = ()
     expect_found: tuple[str, ...] = ()  # checklist categories that must be reported found (BRD Analyst)
+    scope_keys: tuple[str, ...] = ()  # requirement keys a plan must cover (Head planner, KI-062)
 
 
 class CaseResult(_Strict):
@@ -179,6 +182,9 @@ def expectation_hash(evals_root: Path, agent: AgentRole, dataset: str) -> str:
 
 # ----------------------------------------------------------------------------------------- runner
 
+# Agent-specific scores for one case: (case, expected, parsed answer or None) -> {metric: 0..1}.
+CaseScorer = Callable[[EvalCase, Expected, dict[str, Any] | None], dict[str, float]]
+
 
 class Runner:
     def __init__(
@@ -192,6 +198,7 @@ class Runner:
         now: Callable[[], datetime],
         params: ModelParams | None = None,
         monotonic: Callable[[], float] = time.monotonic,
+        case_scorer: CaseScorer | None = None,
     ) -> None:
         self._gateway = gateway
         self._prompts = prompts
@@ -200,6 +207,7 @@ class Runner:
         self._new_budget = new_budget
         self._now = now
         self._monotonic = monotonic
+        self._case_scorer = case_scorer
         self._params = params or ModelParams(
             max_output_tokens=1024, context_window=4096, temperature=0.0, seed=7
         )
@@ -241,7 +249,8 @@ class Runner:
             except HarnessError as exc:
                 duration_ms = max(0, int((self._monotonic() - started) * 1000))
                 results.append(CaseResult(case_id=case.case_id, valid=False, error_code=exc.code,
-                                          scores={"schema_valid": 0.0}, duration_ms=duration_ms))  # fmt: skip
+                                          scores={"schema_valid": 0.0, **self._extra(case, expected, None)},
+                                          duration_ms=duration_ms))  # fmt: skip
                 continue
             model_tag = response.model_id
             parsed = response.parsed if response.validation.valid else None
@@ -251,7 +260,10 @@ class Runner:
                     valid=response.validation.valid,
                     model_tag=response.model_id,
                     validation_errors=response.validation.errors,
-                    scores=score(parsed, response.output_text, expected),
+                    scores={
+                        **score(parsed, response.output_text, expected),
+                        **self._extra(case, expected, parsed),
+                    },
                     duration_ms=max(0, int((self._monotonic() - started) * 1000)),
                 )
             )
@@ -280,6 +292,15 @@ class Runner:
             cases=tuple(results),
             totals=totals,
         )
+
+    def _extra(self, case: EvalCase, expected: Expected, parsed: dict[str, Any] | None) -> dict[str, float]:
+        """The injected agent-specific scores; every one is 0 for an unanswered or invalid case."""
+        if self._case_scorer is None:
+            return {}
+        scores = self._case_scorer(case, expected, parsed)
+        if any(not 0.0 <= value <= 1.0 for value in scores.values()) or "schema_valid" in scores:
+            raise HarnessError("eval.bad_scorer", "an injected score is outside 0..1 or replaces a core one")
+        return scores
 
 
 def report_paths(repo_root: Path, agent: AgentRole, version: int) -> tuple[Path, Path]:
@@ -351,6 +372,7 @@ def check_report(  # noqa: PLR0911 - each early return names a distinct stale/in
 __all__ = [
     "EVALUATOR",
     "CaseResult",
+    "CaseScorer",
     "EvalCase",
     "Expected",
     "Runner",

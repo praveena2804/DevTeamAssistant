@@ -166,6 +166,14 @@ def _code(value: str | None, fallback: str) -> str:
     return value if value and len(value) <= 64 and _CODE.fullmatch(value) else fallback
 
 
+def _with_declared_profile(task: AgentTask, declared: str) -> AgentTask:
+    """The task as budgeted: a task that names no profile of its own (``default``) runs under the profile its
+    agent declares (KI-063). A profile the task names explicitly is kept. Profiles are bounded at load."""
+    if task.budget_profile == "default" and declared != "default":
+        return task.model_copy(update={"budget_profile": declared})
+    return task
+
+
 class _Attempt:
     """Per-attempt record of denials seen by the access objects (kept even if the agent swallows them)."""
 
@@ -236,7 +244,7 @@ class AgentExecutor:
                 task, None, TaskStatus.BLOCKED, Disposition.BLOCKED, self._error(refusal, task), 0, ()
             )
 
-        budget = self._s.budgets.open_task(task)
+        budget = self._s.budgets.open_task(_with_declared_profile(task, spec.budget_profile))
         try:
             budget.check_start()
         except BudgetExhaustedError as exc:

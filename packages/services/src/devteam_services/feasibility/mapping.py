@@ -77,6 +77,13 @@ class Mapped:
     by: str = "none"  # "alias" | "proposed" | "none"
 
 
+def _database_wording(categories: tuple[CapabilityCategory, ...]) -> bool:
+    """The D-64 "SQL" rule applies to database wording on the database layer and on the backend layer (the
+    data store belongs to the backend; KI-064: "database" labelled backend was reported as not in the catalog
+    instead of offering SQLite). Other layers and integrations never trigger it."""
+    return C.DATABASE in categories or C.BACKEND in categories
+
+
 def map_subject(
     name: str,
     categories: tuple[CapabilityCategory, ...],
@@ -97,7 +104,7 @@ def map_subject(
     if stripped and stripped != candidates[0]:
         candidates.append(stripped)
     for text in candidates:
-        if C.DATABASE in categories and text in catalog.ambiguous_database_aliases:
+        if _database_wording(categories) and text in catalog.ambiguous_database_aliases:
             return Mapped(key=None, ambiguous_database=True, rejected_proposal=rejected)
         matches = [e for e in catalog.entries if e.category in categories and text in e.aliases]
         if len(matches) == 1:
