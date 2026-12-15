@@ -87,3 +87,39 @@ BRD Analyst · Gate **G-H** · Date: 2026-12-11
 
 See tracker TR-0191…TR-0196: focused Part H suites, evaluation-gate tests (17/17), Ruff, mypy strict,
 import-linter, agent checks, full fast suite.
+
+## 6. Follow-up fixes after approval (2026-12-14/15, AP-031 and AP-032; KI-063, KI-064)
+
+The two older whole-run real-model tests stopped at the BRD Analyst with `output.not_json`. The eval harness
+was unaffected, which is why G-H passed. Two runtime-path defects were found and fixed. Neither changes the
+prompt, the schema, the budgets, the digest or any D-12 threshold:
+
+1. **RC-4: the agent's declared budget profile was never applied in a graph run.** The executor opened the
+   task budget from `task.budget_profile`, which the orchestrator leaves as `default`. The analyst therefore
+   ran with 1,024 output tokens instead of the approved 2,304, so its JSON was cut off (`not_json`). Fix:
+   `executor._with_declared_profile` applies the agent's declared `AgentSpec.budget_profile` when the task
+   names none. A profile the task names explicitly still wins.
+2. **RC-5: the reducer stored an invalid analysis.** The reducer derived each ID prefix from the first three
+   letters of a label, so integration records got `int_…`, while the contract requires `itg_…`.
+   `model_copy` skipped validation, so the invalid record was stored and then failed on load. Fix: the
+   reducer passes the contract's exact prefixes (`ent`, `wfl`, `itg`, `tec`, `con`, `gap`), re-validates its
+   result, and `AnalysisRepository.save` refuses any payload that is not a valid `BrdAnalystOutput`.
+
+After both fixes, the analyst completes the whole-run BRD on its first call (about 80 s, 1.5B, CPU only).
+
+**KI-064 (AP-032): prompt v15 and deterministic record checks.** The whole-run tests then stopped at the
+Feasibility Gate. The analyst listed the solution itself ("web application"), its own data ("loan",
+"catalogue"), invented connections ("library system") and a named clause as technology needs or
+integrations, so D-60 blocked every requirement. Fixes, with every D-12 minimum and the 150 s cap unchanged:
+
+- **Prompt v15** (active; v12 stays released): what a technology need and an integration record are; the
+  solution, its data and named rules are never integrations. Eight-case run: schema 1.00, citations 1.00, no
+  forbidden terms 1.00, term recall 1.00, checklist recall 0.875, every case ≤ 83.7 s on the exact digest;
+  gate PASS (`evals/reports/brd_analyst-v15.json`). Candidates v13 (passed, but did not fix the named-clause
+  case) and v14 (**failed**: one case 150.5 s and invalid) are kept as records.
+- **Analyst checks in code:** a technology need or integration is kept only if its cited excerpt contains its
+  name, and only if it is not one of the analysis's own entities.
+- **Known limitation (KI-065):** checklist precision, which is not gated, is 0.478 with v15 against 0.70 with
+  v12.
+
+See `PART-J-COMPLETION-REPORT.md` §7.

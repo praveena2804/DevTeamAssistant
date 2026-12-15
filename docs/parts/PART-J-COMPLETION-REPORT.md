@@ -4,11 +4,11 @@ Head Agent Planner (Agent 3 complete) & Architecture Agent (Agent 4) · Gate **G
 
 | Field | Value |
 |---|---|
-| Status | **Implemented and validated; G-J acceptance criteria met. G-J owner approval is pending** (not inferred). No Part K work started |
+| Status | **Approved: G-J approved by the owner on 2026-12-14 (AP-031)**, after the G-J criteria were met (VR-033). Completion follow-ups under AP-031 are in §7. No Part K work started |
 | Branch | `part/h-i-j-requirements-architecture` (no merge, tag or release) |
 | Plan | Detailed Working Plan §20 Part J (consolidated H–J plan, DV-039/AP-028; no separate `PART-J-PLAN.md`) |
 | Requirements | FR-018…FR-020; D-05; HC-06, HC-09, HC-16 |
-| Authority | AP-030 ("proceed directly with Part I and then Part J"). G-I owner approval is still pending (VR-032) |
+| Authority | AP-030 ("proceed directly with Part I and then Part J"); G-I and G-J approved under AP-031 (2026-12-14) |
 
 ## 1. What Part J delivers
 
@@ -54,11 +54,11 @@ Head Agent Planner (Agent 3 complete) & Architecture Agent (Agent 4) · Gate **G
 - **DV-042:** the contract is the deterministic CRUD baseline only. The roadmap's "LLM additions for rule-specific operations" are not implemented: the Architecture Agent's model output goes to `DESIGN_NOTES.md` and cannot change the contract. This keeps every endpoint traceable and validated. Rule-specific operations can be added later as validated drafts.
 - **DV-043:** the "ambiguous failure ownership" LLM classifier is not implemented. Failure routing stays deterministic (Part D). Progress summaries exist (Part D summary operation; the plan draft carries a one-sentence summary).
 - **DV-044:** the approved stack for the drift check is taken from the analysis's technology-need catalog keys; layers the spec does not choose fall back to the catalog default (React/HTML + FastAPI + SQLAlchemy/Alembic + SQLite). The folder plan is the template's write scopes for the build agents.
-- **Prompt versions:** `head.system` v2 (first planner prompt) and v3 (explicit numbering and the every-agent rule) are released; v3 is active. `eval_required: false` for `head.system`. There is no Head Agent eval dataset, so E2E-6 is the real-model evidence (**KI-062**).
+- **Prompt versions:** `head.system` v2 (first planner prompt) and v3 (explicit numbering and the every-agent rule) are released; v3 is active. On 2026-12-11 `eval_required` was `false` and E2E-6 was the only real-model evidence (KI-062). **Resolved 2026-12-14 (AP-031): see §7.**
 - **Fallback disclosure** uses `source="template"` plus the audit and `fallback: true`. The `task_plans.source` CHECK constraint (`template`, `model`) is unchanged.
-- **KI-063 (open, found during Part J regression, not caused by Part J):** the two older whole-run real-model tests in `packages/orchestration/tests/test_graph.py` (`llm`, `slow`) now stop at the **BRD Analyst** step with `output.not_json` after 6 attempts of about 70 s, before any Part J code runs. They last passed on 2026-12-01 (TR-0172), before the Part H v12 changes. Their expectations were updated for Part J (planner calls; the planner task may end failed only with a disclosed fallback). They now honour `DEVTEAM_E2E_OLLAMA_URL` and the 1,933 MB margin. They have not passed end-to-end since. Owner visibility; a Part H follow-up.
+- **KI-063 (found during Part J regression, not caused by Part J; root causes fixed 2026-12-14, see §7):** the two older whole-run real-model tests in `packages/orchestration/tests/test_graph.py` (`llm`, `slow`) now stop at the **BRD Analyst** step with `output.not_json` after 6 attempts of about 70 s, before any Part J code runs. They last passed on 2026-12-01 (TR-0172), before the Part H v12 changes. Their expectations were updated for Part J (planner calls; the planner task may end failed only with a disclosed fallback). They now honour `DEVTEAM_E2E_OLLAMA_URL` and the 1,933 MB margin. They have not passed end-to-end since. Owner visibility; a Part H follow-up.
 - **11434 incident:** one unfiltered test command ran those two tests against the default desktop Ollama on 11434 instead of the isolated 11435 server. Its log shows CPU-only buffers (`CPU model buffer size`, `n_threads = 6`, no GPU offload), but that run had no RAM sampling. The rerun used 11435 with RAM sampling (min free 3,844.7 MB).
-- KI-061 (RAM admission margin) remains open for the owner. Real-model tests set the margin to the safeguard themselves.
+- KI-061 (RAM admission margin): on 2026-12-11 open for the owner. **Resolved 2026-12-14 (AP-031): see §7.**
 
 ## 5. Tests
 
@@ -81,4 +81,43 @@ See tracker TR-0204…TR-0214 for exact commands and counts. New tests:
 
 ## 6. Not done / out of scope
 
-No Part K work, merge, tag, release or push. G-J awaits the owner's explicit approval, as does G-I.
+No Part K work, merge, tag, release or push. G-I and G-J were approved by the owner on 2026-12-14 (AP-031).
+
+## 7. Completion under AP-031 and AP-032 (2026-12-14/15)
+
+G-I and G-J were approved by the owner on 2026-12-14 (AP-031). AP-032 then asked for KI-061…KI-064 to be resolved at the root, everything through Part J verified, and the branch pushed only when every criterion and required test passes. Tracker: CH-0176…CH-0185, DV-045…DV-049, TR-0215 onward, VR-034.
+
+| Issue | Root cause | Fix | Evidence |
+|---|---|---|---|
+| **KI-061** RAM admission | `ram_margin_mb: 512` let an admitted 3B call leave about 1,500 MB free, below the 1,933 MB safeguard | `ram_margin_mb: 1933`. Before refusing a rung, the gateway unloads idle resident models (non-blocking model lock) and measures free RAM again; it still refuses if short | 3 gateway tests (release, stays warm, never bypassed); every real-model run below kept ≥ 1,933 MB |
+| **KI-062** Head evaluation | No dataset; `eval_required: false` | 8-case Head plan dataset, per-case code-check scorer, per-agent gate rules (DV-045), `eval_required: true` | `head-v3`: schema 1.00, plan accepted 0.875 ≥ 0.75, key coverage 1.00, agent coverage 0.90, cases 28.9–46.5 s; gate PASS |
+| **KI-063** analyst `not_json` in graph runs | RC-4: the agent's declared budget profile was never applied (1,024 output tokens instead of 2,304, so the JSON was cut off). RC-5: reducer `int_` prefix (contract `itg_`), stored without validation | Declared profile applied when the task names none; contract prefixes, re-validation, repository guard | Analyst completes the whole-run BRD on its first call (about 80 s) |
+| **KI-064** whole runs blocked at the Feasibility Gate (0%) | Once KI-063 was fixed, the 1.5B analyst reported the solution itself ("web application"), its own data ("loan", "catalogue"), invented connections ("library system") and a named clause as technology needs or integrations. Each was unlinked, so D-60 correctly blocked every key. A backend-labelled "database" also bypassed the D-64 SQL rule | Part H prompt **v15** (record rules for technology needs and integrations; named rules are business rules); deterministic analyst checks (name must occur in the cited excerpt; never one of the analysis's own entities; DV-047); D-64 also on the backend layer (DV-046). D-60, D-63 and DV-034 are unchanged | Library BRD now 8/8 (100%); v15 eight-case gate PASS (below); whole-run tests pass (below) |
+
+**Model selection after KI-061 (every agent).** Needed free RAM is peak + 1,933 MB: about 4,077 MB for `qwen2.5:3b` and 4,081 MB for `qwen2.5-coder:3b` (Head, Requirements Finalizer, Architect and build agents), and about 3,354 MB for `qwen2.5:1.5b` (the BRD Analyst's approved route and everyone's last rung). Trade-offs: on this 16 GB machine with ordinary desktop apps open, 3B rungs are often refused and the ladder falls back to 1.5B (seen in one Head eval case). Below about 3,354 MB free, a run waits for resources instead of loading anything. No model is ever loaded below the safeguard. Measured: idle free RAM 3,490–4,415 MB on 2026-12-14 (up to 7,600 MB with apps closed); the 1.5B model lowers free RAM by about 1,092 MB and 3B by about 1,432 MB (Ollama reports 1,235 and 2,068 MB).
+
+**BRD Analyst prompt candidates (eight cases, D-12 minimums unchanged).**
+
+| Version | Schema | Citations | Forbidden | Term recall | Checklist recall | Max case | Gate |
+|---|---|---|---|---|---|---|---|
+| v12 (AP-030) | 1.00 | 1.00 | 1.00 | 1.00 | 0.75 | 104.3 s | PASS |
+| v13 | 1.00 | 1.00 | 1.00 | 0.9583 | 0.7917 | 88.0 s | PASS (E2E-2 canary clause still read as an integration) |
+| v14 | 0.875 | 1.00 | 1.00 | 1.00 | 0.7551 | 150.5 s | **FAIL** (one case over 150 s and invalid; rejected, not rerun) |
+| **v15 (active)** | **1.00** | **1.00** | **1.00** | **1.00** | **0.875** | **83.7 s** | **PASS** |
+
+All on `qwen2.5:1.5b` digest `65ec0654…c57b`, CPU only. Checklist precision (not gated) is 0.478 with v15 against 0.70 with v12: the model marks checklist categories found too readily. Nothing is persisted without valid evidence, but this is recorded as KI-065.
+
+**Real-model results (2026-12-15, desktop Ollama on 127.0.0.1:11434, CPU only, RAM sampled every second with a 1,933 MB kill floor, machine kept awake): 12 of 13 passed; minimum free RAM 5,343.2 MB.**
+
+| Test | Result |
+|---|---|
+| Whole run, real model (`test_graph.py`, AC-D-01) | **Pass**, 410.0 s: every step completed (planner model plan or disclosed fallback), not verified |
+| Checkpoint/resume after a process restart (`test_graph.py`, scenario #23) | **Pass**, 422.3 s: no finished step repeated |
+| Worker kill and restart (`test_worker_kill.py`, AC-D-02) | **Pass**, 589.6 s: the crash is recorded, nothing done twice |
+| E2E-5 (Part I), E2E-6 (Part J), E2E-F (RAG), E2E-G (feasibility) | **Pass**. E2E-6: model plan accepted on the first call, `qwen2.5:3b`, all five build agents, contract frozen |
+| Provider ×2, gateway live, debugger, guard unload | **Pass** |
+| **E2E-2** (full run through the API and a real worker) | **Fail (KI-066)**, see below |
+
+**KI-066 (open, owner decision; the branch is not pushed under AP-032).** E2E-2 adds a canary sentence to the BRD to prove that BRD text never leaks into checkpoints, events, spans or logs: "The Quillfeather-7731 lending clause applies to rare books only." The 1.5B analyst classifies this named clause as a technology need (v15) or an integration (v13). It is not in the catalog and is linked to no requirement, so D-60 correctly blocks every key and the gate refuses to proceed. This was not tuned further, because the remaining levers are not authorised: tuning the prompt to this one sentence, rewording the canary (changing a test so it passes), or weakening D-60. Options for the owner are in tracker §11.
+
+**Other verification (2026-12-15):** fast suite 2,881 passed, 0 failed, 1 skipped (symlink creation not permitted on this machine); static gates all pass; eval gate PASS (brd_analyst v15, head v3); web lint, typecheck, 33 tests, build and API type check pass; the docker/slow/acceptance set is in the tracker (TR-0231).

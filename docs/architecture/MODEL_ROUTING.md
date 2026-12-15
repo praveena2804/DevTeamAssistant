@@ -203,7 +203,7 @@ The exact operation names are fixed in the Part C contracts. The names above are
 |---|---|---|
 | Only one LLM call at a time | Gateway lock: in-process (C), cross-process (F) | C, F |
 | Only one model loaded | Every call uses `keep_alive: 0s`. Before loading a different model, the gateway asks Ollama to unload the previous one and checks `/api/ps`. Owner env vars `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1` are a second layer (KI-004) | F |
-| Pause instead of crashing on low memory | Before each call: free RAM ≥ model `peak_ram_mb` + profile margin. If not → try the fallback ladder → if still not, checkpoint and `WAITING_FOR_RESOURCES` | F (+E Resource Guard) |
+| Pause instead of crashing on low memory | Before each call: free RAM ≥ model `peak_ram_mb` + `ram_margin_mb` (1,933 MB since KI-061, the owner's free-RAM safeguard). If not, and a model is resident, the gateway unloads it and measures again (a resident model's memory is not free, so it would otherwise be counted twice). If still not → try the fallback ladder → if still not, checkpoint and `WAITING_FOR_RESOURCES` | F (+E Resource Guard); KI-061 |
 | Never run an LLM and a Docker sandbox together | Shared Resource Guard lock | E, F |
 | Measured numbers only | Rule 7 (`approved` + `benchmark_ref`); rule 8 (`peak_ram_mb` fits the profile) | F |
 | Switching cost is visible | Measured load times: 2–7 s per model (TR-0016). Router logs every switch; usage (HC-05) records load time separately from generation time | F |

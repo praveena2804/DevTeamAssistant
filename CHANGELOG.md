@@ -4,7 +4,22 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 **Versioning:** SemVer, pre-1.0. Each approved part bumps the minor version (Part A = 0.1.0, B = 0.2.0, …, R = 0.18.0); fixes to an approved part bump the patch version. The accepted MVP is `1.0.0-mvp`. Git tags: `vX.Y.Z` plus `part-<letter>-approved` (roadmap §16.2).
 
-## Unreleased — Part J: Head Agent Planner & Architecture Agent (G-J criteria met 2026-12-11; owner approval pending)
+## Unreleased — Parts H–J completion fixes (2026-12-14/15, AP-031 and AP-032; untagged)
+
+### Fixed
+
+- A task that names no budget profile now runs under the profile its agent declares; the BRD Analyst had been capped at 1,024 output tokens in graph runs, which cut off its JSON (KI-063)
+- The analysis reducer used the wrong integration ID prefix (`int_` instead of `itg_`) and stored the result without validation; it now uses the contract's prefixes, re-validates, and the repository refuses any invalid analysis (KI-063)
+- Whole runs no longer stop at the Feasibility Gate because the analyst reported the application itself, its own data, invented connections or a named clause as technologies or integrations (KI-064). The BRD Analyst prompt is now v15 (eight-case gate passed); the analyst keeps a technology or integration only if its cited excerpt names it and it is not one of the analysis's own entities
+- Database wording that names no engine is handled by the "SQL" rule (SQLite offered) when the model labels it as backend, too (KI-064)
+- The whole-run real-model tests now handle the Part I clarification form and the Part J plan task
+
+### Changed
+
+- RAM admission margin raised from 512 MB to the 1,933 MB safeguard; before refusing a model, the gateway unloads an idle resident model and measures free RAM again (KI-061)
+- `head.system` now requires an evaluation report: eight-case Head plan dataset, per-agent gate thresholds, and the `head-v3` report (KI-062)
+
+## Unreleased — Part J: Head Agent Planner & Architecture Agent (G-J approved 2026-12-14, AP-031; untagged)
 
 ### Added
 
@@ -19,7 +34,7 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 - The template fallback first stored an invalid plan source value; it now stores `template` and discloses the fallback in the audit trail
 
-## Unreleased — Part I: Requirements Finalizer, Clarification, Approval & Spec Freeze (G-I criteria met 2026-12-11; owner approval pending)
+## Unreleased — Part I: Requirements Finalizer, Clarification, Approval & Spec Freeze (G-I approved 2026-12-14, AP-031; untagged)
 
 ### Added
 

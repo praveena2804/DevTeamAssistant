@@ -4,7 +4,7 @@ Requirements Finalizer, Clarification, Approval & Spec Freeze · Gate **G-I** ·
 
 | Field | Value |
 |---|---|
-| Status | **Implemented and validated; G-I acceptance criteria met. G-I owner approval is pending** (not inferred). Part J proceeds under the owner's AP-030 instruction ("proceed directly with Part I and then Part J") |
+| Status | **Approved: G-I approved by the owner on 2026-12-14 (AP-031)**, after the G-I criteria were met (VR-032). Part J proceeded under AP-030 ("proceed directly with Part I and then Part J") |
 | Branch | `part/h-i-j-requirements-architecture` (no merge, tag or release) |
 | Plan | Detailed Working Plan §20 Part I (consolidated H–J plan, DV-039/AP-028) |
 | Requirements | FR-004, FR-005, FR-013…FR-017; Spec §5.4, §21; HC-01, HC-13, HC-20, HC-21 |
@@ -56,7 +56,7 @@ Requirements Finalizer, Clarification, Approval & Spec Freeze · Gate **G-I** ·
 - **DV-041:** clarification questions are phrased by deterministic templates (category + kind + why-it-matters text). The roadmap allows the LLM only to phrase questions; using no LLM keeps phrasing verifiable and removes one model call. `requirements_finalizer.draft_questions` remains declared but unused.
 - **Inline edit (D-03):** a resolution re-runs only the deterministic answer check and summary composition and creates a new draft version. Approval binds to the latest draft, and the superseded draft cannot be approved.
 - **Bug found and fixed while testing (CH-0166):** the refusal audit of a second submission was written in the transaction that was then rolled back. It is now written in its own transaction (`requirements.refused`).
-- **KI-061 (open, owner decision):** the platform-wide `ram_margin_mb: 512` does not guarantee the 1,933 MB floor during a 3B call on this machine. The proposal is to raise `ram_margin_mb` to 1,933, or to make admission use measured footprints. That change affects every agent's routing (more fall-backs to the 1.5B model or resource waits), so it is not changed without the owner.
+- **KI-061 (resolved 2026-12-14, AP-031):** the platform-wide `ram_margin_mb: 512` did not guarantee the 1,933 MB floor during a 3B call on this machine. The owner adopted `ram_margin_mb: 1933`. The gateway now also unloads an idle resident model and measures free RAM again before it refuses a rung. Trade-offs and the effect on every agent are in `PART-J-COMPLETION-REPORT.md` §7.
 
 ## 5. Tests
 
