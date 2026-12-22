@@ -206,6 +206,20 @@ class SummaryDraft(Contract):
     summary: DraftLine
 
 
+# What the BRD Analyst's name check (KI-066) may answer about one extracted name.
+NameKind = Literal["software", "external_system", "business_rule", "business_data", "person_or_role", "other"]
+# The kinds that are certainly not a technology need or an integration. Only these act (the record becomes an
+# open clarification gap); "software", "external_system" and "other" keep it (fail closed).
+NOT_TECHNOLOGY_KINDS: frozenset[str] = frozenset({"business_rule", "business_data", "person_or_role"})
+
+
+class NameKindDraft(Contract):
+    """BRD Analyst ``verify_names`` (KI-066): what one extracted technology need or integration name is,
+    read from its excerpt. Code decides what the kind means (``NOT_TECHNOLOGY_KINDS``)."""
+
+    kind: NameKind
+
+
 class DocumentDraft(Contract):
     """Build agents, Debugger and Documenter: one Markdown document written by the model."""
 
@@ -242,6 +256,7 @@ DRAFT_MODELS: tuple[type[Contract], ...] = (
     PlanStepDraft,
     PlanDraft,
     SummaryDraft,
+    NameKindDraft,
     DocumentDraft,
     RepairDraft,
 )

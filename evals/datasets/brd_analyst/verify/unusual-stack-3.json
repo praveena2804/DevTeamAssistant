@@ -1,0 +1,9 @@
+{
+  "case_id": "unusual-stack-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Harbour-12 discount clause\nexcerpt: The Harbour-12 discount clause gives members ten percent off on Tuesdays.",
+  "description": "Harbour-12 discount clause: not a technology"
+}

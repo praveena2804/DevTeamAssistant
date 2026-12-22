@@ -1,0 +1,9 @@
+{
+  "case_id": "held-okta",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Okta\nexcerpt: Volunteers log in through Okta before they can edit shifts.",
+  "description": "Okta: technology or system"
+}

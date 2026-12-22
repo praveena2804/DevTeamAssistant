@@ -121,3 +121,12 @@ All on `qwen2.5:1.5b` digest `65ec0654…c57b`, CPU only. Checklist precision (n
 **KI-066 (open, owner decision; the branch is not pushed under AP-032).** E2E-2 adds a canary sentence to the BRD to prove that BRD text never leaks into checkpoints, events, spans or logs: "The Quillfeather-7731 lending clause applies to rare books only." The 1.5B analyst classifies this named clause as a technology need (v15) or an integration (v13). It is not in the catalog and is linked to no requirement, so D-60 correctly blocks every key and the gate refuses to proceed. This was not tuned further, because the remaining levers are not authorised: tuning the prompt to this one sentence, rewording the canary (changing a test so it passes), or weakening D-60. Options for the owner are in tracker §11.
 
 **Other verification (2026-12-15):** fast suite 2,881 passed, 0 failed, 1 skipped (symlink creation not permitted on this machine); static gates all pass; eval gate PASS (brd_analyst v15, head v3); web lint, typecheck, 33 tests, build and API type check pass; the docker/slow/acceptance set is in the tracker (TR-0231).
+
+## 8. KI-066 resolved (2026-12-22, AP-033)
+
+KI-066 (§7) is resolved in the BRD Analyst; see `PART-H-COMPLETION-REPORT.md` §7. No Part J code changed.
+
+- **E2E-2 now passes on the real model** (TR-0238, and again in the full set TR-0239). The Part J checks
+  inside it are unchanged and still met: gate order, the plan task shape, and the canary never leaking.
+- All 13 real-model tests pass.
+- The settings page's evaluation status now looks up each prompt's own report (CH-0192).

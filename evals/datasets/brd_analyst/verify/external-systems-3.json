@@ -1,0 +1,9 @@
+{
+  "case_id": "external-systems-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Late fee\nexcerpt: A late fee of 50 cents per day is charged for overdue items.",
+  "description": "Late fee: not a technology"
+}

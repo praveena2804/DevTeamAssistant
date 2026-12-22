@@ -552,7 +552,8 @@ class AgentExecutor:
                     "the operation is not declared by this agent",
                     rule_id="deny.operation_not_declared",
                 )
-            prompt = self._s.prompts.get(spec.prompt_id, spec.prompt_version)
+            prompt_id, prompt_version = spec.prompt_for(op)  # an operation may have its own (KI-066)
+            prompt = self._s.prompts.get(prompt_id, prompt_version)
             skills = self._s.skills.skills_for(task.agent_type, op_id)
             system_text = prompt.text + "".join(
                 f"\n\n[skill {s.skill_id} v{s.version}]\n{s.text}" for s in skills
@@ -607,8 +608,8 @@ class AgentExecutor:
                     num_threads=budget.profile.num_threads,
                     frequency_penalty=budget.profile.frequency_penalty,
                 ),
-                prompt_id=spec.prompt_id,
-                prompt_version=spec.prompt_version,
+                prompt_id=prompt_id,
+                prompt_version=prompt_version,
                 prompt_hash=sha256_text(system_text),
             )
             model = CONTRACT_MODELS.get(op.output_schema) if op.output_schema else None

@@ -4,13 +4,14 @@
 
 For every **active** prompt version in ``config/prompts.yaml``:
 
-* ``eval_required: true`` → ``evals/reports/<agent>-v<N>.json`` must exist, be a valid scorecard and carry
+* ``eval_required: true`` → ``evals/reports/<agent>-v<N>.json`` (``<prompt_id>-v<N>.json`` for a prompt other
+  than ``<agent>.system``) must exist, be a valid scorecard and carry
   exactly the prompt's released hash (and a model digest). Otherwise the gate fails (exit 1).
 * ``eval_required: false`` (the Part D stub prompts until their agent part supplies a dataset) → listed as
   "not evaluated", never silently passed. A report that exists anyway is still checked and reported.
 
-Pass thresholds are set per agent part (D-12) and enforced here per agent (``RULES``); a required
-prompt whose agent has no thresholds fails.
+Pass thresholds are set per agent part (D-12) and enforced here per prompt ID (``RULES``); a required
+prompt without thresholds fails.
 """
 
 from __future__ import annotations
@@ -68,7 +69,24 @@ HEAD_RULES = GateRules(
     max_case_ms=180_000,
     model_tags=frozenset({"qwen2.5:3b", "qwen2.5:1.5b"}),
 )
-RULES: dict[AgentRole, GateRules] = {AgentRole.BRD_ANALYST: BRD_ANALYST_RULES, AgentRole.HEAD: HEAD_RULES}
+# BRD Analyst name check (KI-066; thresholds set before the first run, recorded for owner review as DV-050).
+# Every answer schema-valid; a real technology or connected system is NEVER flagged (technology_kept 1.00:
+# a wrong flag would take a real need away from D-60); at least 3 of 4 other names flagged (a missed one
+# stays a need, i.e. the old, safe behaviour); 40 single-name cases (one name per call, v2); a 60 s case
+# cap; exact Qwen2.5:1.5b digest.
+BRD_ANALYST_VERIFY_RULES = GateRules(
+    minimums={"schema_valid": 1.00, "technology_kept": 1.00, "non_technology_flagged": 0.75},
+    cases=40,
+    max_case_ms=60_000,
+    model_tags=frozenset({"qwen2.5:1.5b"}),
+    model_digest="65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    model_label="Qwen2.5:1.5b",
+)
+RULES: dict[str, GateRules] = {
+    "brd_analyst.system": BRD_ANALYST_RULES,
+    "brd_analyst.verify": BRD_ANALYST_VERIFY_RULES,
+    "head.system": HEAD_RULES,
+}
 
 
 def rule_failures(card: dict[str, Any], rules: GateRules) -> list[str]:
@@ -106,16 +124,16 @@ def check(root: Path) -> tuple[bool, list[str]]:
     for prompt_id, version, required in eval_required(config):
         agent = AgentRole(prompt_id.split(".", 1)[0])
         prompt_hash = config.prompts[prompt_id].released[version]
-        report, _md = report_paths(root, agent, version)
+        report, _md = report_paths(root, agent, version, prompt_id)
         problem = check_report(report, prompt_hash=prompt_hash, evals_root=root / "evals", agent=agent)
         if not required:
             note = "" if problem == "no report" else f" (report present: {problem or 'matches'})"
             lines.append(f"SKIP  {prompt_id} v{version}: not evaluated (stub until its agent part){note}")
             continue
         failures = [problem] if problem is not None else []
-        rules = RULES.get(agent)
+        rules = RULES.get(prompt_id)
         if rules is None:  # fail closed: a required evaluation without approved thresholds never passes
-            failures.append("no gate thresholds are defined for this agent")
+            failures.append("no gate thresholds are defined for this prompt")
         elif problem != "no report":
             try:
                 failures.extend(rule_failures(json.loads(report.read_text(encoding="utf-8")), rules))

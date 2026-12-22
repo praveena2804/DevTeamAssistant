@@ -4,6 +4,19 @@ One section per approved part (roadmap §8). Entries are added at gate approval;
 
 **Versioning:** SemVer, pre-1.0. Each approved part bumps the minor version (Part A = 0.1.0, B = 0.2.0, …, R = 0.18.0); fixes to an approved part bump the patch version. The accepted MVP is `1.0.0-mvp`. Git tags: `vX.Y.Z` plus `part-<letter>-approved` (roadmap §16.2).
 
+## Unreleased — KI-066 fix (2026-12-22, AP-033; untagged)
+
+### Fixed
+
+- A named rule, policy, record or role in a BRD could be read by the BRD Analyst as a technology need or an external system. The Feasibility Gate then correctly blocked every requirement (D-60), and nothing ever checked the label (KI-066). The analyst now checks each extracted technology need and integration with a second, narrow model call that names what the excerpt says the thing is. If the answer is a rule, the solution's own data or a role, the record becomes an open clarification question for the owner. Every other answer, an invalid answer or an unchecked name keeps the record, so D-60 still sees every real need. The check has its own prompt (`brd_analyst.verify` v2) and its own evaluation gate: 40 names, including 18 held out, with every real technology kept.
+- The settings page's evaluation status and the eval gate now find each prompt's own report. A second prompt of the same agent was being matched to the agent's main report of the same version.
+
+### Changed
+
+- An agent operation may pin its own prompt, inside the agent's own prompt namespace, checked at start-up.
+- Evaluation reports for a prompt other than `<agent>.system` are named `<prompt_id>-vN`.
+- The BRD Analyst task budget is 15 model calls (3 attempts × 1 analysis + up to 4 name checks).
+
 ## Unreleased — Parts H–J completion fixes (2026-12-14/15, AP-031 and AP-032; untagged)
 
 ### Fixed

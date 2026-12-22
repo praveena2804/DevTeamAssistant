@@ -1,0 +1,9 @@
+{
+  "case_id": "unusual-stack-2",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: CockroachDB\nexcerpt: Orders are stored in a CockroachDB cluster across regions.",
+  "description": "CockroachDB: technology or system"
+}

@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "agent": "brd_analyst",
+  "prompt_id": "brd_analyst.verify",
+  "prompt_version": 2,
+  "prompt_hash": "6f41785baf14ef0d0f011fb1b957f27175a67a10caa79fba1b4c4b630d9cb019",
+  "model_tag": "qwen2.5:1.5b",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "dataset": "verify",
+  "dataset_sha256": "bf90288145bb831a86789825cb44b54db9edb9c2617c570759f9a42dc6f70f4b",
+  "expectation_sha256": "1b59a9107d0ebea1117796e3d536572568d126aad7ce6c5717784ab1f53fe602",
+  "created_at": "2026-12-22T05:39:01.697501Z",
+  "cases": [
+    {
+      "case_id": "auth-and-hosting-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5217
+    },
+    {
+      "case_id": "auth-and-hosting-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5077
+    },
+    {
+      "case_id": "auth-and-hosting-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4782
+    },
+    {
+      "case_id": "common-stack-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5327
+    },
+    {
+      "case_id": "common-stack-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5203
+    },
+    {
+      "case_id": "common-stack-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5311
+    },
+    {
+      "case_id": "external-systems-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5500
+    },
+    {
+      "case_id": "external-systems-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5438
+    },
+    {
+      "case_id": "external-systems-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4921
+    },
+    {
+      "case_id": "generic-database-wording-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5203
+    },
+    {
+      "case_id": "generic-database-wording-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4905
+    },
+    {
+      "case_id": "held-atlas-hr-system",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5484
+    },
+    {
+      "case_id": "held-bronze-loyalty-tier",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4609
+    },
+    {
+      "case_id": "held-data-retention-policy",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4780
+    },
+    {
+      "case_id": "held-firebase",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5452
+    },
+    {
+      "case_id": "held-go",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5422
+    },
+    {
+      "case_id": "held-grace-period",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4655
+    },
+    {
+      "case_id": "held-kubernetes",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5282
+    },
+    {
+      "case_id": "held-mongodb",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5359
+    },
+    {
+      "case_id": "held-okta",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5297
+    },
+    {
+      "case_id": "held-oracle-database",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5311
+    },
+    {
+      "case_id": "held-orion-9-refund-clause",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4657
+    },
+    {
+      "case_id": "held-permit-application-form",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 5077
+    },
+    {
+      "case_id": "held-salesforce",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5640
+    },
+    {
+      "case_id": "held-sendgrid",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5422
+    },
+    {
+      "case_id": "held-shift-roster",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4562
+    },
+    {
+      "case_id": "held-vue-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5390
+    },
+    {
+      "case_id": "held-warehouse-supervisor",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4844
+    },
+    {
+      "case_id": "held-weekend-surcharge",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4937
+    },
+    {
+      "case_id": "low-code-and-language-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5359
+    },
+    {
+      "case_id": "low-code-and-language-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5452
+    },
+    {
+      "case_id": "low-code-and-language-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5327
+    },
+    {
+      "case_id": "own-data-as-integration-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 4812
+    },
+    {
+      "case_id": "own-data-as-integration-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5344
+    },
+    {
+      "case_id": "rule-as-tech-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 5030
+    },
+    {
+      "case_id": "rule-as-tech-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 5047
+    },
+    {
+      "case_id": "rule-as-tech-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5422
+    },
+    {
+      "case_id": "unusual-stack-1",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5437
+    },
+    {
+      "case_id": "unusual-stack-2",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 5358
+    },
+    {
+      "case_id": "unusual-stack-3",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 5000
+    }
+  ],
+  "totals": {
+    "non_technology_flagged": 1.0,
+    "schema_valid": 1.0,
+    "technology_kept": 1.0,
+    "cases": 40.0
+  }
+}

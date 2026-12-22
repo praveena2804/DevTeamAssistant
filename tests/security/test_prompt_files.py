@@ -74,7 +74,8 @@ def _load(prompts: Path, config_dir: Path) -> FilePromptRegistry:
 
 
 def test_the_copy_loads(copy: tuple[Path, Path]) -> None:
-    assert len(_load(*copy).active()) == 10
+    # one system prompt per agent (ten) plus the BRD Analyst's verify_names prompt (KI-066)
+    assert len(_load(*copy).active()) == 11
 
 
 def test_an_edited_released_prompt_stops_start_up(copy: tuple[Path, Path]) -> None:
@@ -132,6 +133,18 @@ def test_an_agent_pinned_to_a_non_active_version_stops_start_up(copy: tuple[Path
         registry.check_agents({"head.system": 2})
     with pytest.raises(ConfigError, match="not in config"):
         registry.check_agents({"ghost.system": 1})
+
+
+def test_an_operation_prompt_pin_is_checked_at_start_up_too(copy: tuple[Path, Path]) -> None:
+    """KI-066: the runtime checks every pin of every agent, its operations' prompts included."""
+    from tests.fixtures.harness import real_specs  # noqa: PLC0415
+
+    registry = _load(*copy)
+    pins = {pid: v for spec in real_specs() for pid, v in spec.prompt_pins().items()}
+    assert pins["brd_analyst.verify"] == 2
+    registry.check_agents(pins)
+    with pytest.raises(ConfigError, match="active is v2"):
+        registry.check_agents({**pins, "brd_analyst.verify": 1})  # v1 is released but no longer active
 
 
 def test_a_skill_file_is_guidance_only(tmp_path: Path) -> None:

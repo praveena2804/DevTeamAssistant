@@ -1,0 +1,9 @@
+{
+  "case_id": "held-sendgrid",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: SendGrid\nexcerpt: Booking confirmations are emailed through SendGrid.",
+  "description": "SendGrid: technology or system"
+}

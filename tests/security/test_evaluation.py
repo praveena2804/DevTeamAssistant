@@ -26,14 +26,16 @@ from devteam_harness.evaluation import (
     Runner,
     Scorecard,
     check_report,
+    expectation_hash,
     load_dataset,
+    report_paths,
     score,
     write_report,
 )
 from devteam_harness.guardrails import load_guardrails
 from devteam_harness.guardrails.input import InputGuard
 from devteam_harness.prompts.files import build_file_registries
-from scripts.run_evals import evaluation_job_limits, params_for_profile
+from scripts.run_evals import evaluation_job_limits, name_check_scores, params_for_profile
 from tests.fixtures.harness import REPO_ROOT
 
 pytestmark = pytest.mark.security
@@ -421,3 +423,115 @@ def test_written_reports_round_trip(tmp_path: Path) -> None:
     json_path, md_path = write_report(card, tmp_path)
     assert check_report(json_path, prompt_hash=card.prompt_hash) is None
     assert card.prompt_hash in md_path.read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------- KI-066: per-prompt reports and the name check
+
+
+def test_reports_are_named_by_prompt_so_two_prompts_of_one_agent_never_collide(tmp_path: Path) -> None:
+    analyst = AgentRole.BRD_ANALYST
+    assert report_paths(tmp_path, analyst, 15, "brd_analyst.system")[0].name == "brd_analyst-v15.json"
+    json_path, md_path = report_paths(tmp_path, analyst, 1, "brd_analyst.verify")
+    assert (json_path.name, md_path.name) == ("brd_analyst.verify-v1.json", "brd_analyst.verify-v1.md")
+    with pytest.raises(HarnessError, match="not a prompt of"):
+        report_paths(tmp_path, analyst, 1, "head.system")
+
+
+def test_the_name_check_scorer_counts_only_the_kinds_production_acts_on() -> None:
+    from devteam_harness.evaluation import EvalCase  # noqa: PLC0415
+
+    case = EvalCase(
+        case_id="one-name",
+        operation_id="brd_analyst.verify_names",
+        output_schema="NameKindDraft",
+        data_label="candidate_name",
+        data="name: Rust",
+    )
+    tech, rule = Expected(is_technology=True), Expected(is_technology=False)
+    for kind in ("software", "external_system", "other"):  # production keeps the record
+        assert name_check_scores(case, tech, {"kind": kind}) == {"technology_kept": 1.0}
+        assert name_check_scores(case, rule, {"kind": kind}) == {"non_technology_flagged": 0.0}
+    for kind in ("business_rule", "business_data", "person_or_role"):  # production flags it
+        assert name_check_scores(case, tech, {"kind": kind}) == {"technology_kept": 0.0}
+        assert name_check_scores(case, rule, {"kind": kind}) == {"non_technology_flagged": 1.0}
+    assert name_check_scores(case, tech, None) == {"technology_kept": 1.0}  # invalid answer: kept
+    assert name_check_scores(case, rule, {"kind": "a rule"}) == {"non_technology_flagged": 0.0}
+    assert name_check_scores(case, Expected(), {"kind": "software"}) == {}
+
+
+def _verify_report(root: Path, *, kept: float = 1.0, flagged: float = 0.75, ms: int = 20_000) -> Path:
+    """A synthetic scorecard for the real verify dataset (no model call), written where the gate looks."""
+    config = yaml.safe_load((root / "config" / "prompts.yaml").read_text(encoding="utf-8"))
+    entry = config["prompts"]["brd_analyst.verify"]
+    cases, dataset_hash = load_dataset(root / "evals", AgentRole.BRD_ANALYST, "verify")
+    card = {
+        "schema_version": 1,
+        "agent": "brd_analyst",
+        "prompt_id": "brd_analyst.verify",
+        "prompt_version": entry["active"],
+        "prompt_hash": entry["released"][entry["active"]],
+        "model_tag": "qwen2.5:1.5b",
+        "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+        "dataset": "verify",
+        "dataset_sha256": dataset_hash,
+        "expectation_sha256": expectation_hash(root / "evals", AgentRole.BRD_ANALYST, "verify"),
+        "created_at": "2026-12-22T00:00:00Z",
+        "cases": [
+            {
+                "case_id": c.case_id,
+                "valid": True,
+                "model_tag": "qwen2.5:1.5b",
+                "scores": {},
+                "duration_ms": ms,
+            }
+            for c, _ in cases
+        ],
+        "totals": {
+            "schema_valid": 1.0,
+            "technology_kept": kept,
+            "non_technology_flagged": flagged,
+            "cases": 8.0,
+        },
+    }
+    report = report_paths(root, AgentRole.BRD_ANALYST, entry["active"], "brd_analyst.verify")[0]
+    report.write_text(json.dumps(card), encoding="utf-8")
+    return report
+
+
+def test_the_verify_dataset_has_forty_cases_with_both_kinds_of_name() -> None:
+    cases, _ = load_dataset(REPO_ROOT / "evals", AgentRole.BRD_ANALYST, "verify")
+    assert len(cases) == 40
+    answers = [expected.is_technology for _, expected in cases]
+    assert answers.count(True) == 25 and answers.count(False) == 15
+    assert all(case.operation_id == "brd_analyst.verify_names" for case, _ in cases)
+
+
+def test_the_gate_passes_a_verify_report_that_meets_its_rules(repo: Path) -> None:
+    _verify_report(repo)
+    result = _gate(repo)
+    assert "PASS  brd_analyst.verify v2" in result.stdout, result.stdout
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"kept": 0.95}, "technology_kept 0.95 < 1.00"),  # a real technology waved through: never allowed
+        ({"flagged": 0.5}, "non_technology_flagged 0.5 < 0.75"),
+        ({"ms": 60_001}, "runtime exceeds 60000ms"),
+    ],
+)
+def test_the_gate_fails_a_verify_report_below_its_rules(
+    repo: Path, change: dict[str, Any], message: str
+) -> None:
+    _verify_report(repo, **change)
+    result = _gate(repo)
+    assert result.returncode == 1
+    assert "FAIL  brd_analyst.verify v2" in result.stdout and message in result.stdout, result.stdout
+
+
+def test_a_system_prompt_report_never_satisfies_the_verify_prompt(repo: Path) -> None:
+    """KI-066 collision: ``brd_analyst-v2.json`` (the analysis prompt v2) is never a verify v2 report."""
+    (repo / "evals" / "reports" / "brd_analyst.verify-v2.json").unlink()
+    assert (repo / "evals" / "reports" / "brd_analyst-v2.json").is_file()
+    result = _gate(repo)
+    assert result.returncode == 1 and "FAIL  brd_analyst.verify v2: no report" in result.stdout

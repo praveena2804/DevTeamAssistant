@@ -1,0 +1,9 @@
+{
+  "case_id": "common-stack-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: React 18\nexcerpt: Staff use a React 18 single-page screen to record loans.",
+  "description": "React 18: technology or system"
+}

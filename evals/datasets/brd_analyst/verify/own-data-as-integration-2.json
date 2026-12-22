@@ -1,0 +1,9 @@
+{
+  "case_id": "own-data-as-integration-2",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Twilio\nexcerpt: Overdue reminders are sent as SMS through Twilio.",
+  "description": "Twilio: technology or system"
+}

@@ -7,7 +7,10 @@ more than the specification allows:
 - every operation ID belongs to the agent (``<role>.<operation>``) and is unique;
 - tools are from the Part C catalogue only (no shell, ever);
 - write paths lie inside the agent's write ceiling (the Head Agent and discovery agents write nothing);
-- the agent kind matches its role; embeddings are never an agent operation.
+- the agent kind matches its role; embeddings are never an agent operation;
+- an operation may name its **own prompt** (id and version together, the id in the agent's namespace), so a
+  narrow check gets a narrow prompt instead of sharing the agent's main one (KI-066). Every pinned prompt
+  is checked against ``config/prompts.yaml`` at start-up (``prompt_pins``).
 
 A spec grants nothing by itself: effective permission is still central policy ∩ spec ∩ task ∩ stage.
 """
@@ -54,11 +57,15 @@ class OperationSpec(BaseModel):
     operation_id: OperationId
     slot: ModelSlot | None = None  # None = the agent's default slot
     output_schema: SchemaName | None = None  # contract name the model's answer must validate against
+    prompt_id: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_.]{1,80}$")  # None = the agent's
+    prompt_version: int | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def _no_embeddings(self) -> Self:
         if self.slot is ModelSlot.EMBEDDING:
             raise ValueError("embeddings are not an agent operation")
+        if (self.prompt_id is None) != (self.prompt_version is None):
+            raise ValueError("an operation's own prompt needs both prompt_id and prompt_version")
         return self
 
 
@@ -96,11 +103,30 @@ class AgentSpec(BaseModel):
             raise ValueError(f"unknown tools {unknown} (the catalogue has no shell tool)")
         if len(set(self.tools)) != len(self.tools):
             raise ValueError("duplicate tools")
+        own = [op.prompt_id for op in self.operations if op.prompt_id is not None]
+        stray = [pid for pid in own if not pid.startswith(f"{self.role.value}.") or pid == self.prompt_id]
+        if stray:
+            raise ValueError(f"operation prompts {stray} must be other {self.role.value}.* prompts")
+        pinned = {(op.prompt_id, op.prompt_version) for op in self.operations if op.prompt_id is not None}
+        if len(pinned) != len({pid for pid, _ in pinned}):
+            raise ValueError("an operation prompt is pinned at two versions")
         ceiling = WRITE_CEILINGS[self.role]
         outside = [p for p in self.write_paths if not any(path_in_scope(p, c) for c in ceiling)]
         if outside:
             raise ValueError(f"write paths {outside} exceed the {self.role.value} ceiling")
         return self
+
+    def prompt_for(self, operation: OperationSpec) -> tuple[str, int]:
+        """The prompt an operation runs with: its own when it names one, else the agent's."""
+        if operation.prompt_id is not None and operation.prompt_version is not None:
+            return operation.prompt_id, operation.prompt_version
+        return self.prompt_id, self.prompt_version
+
+    def prompt_pins(self) -> dict[str, int]:
+        """Every prompt this agent pins (its own and its operations'), for the start-up version check."""
+        pins = {self.prompt_id: self.prompt_version}
+        pins.update(self.prompt_for(op) for op in self.operations)
+        return pins
 
     def operation(self, operation_id: str) -> OperationSpec | None:
         return next((op for op in self.operations if op.operation_id == operation_id), None)

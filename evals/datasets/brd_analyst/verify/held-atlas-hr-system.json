@@ -1,0 +1,9 @@
+{
+  "case_id": "held-atlas-hr-system",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Atlas HR system\nexcerpt: Staff leave is read from Atlas, the council's HR system, through its API.",
+  "description": "Atlas HR system: technology or system"
+}

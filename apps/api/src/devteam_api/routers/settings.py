@@ -175,7 +175,7 @@ def evals(request: Request, _: ProjectUser) -> list[PromptStatusOut]:
     root = code_root()
     rows = []
     for prompt_id, entry in sorted(config.prompts.items()):
-        report, _md = report_paths(root, AgentRole(prompt_id.split(".", 1)[0]), entry.active)
+        report, _md = report_paths(root, AgentRole(prompt_id.split(".", 1)[0]), entry.active, prompt_id)
         problem = check_report(report, prompt_hash=entry.released[entry.active])
         rows.append(
             PromptStatusOut(

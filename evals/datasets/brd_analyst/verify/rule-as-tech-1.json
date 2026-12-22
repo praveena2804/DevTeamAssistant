@@ -1,0 +1,9 @@
+{
+  "case_id": "rule-as-tech-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Silver renewal policy\nexcerpt: Under the Silver renewal policy a member may renew a loan twice.",
+  "description": "Silver renewal policy: not a technology"
+}

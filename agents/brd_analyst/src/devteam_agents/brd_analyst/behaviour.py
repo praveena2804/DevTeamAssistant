@@ -17,7 +17,7 @@ from devteam_core.contracts.agents import (
     ChecklistStatus,
 )
 from devteam_core.contracts.base import Provenance, SourceRef
-from devteam_core.contracts.drafts import AnalysisDraft
+from devteam_core.contracts.drafts import NOT_TECHNOLOGY_KINDS, AnalysisDraft, NameKindDraft
 from devteam_core.contracts.records import (
     AcceptanceCriterion,
     BusinessRule,
@@ -28,6 +28,7 @@ from devteam_core.contracts.records import (
     EntityRelationship,
     Gap,
     GapCategory,
+    GapKind,
     GapStatus,
     Integration,
     Permission,
@@ -128,6 +129,86 @@ def _data_key(name: str) -> str:
     """Comparison key for "is this the solution's own data?": case, spacing and a plural "s" ignored."""
     key = _normalise(name)
     return key[:-1] if key.endswith("s") and len(key) > 3 else key
+
+
+_CHECK_EXCERPT_CHARS = 600
+# At most this many name checks per attempt. With up to 3 attempts per task this fits the analyst's
+# 15-call budget (config/budgets.yaml: 3 x (1 analysis + 4 checks)); names beyond it are kept unchecked.
+MAX_NAME_CHECKS = 4
+_KIND_WORDS = {
+    "business_rule": "a business rule",
+    "business_data": "the solution's own data",
+    "person_or_role": "a person or role",
+}
+
+
+def _check_material(name: str, excerpt: str) -> str:
+    """The material for one ``verify_names`` call: the name and its excerpt (data only)."""
+    return f"name: {name}\nexcerpt: {excerpt[:_CHECK_EXCERPT_CHARS]}"
+
+
+def _name_kind(ctx: AgentContext, name: str, excerpt: str) -> str | None:
+    """The kind the model reads for one name, or ``None`` when the answer is unusable."""
+    answer = ctx.llm.generate("verify_names", DataItem("candidate_name", _check_material(name, excerpt)))
+    if not answer.valid or answer.parsed is None:
+        return None
+    try:
+        return NameKindDraft.model_validate(dict(answer.parsed)).kind
+    except ValueError:  # not a check answer (a validation error): change nothing (fail closed)
+        return None
+
+
+def _second_check(
+    ctx: AgentContext,
+    technologies: list[TechnologyNeed],
+    integrations: list[Integration],
+    pieces: list[tuple[str, str, str]],
+    project_id: str,
+) -> tuple[list[TechnologyNeed], list[Integration], list[Gap]]:
+    """KI-066: a narrow model check of each extracted technology need and integration.
+
+    A technology need or integration feeds the Feasibility Gate, where an unknown, unlinked one blocks every
+    requirement (D-60). The extraction call alone sometimes labels a named rule or the solution's own data
+    as one. This check asks, one name per call (a batched check showed a position bias), what kind of thing
+    the excerpt says the name is. Only a kind in ``NOT_TECHNOLOGY_KINDS`` acts: the record becomes an open
+    clarification gap, so a person confirms it, and nothing is silently dropped. "software",
+    "external_system", "other", an invalid answer or an unchecked name keeps the record (fail closed).
+    """
+    text_of = {chunk_id: text for _, chunk_id, text in pieces}
+    records: list[TechnologyNeed | Integration] = [*technologies, *integrations]
+    gaps: list[Gap] = []
+    rejected: set[int] = set()
+    for n, record in enumerate(records[:MAX_NAME_CHECKS]):
+        kind = _name_kind(ctx, record.name, text_of.get(record.source_refs[0].chunk_id, ""))
+        if kind not in NOT_TECHNOLOGY_KINDS:
+            continue
+        rejected.add(n)
+        read_as = (
+            f"a technology need ({record.layer.value} layer)"
+            if isinstance(record, TechnologyNeed)
+            else "an integration with an external system"
+        )
+        gaps.append(
+            Gap(
+                gap_id=new_id("gap"),
+                project_id=project_id,
+                category=(
+                    GapCategory.TECHNOLOGY if isinstance(record, TechnologyNeed) else GapCategory.INTEGRATIONS
+                ),
+                kind=GapKind.UNCLEAR,
+                criticality=Criticality.MINOR,  # re-evaluated by the deterministic Part I policy engine
+                description=(
+                    f"'{record.name[:120]}' was read as {read_as}, but the text seems to describe "
+                    f"{_KIND_WORDS.get(str(kind), 'something else')}. Does the solution need it?"
+                ),
+                source_refs=record.source_refs,
+                status=GapStatus.OPEN,
+            )
+        )
+    kept_tech = [t for n, t in enumerate(technologies) if n not in rejected]
+    offset = len(technologies)
+    kept_int = [i for n, i in enumerate(integrations, start=offset) if n not in rejected]
+    return kept_tech, kept_int, gaps
 
 
 class Behaviour:
@@ -341,6 +422,11 @@ class Behaviour:
                         status=GapStatus.OPEN,
                     )
                 )
+
+        technologies, integrations, unconfirmed = _second_check(
+            ctx, technologies, integrations, pieces, given.project_id
+        )
+        gaps.extend(unconfirmed)
 
         checklist = []
         findings = (

@@ -1,0 +1,9 @@
+{
+  "case_id": "held-vue-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Vue 3\nexcerpt: The kiosk screens are built with Vue 3 components.",
+  "description": "Vue 3: technology or system"
+}

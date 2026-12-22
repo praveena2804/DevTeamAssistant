@@ -1,11 +1,13 @@
 """Run a prompt evaluation with the local model and write its scorecard (HC-09; Working Plan §13.3).
 
     uv run python scripts/run_evals.py --agent brd_analyst --dataset smoke [--prompt-version 1]
+    uv run python scripts/run_evals.py --agent brd_analyst --prompt-id brd_analyst.verify --dataset verify
 
 Owner-run, real local Ollama only (never in CI). Every call goes through the LLM Gateway as the
 ``service:evaluator`` principal under a job budget. Model-call records go to a separate evaluation database
 (``<data_dir>/evals/state.db``) so the platform's own database is never touched. The scorecard is written to
-``evals/reports/<agent>-v<N>.json`` and ``docs/evals/<agent>-v<N>.md``.
+``evals/reports/<agent>-v<N>.json`` and ``docs/evals/<agent>-v<N>.md`` (``<prompt_id>-v<N>`` for a prompt
+other than ``<agent>.system``).
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from pydantic import ValidationError
 from devteam_agents.head.planner import BUILD_AGENTS, draft_problems
 from devteam_core.config import load_settings
 from devteam_core.contracts import CONTRACT_MODELS
-from devteam_core.contracts.drafts import PlanDraft
+from devteam_core.contracts.drafts import NOT_TECHNOLOGY_KINDS, NameKindDraft, PlanDraft
 from devteam_core.contracts.llm import ModelParams
 from devteam_core.contracts.statuses import AgentRole
 from devteam_core.logging import configure_logging
@@ -72,7 +74,33 @@ def head_plan_scores(_case: EvalCase, expected: Expected, parsed: dict[str, Any]
     }
 
 
-CASE_SCORERS: dict[AgentRole, CaseScorer] = {AgentRole.HEAD: head_plan_scores}
+def name_check_scores(_case: EvalCase, expected: Expected, parsed: dict[str, Any] | None) -> dict[str, float]:
+    """KI-066: score a BRD Analyst ``verify_names`` answer the way production uses it.
+
+    Production acts only on a kind in ``NOT_TECHNOLOGY_KINDS`` (the record becomes an open gap); any other
+    kind or an unusable answer keeps the record. ``technology_kept`` (scored for real technologies and
+    systems) is 1 when the record is kept; ``non_technology_flagged`` (scored for other names) is 1 when it
+    is flagged. An invalid answer keeps the record; the gate's ``schema_valid`` minimum still fails it.
+    """
+    if expected.is_technology is None:
+        return {}
+    kind: str | None = None
+    if parsed is not None:
+        try:
+            kind = NameKindDraft.model_validate(parsed).kind
+        except ValidationError:
+            kind = None
+    flagged = kind in NOT_TECHNOLOGY_KINDS
+    if expected.is_technology:
+        return {"technology_kept": 0.0 if flagged else 1.0}
+    return {"non_technology_flagged": 1.0 if flagged else 0.0}
+
+
+# Agent-specific scorers, keyed by prompt ID.
+CASE_SCORERS: dict[str, CaseScorer] = {
+    "head.system": head_plan_scores,
+    "brd_analyst.verify": name_check_scores,
+}
 
 
 def evaluation_job_limits() -> JobLimits:
@@ -91,13 +119,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--agent", required=True, choices=[a.value for a in AgentRole])
     parser.add_argument("--dataset", default="smoke")
     parser.add_argument("--prompt-version", type=int, default=None)
+    parser.add_argument("--prompt-id", default=None, help="default: <agent>.system")
     args = parser.parse_args(argv)
 
     settings = load_settings()
     configure_logging(settings)
     config_dir = find_repo_root() / "config"
     prompts, _skills = build_file_registries(config_dir)
-    prompt_id = f"{args.agent}.system"
+    prompt_id = args.prompt_id or f"{args.agent}.system"
+    if not prompt_id.startswith(f"{args.agent}."):
+        raise SystemExit(f"{prompt_id} is not a prompt of {args.agent}")
     version = args.prompt_version or prompts.config.prompts[prompt_id].active
 
     db = settings.data_dir / "evals" / "state.db"
@@ -123,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
             params=params_for_profile(
                 runtime.budgets.profile(runtime.registry.get(AgentRole(args.agent)).budget_profile)
             ),
-            case_scorer=CASE_SCORERS.get(AgentRole(args.agent)),
+            case_scorer=CASE_SCORERS.get(prompt_id),
         )
         root = code_root()
         card = runner.run(AgentRole(args.agent), prompt_id, version, args.dataset, root / "evals")

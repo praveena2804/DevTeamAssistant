@@ -1,0 +1,9 @@
+{
+  "case_id": "held-shift-roster",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Shift roster\nexcerpt: Each shift roster lists the volunteer, the date and the station.",
+  "description": "Shift roster: not a technology"
+}

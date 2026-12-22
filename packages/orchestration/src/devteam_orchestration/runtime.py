@@ -210,7 +210,7 @@ def build_runtime(
         router.check_operations({spec.role: [op.operation_id for op in spec.operations] for spec in registry})
         rate_limits = RateLimits(load_rate_limits(config))
         prompts, skills = build_prompt_registry(config)  # Part F: files verified against prompts.yaml
-        prompts.check_agents({spec.prompt_id: spec.prompt_version for spec in registry})
+        prompts.check_agents({pid: v for spec in registry for pid, v in spec.prompt_pins().items()})
     except ConfigError as exc:
         raise RuntimeConfigError(str(exc)) from None
     llm = settings.llm

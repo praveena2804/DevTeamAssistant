@@ -1,0 +1,9 @@
+{
+  "case_id": "common-stack-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: SQLite\nexcerpt: All records are kept in one SQLite file on the office server.",
+  "description": "SQLite: technology or system"
+}

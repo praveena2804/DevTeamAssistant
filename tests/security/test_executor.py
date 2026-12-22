@@ -628,3 +628,64 @@ def test_a_profile_named_by_the_task_still_wins_over_the_agent_declaration(tmp_p
     plain = make_stack(tmp_path / "plain", script=("{}",))
     plain.run(plain.add_task(), _model_loop(plain, 1))
     assert plain.provider.requests[0].params.max_output_tokens == 1024  # agent and task both "default"
+
+
+def _analyst_task(stack: Stack) -> tuple[Any, Any]:
+    from devteam_core.contracts.agents import BrdAnalystInput  # noqa: PLC0415
+
+    task = stack.add_task(AgentRole.BRD_ANALYST, operation="analyse_section", permitted=())
+    given = BrdAnalystInput(
+        project_id=task.project_id,
+        run_id=task.run_id,
+        document_ids=("doc_" + "0" * 26,),
+        chunk_ids=("chk_" + "0" * 26,),
+    )
+    return task, given
+
+
+def test_an_operation_with_its_own_prompt_is_sent_that_prompt(tmp_path: Path) -> None:
+    """KI-066: ``brd_analyst.verify_names`` declares its own prompt. The executor sends that prompt (and
+    records its ID and version on the request), never the agent's analysis prompt."""
+    from devteam_harness.prompts import PromptTemplate  # noqa: PLC0415
+
+    stack = make_stack(tmp_path, script=('{"kind": "software"}',))
+    spec = stack.executor._s.registry.get(AgentRole.BRD_ANALYST)
+    stack.executor._s.prompts.register(
+        PromptTemplate.create("brd_analyst.system", spec.prompt_version, "ANALYSE every section.")
+    )
+    verify_version = spec.prompt_for(spec.operation("brd_analyst.verify_names"))[1]  # type: ignore[arg-type]
+    stack.executor._s.prompts.register(
+        PromptTemplate.create("brd_analyst.verify", verify_version, "CHECK each name.")
+    )
+    task, given = _analyst_task(stack)
+
+    def behaviour(ctx: AgentContext, _given: AgentIO) -> Any:
+        ctx.llm.generate("verify_names", DataItem("candidate_name", "name: Rust"))
+        return "stop here"
+
+    stack.run(task, behaviour, stage=Stage.ANALYSIS, spec_approved=False, given=given)
+    request = stack.provider.requests[0]
+    assert "CHECK each name." in request.messages[0].content
+    assert "ANALYSE" not in request.messages[0].content
+    assert (request.prompt_id, request.prompt_version) == ("brd_analyst.verify", verify_version)
+    assert request.output_schema == "NameKindDraft"
+
+
+def test_an_operation_whose_prompt_is_missing_never_reaches_the_model(tmp_path: Path) -> None:
+    from devteam_harness.prompts import PromptTemplate  # noqa: PLC0415
+
+    stack = make_stack(tmp_path, script=('{"kind": "software"}',))
+    spec = stack.executor._s.registry.get(AgentRole.BRD_ANALYST)
+    stack.executor._s.prompts.register(
+        PromptTemplate.create("brd_analyst.system", spec.prompt_version, "ANALYSE every section.")
+    )
+    task, given = _analyst_task(stack)
+
+    def behaviour(ctx: AgentContext, _given: AgentIO) -> Any:
+        ctx.llm.generate("verify_names", DataItem("candidate_name", "name: Rust"))
+        return "stop here"
+
+    result = stack.run(task, behaviour, stage=Stage.ANALYSIS, spec_approved=False, given=given)
+    assert stack.provider.requests == []
+    assert result.disposition is Disposition.FAILED  # fail closed: never the analysis prompt instead
+    assert result.error is not None and result.error.code == "prompt.not_found"

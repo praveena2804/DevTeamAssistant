@@ -1,0 +1,9 @@
+{
+  "case_id": "external-systems-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: SAP\nexcerpt: The library charges fees for lost items. Invoices are posted nightly to the company's SAP finance system, which returns a payment status the next morning.",
+  "description": "SAP: technology or system"
+}

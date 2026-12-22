@@ -1,0 +1,9 @@
+{
+  "case_id": "held-permit-application-form",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Permit application form\nexcerpt: Applicants fill in the permit application form and attach a site plan.",
+  "description": "Permit application form: not a technology"
+}

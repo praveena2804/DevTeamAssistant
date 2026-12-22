@@ -19,6 +19,12 @@ prompts:
       13: 134649f96e23b31ef3fb1f76819fc501a3968bf2e5c2bdb89753c315b9d487d6
       14: 57af4db1a5d6de608701716782cc3c2acfc8dcbd79812d429bd400fd1766db0a
       15: 1eb695ceb5732e0dcb5724012efb6447a45a9989f315322cdf72a4d7311fd045
+  brd_analyst.verify:                # KI-066: the analyst's narrow second check (operation verify_names)
+    active: 2                        # v1 (batched true/false) failed its evaluation: position bias
+    eval_required: true
+    released:
+      1: ea4f2f20b31c84b4d097c368c39ec07c1d46ea7282ebcd9a127e183263f3d037
+      2: 6f41785baf14ef0d0f011fb1b957f27175a67a10caa79fba1b4c4b630d9cb019
   requirements_finalizer.system:
     active: 1
     eval_required: false

@@ -36,3 +36,24 @@ uv run python scripts/run_evals.py --agent head --dataset plan
 
 Gate rules (`scripts/check_eval_gate.py` `HEAD_RULES`): schema valid 1.00, `plan_accepted` ≥ 0.75, 8 cases,
 ≤ 180 s per case, model `qwen2.5:3b` or its `qwen2.5:1.5b` fallback.
+
+## BRD Analyst name check (`brd_analyst/verify`, KI-066)
+
+The analyst's second, narrow model call (`brd_analyst.verify_names`, its own prompt `brd_analyst.verify`)
+asks of every extracted technology need and integration: does the excerpt use this name for a software
+technology or a connected external system? Only an explicit "no" acts, and it turns the record into an open
+clarification gap; "yes", a missing verdict or an invalid answer keeps the record (fail closed), so the
+Feasibility Gate's D-60 check still sees every real need.
+
+Eight cases built by `scripts/build_verify_dataset.py` with the analyst's own `_check_material` (a test pins
+this), expected answers in `verdicts`. The names are unlike any test fixture's sentence. Scores:
+`technology_kept` (share of real technologies and systems not answered "no") and `non_technology_flagged`
+(share of other names answered "no").
+
+```powershell
+uv run python scripts/run_evals.py --agent brd_analyst --prompt-id brd_analyst.verify --dataset verify
+```
+
+Reports for a prompt other than `<agent>.system` are named by prompt ID: `reports/brd_analyst.verify-v1.json`.
+Gate rules (`BRD_ANALYST_VERIFY_RULES`): schema valid 1.00, `technology_kept` 1.00, `non_technology_flagged`
+≥ 0.75, 8 cases, ≤ 60 s per case, exact Qwen2.5:1.5b digest.

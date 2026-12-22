@@ -1,0 +1,9 @@
+{
+  "case_id": "held-go",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Go\nexcerpt: The import service is a small program written in Go.",
+  "description": "Go: technology or system"
+}

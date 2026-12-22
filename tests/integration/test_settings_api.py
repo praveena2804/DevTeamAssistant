@@ -60,10 +60,12 @@ def test_profile_limits_and_eval_status(client: TestClient) -> None:
 
     prompt_config = load_prompt_config(REPO_ROOT / "config")
     prompt = prompt_config.prompts["brd_analyst.system"]
-    report, _md = report_paths(code_root(), AgentRole.BRD_ANALYST, prompt.active)
+    report, _md = report_paths(code_root(), AgentRole.BRD_ANALYST, prompt.active, "brd_analyst.system")
     problem = check_report(report, prompt_hash=prompt.released[prompt.active])
     expected_report = "matches" if problem is None else ("none" if problem == "no report" else problem)
-    assert len(evals) == 10 and evals["brd_analyst.system"]["report"] == expected_report
+    assert len(evals) == 11 and evals["brd_analyst.system"]["report"] == expected_report
+    # KI-066: the name-check prompt has its own report, never the analysis prompt's report of the same version
+    assert evals["brd_analyst.verify"]["report"] == "matches" and evals["brd_analyst.verify"]["eval_required"]
     assert evals["head.system"]["report"] == "matches" and evals["head.system"]["eval_required"]  # KI-062
     assert evals["architect.system"]["report"] == "none" and not evals["architect.system"]["eval_required"]
 

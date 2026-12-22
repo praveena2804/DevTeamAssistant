@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "agent": "brd_analyst",
+  "prompt_id": "brd_analyst.verify",
+  "prompt_version": 1,
+  "prompt_hash": "ea4f2f20b31c84b4d097c368c39ec07c1d46ea7282ebcd9a127e183263f3d037",
+  "model_tag": "qwen2.5:1.5b",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "dataset": "verify",
+  "dataset_sha256": "79a4004b1ccfba785ffc9cf1e0cb4dffa9c1db2d326643d8075d5308ebc61ce9",
+  "expectation_sha256": "2d5eea971371fd3de2b6da1def014800131a10edcfa5bf292bfc37f82147c9ac",
+  "created_at": "2026-12-22T05:15:51.768473Z",
+  "cases": [
+    {
+      "case_id": "auth-and-hosting",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 10155
+    },
+    {
+      "case_id": "common-stack",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0
+      },
+      "duration_ms": 7954
+    },
+    {
+      "case_id": "external-systems",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 0.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 10515
+    },
+    {
+      "case_id": "generic-database-wording",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 8344
+    },
+    {
+      "case_id": "low-code-and-language",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 0.3333333333333333
+      },
+      "duration_ms": 10218
+    },
+    {
+      "case_id": "own-data-as-integration",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 8390
+    },
+    {
+      "case_id": "rule-as-tech",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 1.0,
+        "non_technology_flagged": 0.5
+      },
+      "duration_ms": 10547
+    },
+    {
+      "case_id": "unusual-stack",
+      "valid": true,
+      "error_code": null,
+      "model_tag": "qwen2.5:1.5b",
+      "validation_errors": [],
+      "scores": {
+        "schema_valid": 1.0,
+        "technology_kept": 0.5,
+        "non_technology_flagged": 1.0
+      },
+      "duration_ms": 9719
+    }
+  ],
+  "totals": {
+    "non_technology_flagged": 0.9167,
+    "schema_valid": 1.0,
+    "technology_kept": 0.7292,
+    "cases": 8.0
+  }
+}

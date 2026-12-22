@@ -1,0 +1,9 @@
+{
+  "case_id": "rule-as-tech-2",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Kestrel-40 return rule\nexcerpt: Librarians check out reference books at the desk. The Kestrel-40 return rule says reference books go back within four hours. Members see their loans on the account page.",
+  "description": "Kestrel-40 return rule: not a technology"
+}

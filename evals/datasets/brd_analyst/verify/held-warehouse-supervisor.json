@@ -1,0 +1,9 @@
+{
+  "case_id": "held-warehouse-supervisor",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Warehouse supervisor\nexcerpt: The warehouse supervisor signs off every stock adjustment.",
+  "description": "Warehouse supervisor: not a technology"
+}

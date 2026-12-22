@@ -1,0 +1,9 @@
+{
+  "case_id": "own-data-as-integration-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Member record\nexcerpt: Each member record holds a name, a card number and an email.",
+  "description": "Member record: not a technology"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "common-stack-2",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: FastAPI\nexcerpt: The service layer is written with FastAPI and exposes JSON.",
+  "description": "FastAPI: technology or system"
+}

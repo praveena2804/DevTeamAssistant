@@ -1,0 +1,9 @@
+{
+  "case_id": "generic-database-wording-2",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Branch manager\nexcerpt: The branch manager approves every write-off of a lost item.",
+  "description": "Branch manager: not a technology"
+}

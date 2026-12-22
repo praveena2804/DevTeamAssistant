@@ -1,0 +1,9 @@
+{
+  "case_id": "auth-and-hosting-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Single sign-on\nexcerpt: Staff sign in with the council's single sign-on using Azure AD.",
+  "description": "Single sign-on: technology or system"
+}

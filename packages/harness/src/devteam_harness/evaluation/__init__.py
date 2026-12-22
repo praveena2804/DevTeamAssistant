@@ -11,7 +11,8 @@
   own code checks can be added per case through ``case_scorer`` (the Head planner's ``draft_problems``,
   KI-062); the harness never imports an agent, the caller injects it.
 * A **scorecard** (report) records the prompt ID/version/hash, the model tag and digest, the dataset hash,
-  per-case scores and totals. Reports: ``evals/reports/<agent>-v<N>.json`` + ``docs/evals/<agent>-v<N>.md``.
+  per-case scores and totals. Reports: ``evals/reports/<agent>-v<N>.json`` + ``docs/evals/<agent>-v<N>.md``
+  for an agent's ``<agent>.system`` prompt, ``<prompt_id>-v<N>`` for its other prompts (KI-066).
 * The **CI eval gate** (``scripts/check_eval_gate.py``) requires a matching report for every active prompt
   marked ``eval_required`` (D-56). Pass thresholds are set per agent part (D-12), not here.
 """
@@ -59,6 +60,7 @@ class Expected(_Strict):
     forbidden_terms: tuple[str, ...] = ()
     expect_found: tuple[str, ...] = ()  # checklist categories that must be reported found (BRD Analyst)
     scope_keys: tuple[str, ...] = ()  # requirement keys a plan must cover (Head planner, KI-062)
+    is_technology: bool | None = None  # BRD Analyst name check (KI-066): is the name a technology or system?
 
 
 class CaseResult(_Strict):
@@ -303,13 +305,20 @@ class Runner:
         return scores
 
 
-def report_paths(repo_root: Path, agent: AgentRole, version: int) -> tuple[Path, Path]:
-    name = f"{agent.value}-v{version}"
+def report_paths(repo_root: Path, agent: AgentRole, version: int, prompt_id: str) -> tuple[Path, Path]:
+    """Report files of one prompt version. An agent's own ``<agent>.system`` prompt keeps the name
+    ``<agent>-v<N>``; any other prompt of the agent (a per-operation prompt, KI-066) is named by its prompt
+    ID, ``<prompt_id>-v<N>``, so two prompts of one agent never share a report. ``prompt_id`` is required, so
+    no caller can look up an agent's report without saying which prompt it means (KI-066)."""
+    if not prompt_id.startswith(f"{agent.value}."):
+        raise HarnessError("eval.prompt_mismatch", f"{prompt_id} is not a prompt of {agent.value}")
+    own = prompt_id == f"{agent.value}.system"
+    name = f"{agent.value if own else prompt_id}-v{version}"
     return repo_root / "evals" / "reports" / f"{name}.json", repo_root / "docs" / "evals" / f"{name}.md"
 
 
 def write_report(card: Scorecard, repo_root: Path) -> tuple[Path, Path]:
-    json_path, md_path = report_paths(repo_root, card.agent, card.prompt_version)
+    json_path, md_path = report_paths(repo_root, card.agent, card.prompt_version, card.prompt_id)
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(card.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")

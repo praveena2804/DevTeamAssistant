@@ -1,0 +1,9 @@
+{
+  "case_id": "held-oracle-database",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Oracle database\nexcerpt: Archived permits must remain in the existing Oracle database.",
+  "description": "Oracle database: technology or system"
+}

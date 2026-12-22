@@ -71,6 +71,43 @@ def test_specs_cannot_exceed_their_ceilings(change: dict[str, Any], match: str) 
         _spec(**change)
 
 
+def _op(name: str, prompt_id: str | None = None, version: int | None = None) -> OperationSpec:
+    return OperationSpec(
+        operation_id=f"backend_developer.{name}", prompt_id=prompt_id, prompt_version=version
+    )
+
+
+@pytest.mark.parametrize(
+    ("operations", "match"),
+    [
+        ((_op("aa", "tester.system", 1),), "must be other backend_developer"),  # another agent's prompt
+        (
+            (_op("aa", "backend_developer.system", 2),),
+            "must be other backend_developer",
+        ),  # its own, re-pinned
+        ((_op("aa", "backend_developer.check", 1), _op("bb", "backend_developer.check", 2)), "two versions"),
+    ],
+)
+def test_an_operation_prompt_stays_in_its_agents_namespace(operations: Any, match: str) -> None:
+    """KI-066: an operation may run with its own prompt, but only another prompt of the same agent."""
+    with pytest.raises(ValidationError, match=match):
+        _spec(operations=operations)
+
+
+@pytest.mark.parametrize(("prompt_id", "version"), [("backend_developer.check", None), (None, 1)])
+def test_an_operation_prompt_needs_both_id_and_version(prompt_id: str | None, version: int | None) -> None:
+    with pytest.raises(ValidationError, match="both prompt_id and prompt_version"):
+        _op("aa", prompt_id, version)
+
+
+def test_operations_resolve_their_prompt_and_every_pin_is_listed() -> None:
+    plain, own = _op("aa"), _op("bb", "backend_developer.check", 3)
+    spec = _spec(operations=(plain, own))
+    assert spec.prompt_for(plain) == ("backend_developer.system", 1)
+    assert spec.prompt_for(own) == ("backend_developer.check", 3)
+    assert spec.prompt_pins() == {"backend_developer.system": 1, "backend_developer.check": 3}
+
+
 def test_embeddings_are_never_an_agent_operation() -> None:
     with pytest.raises(ValidationError, match="embeddings"):
         OperationSpec(operation_id="backend_developer.embed_docs", slot=ModelSlot.EMBEDDING)

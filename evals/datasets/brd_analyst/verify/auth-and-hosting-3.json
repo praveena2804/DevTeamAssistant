@@ -1,0 +1,9 @@
+{
+  "case_id": "auth-and-hosting-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Overdue notice\nexcerpt: An overdue notice is printed and posted to the member after 14 days.",
+  "description": "Overdue notice: not a technology"
+}

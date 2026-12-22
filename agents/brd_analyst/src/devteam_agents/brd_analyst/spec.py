@@ -12,7 +12,16 @@ SPEC = AgentSpec(
     role=AgentRole.BRD_ANALYST,
     kind=AgentKind.DISCOVERY,
     default_slot=ModelSlot.INSTRUCT,
-    operations=(OperationSpec(operation_id="brd_analyst.analyse_section", output_schema="AnalysisDraft"),),
+    operations=(
+        OperationSpec(operation_id="brd_analyst.analyse_section", output_schema="AnalysisDraft"),
+        # KI-066: a narrow second check of extracted technologies and integrations, with its own prompt
+        OperationSpec(
+            operation_id="brd_analyst.verify_names",
+            output_schema="NameKindDraft",
+            prompt_id="brd_analyst.verify",
+            prompt_version=2,
+        ),
+    ),
     prompt_id="brd_analyst.system",
     prompt_version=15,
     input_model=BrdAnalystInput,

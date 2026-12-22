@@ -1,0 +1,9 @@
+{
+  "case_id": "held-salesforce",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Salesforce\nexcerpt: New donors are copied into the charity's Salesforce CRM every evening.",
+  "description": "Salesforce: technology or system"
+}

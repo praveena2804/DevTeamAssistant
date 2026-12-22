@@ -1,0 +1,9 @@
+{
+  "case_id": "held-weekend-surcharge",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Weekend surcharge\nexcerpt: A weekend surcharge of 15 percent is added to Saturday bookings.",
+  "description": "Weekend surcharge: not a technology"
+}

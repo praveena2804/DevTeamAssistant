@@ -1,0 +1,9 @@
+{
+  "case_id": "unusual-stack-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Rust\nexcerpt: The pricing engine must be implemented in Rust for speed.",
+  "description": "Rust: technology or system"
+}

@@ -25,7 +25,7 @@ profiles:
     num_threads: 10              # CPU qualification on i5-1334U: 10 physical cores, 12 logical processors
     frequency_penalty: 0.3       # Part H: stops greedy repetition loops (v12 diagnostics, 2026-12-11)
     model_call_timeout_s: 180
-    max_model_calls: 8
+    max_model_calls: 15          # KI-066: 3 attempts x (1 analysis + at most 4 name checks)
     max_task_tokens: 32768
     max_task_minutes: 30
     max_tool_calls: 200

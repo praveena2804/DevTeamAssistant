@@ -740,6 +740,7 @@ def _samples() -> dict[str, Callable[[], Contract]]:
             steps=(dr.PlanStepDraft(agent=AgentRole.ARCHITECT, requirement_ids=("FR-001",)),),
         ),
         "SummaryDraft": lambda: dr.SummaryDraft(summary="Build five components."),
+        "NameKindDraft": lambda: dr.NameKindDraft(kind="software"),
         "DocumentDraft": lambda: dr.DocumentDraft(title="Design", content="Notes."),
         "RepairDraft": lambda: dr.RepairDraft(root_cause="A missing import.", content="Add it."),
         "ServiceOutcome": lambda: o.ServiceOutcome(

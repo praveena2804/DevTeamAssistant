@@ -1,0 +1,9 @@
+{
+  "case_id": "low-code-and-language-2",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: SQL Server\nexcerpt: Reports read from the existing SQL Server 2019 warehouse.",
+  "description": "SQL Server: technology or system"
+}

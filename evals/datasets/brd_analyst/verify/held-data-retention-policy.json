@@ -1,0 +1,9 @@
+{
+  "case_id": "held-data-retention-policy",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Data retention policy\nexcerpt: Under the data retention policy, closed cases are deleted after seven years.",
+  "description": "Data retention policy: not a technology"
+}

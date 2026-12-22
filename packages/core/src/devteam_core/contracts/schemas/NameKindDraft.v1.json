@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "description": "BRD Analyst ``verify_names`` (KI-066): what one extracted technology need or integration name is,\nread from its excerpt. Code decides what the kind means (``NOT_TECHNOLOGY_KINDS``).",
+  "properties": {
+    "kind": {
+      "enum": [
+        "software",
+        "external_system",
+        "business_rule",
+        "business_data",
+        "person_or_role",
+        "other"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "NameKindDraft",
+  "type": "object"
+}

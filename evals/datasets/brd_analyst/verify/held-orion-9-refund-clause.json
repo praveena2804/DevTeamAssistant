@@ -1,0 +1,9 @@
+{
+  "case_id": "held-orion-9-refund-clause",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Orion-9 refund clause\nexcerpt: The Orion-9 refund clause allows refunds within 30 days for unopened goods.",
+  "description": "Orion-9 refund clause: not a technology"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "held-bronze-loyalty-tier",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Bronze loyalty tier\nexcerpt: Customers in the Bronze loyalty tier earn one point per euro spent.",
+  "description": "Bronze loyalty tier: not a technology"
+}

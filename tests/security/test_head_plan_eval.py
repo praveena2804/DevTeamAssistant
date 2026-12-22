@@ -82,7 +82,7 @@ def test_the_scorer_uses_the_production_code_checks() -> None:
     assert head_plan_scores(case, expected, None) == {
         "plan_accepted": 0.0, "key_coverage": 0.0, "agent_coverage": 0.0
     }  # fmt: skip
-    assert {AgentRole.HEAD: head_plan_scores} == CASE_SCORERS
+    assert CASE_SCORERS["head.system"] is head_plan_scores
 
 
 def _runner(gateway: _Gateway, scorer: Any) -> Runner:

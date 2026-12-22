@@ -1,0 +1,9 @@
+{
+  "case_id": "rule-as-tech-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: PostgreSQL\nexcerpt: Data must live in PostgreSQL 16 managed by the IT team.",
+  "description": "PostgreSQL: technology or system"
+}

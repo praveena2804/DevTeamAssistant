@@ -1,0 +1,9 @@
+{
+  "case_id": "generic-database-wording-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: SQL database\nexcerpt: The application stores everything in a SQL database.",
+  "description": "SQL database: technology or system"
+}

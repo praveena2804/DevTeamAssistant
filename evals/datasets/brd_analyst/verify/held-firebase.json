@@ -1,0 +1,9 @@
+{
+  "case_id": "held-firebase",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Firebase\nexcerpt: Push notifications reach the mobile app through Firebase.",
+  "description": "Firebase: technology or system"
+}

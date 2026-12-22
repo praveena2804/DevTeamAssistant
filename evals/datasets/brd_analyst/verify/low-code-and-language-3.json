@@ -1,0 +1,9 @@
+{
+  "case_id": "low-code-and-language-3",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Python\nexcerpt: Batch jobs are scripts written in Python 3.12.",
+  "description": "Python: technology or system"
+}

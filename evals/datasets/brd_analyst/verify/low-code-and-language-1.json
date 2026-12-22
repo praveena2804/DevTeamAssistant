@@ -1,0 +1,9 @@
+{
+  "case_id": "low-code-and-language-1",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Power Apps\nexcerpt: The intake form is built in Microsoft Power Apps.",
+  "description": "Power Apps: technology or system"
+}

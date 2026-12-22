@@ -1,0 +1,9 @@
+{
+  "case_id": "held-grace-period",
+  "operation_id": "brd_analyst.verify_names",
+  "slot": "instruct",
+  "output_schema": "NameKindDraft",
+  "data_label": "candidate_name",
+  "data": "name: Grace period\nexcerpt: A grace period of three days applies before a booking is cancelled.",
+  "description": "Grace period: not a technology"
+}

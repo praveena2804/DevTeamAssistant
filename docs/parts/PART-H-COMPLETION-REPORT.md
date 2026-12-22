@@ -123,3 +123,55 @@ integrations, so D-60 blocked every requirement. Fixes, with every D-12 minimum 
   v12.
 
 See `PART-J-COMPLETION-REPORT.md` §7.
+
+## 7. KI-066 fix: a second check of technology needs and integrations (2026-12-22, AP-033)
+
+**Problem.** E2E-2 adds the sentence "The Quillfeather-7731 lending clause applies to rare books only." to the
+library BRD. The analyst read the clause as a `database` technology need (v15) or an integration (v13). An
+unknown, unlinked whole-application need correctly blocks every requirement at the Feasibility Gate (D-60),
+so the run stopped there.
+
+**Root cause.** Nothing checked the extraction call's labels. Any named rule, policy or record in a real BRD
+could do the same. More prompt rounds on the extraction prompt cannot fix this reliably: v14 tried, and went
+over the 150 s cap.
+
+**Fix.** The analyst now asks a second, narrow question about each extracted technology need and integration
+(at most 4 per attempt): what does the excerpt say this name is? The new operation is
+`brd_analyst.verify_names`, with its own prompt `brd_analyst.verify` v2 and contract `NameKindDraft`. Code
+decides what the answer means:
+
+| The model's answer | What the analyst does |
+|---|---|
+| `business_rule`, `business_data`, `person_or_role` | The record becomes an **open clarification gap**, so the owner is asked, and nothing is silently dropped |
+| `software`, `external_system`, `other` | The record is kept |
+| Invalid or missing answer, or more than 4 names | The record is kept (fail closed, the previous behaviour) |
+
+D-60, the Feasibility Gate, E2E-2 and its canary are unchanged.
+
+**How the design was found** (all runs CPU-only on the exact Qwen2.5:1.5b digest, under the 1,933 MB
+safeguard):
+
+- **v1, batched true/false:** **failed** its gate (real technologies kept 0.73). The model showed a
+  position bias: the first candidate was almost always "true" and later ones "false".
+- **One name per call, true/false:** answered "true" to everything.
+- **One name per call, the model names a kind:** this works. v2 scored 22/22 on the names used while
+  designing it and **18/18 on held-out names** written before it was run on them.
+
+**Evaluation gate** (`BRD_ANALYST_VERIFY_RULES`, DV-050): 40 cases; schema 1.00; real technologies kept
+1.00 (a wrong "no" would take a real need away from D-60); other names flagged ≥ 0.75; ≤ 60 s per case.
+
+**v2 result** (`docs/evals/brd_analyst.verify-v2.md`):
+
+- every metric 1.00;
+- about 5 s per name (max 5.6 s);
+- min free RAM 4,549 MB.
+
+**Cost.** Up to 4 extra model calls per analysis, about 20 s. The analyst's task budget is now 15 model calls
+(3 attempts × 5; DV-051).
+
+**Results:**
+
+- E2E-2 passes on the real model.
+- All 13 real-model tests pass (min free RAM 3,150 MB).
+- The fast suite passes: 2,915 passed, 1 skipped (symlinks not permitted on this machine).
+- Tracker: CH-0187…CH-0194, TR-0232…TR-0240.
